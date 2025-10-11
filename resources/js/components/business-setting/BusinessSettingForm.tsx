@@ -58,7 +58,7 @@ export default function BusinessSettingForm({
       setCustomSocialMedia(customFields);
       setNextCustomId(maxId + 1);
     }
-  }, []);
+  }, [data.type]);
 
   /**
    * Handle input change for nested form fields

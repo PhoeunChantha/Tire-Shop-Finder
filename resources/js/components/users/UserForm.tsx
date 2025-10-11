@@ -11,8 +11,20 @@ import { FormEventHandler } from "react";
 import { getImageUrl } from "@/lib/imageHelper";
 
 interface UserFormProps {
-  data: any;
-  setData: (field: string, value: any) => void;
+  data: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+    password_confirmation: string;
+    first_name: string;
+    last_name: string;
+    dob: string;
+    address: string;
+    image: File | null;
+    roles: number[];
+  };
+  setData: (field: string, value: unknown) => void;
   errors: Record<string, string>;
   processing: boolean;
   roles?: Role[];

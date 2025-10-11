@@ -11,7 +11,7 @@ import WebsiteLayout from '@/layouts/website-layout';
 
 export default function TestTranslations() {
     const [activeLanguage, setActiveLanguage] = useState<'en' | 'km'>('en');
-    const { data, setData, processing, errors } = useForm({
+    const { data, setData, processing } = useForm({
         name_translations: {
             en: '',
             km: ''

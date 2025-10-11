@@ -49,7 +49,7 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
         }
     ]);
 
-    const { data, setData, post, processing, errors } = useForm({
+    const { setData, post, processing, errors } = useForm({
         services: [{ 
             name: '', 
             price: '', 
@@ -65,7 +65,7 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
     // Sync services state with form data on initial load
     useEffect(() => {
         setData('services', services);
-    }, []);
+    }, [services, setData]);
 
     const handleServiceChange = (index: number, field: keyof ServiceFormData, value: string | boolean) => {
         const newServices = [...services];

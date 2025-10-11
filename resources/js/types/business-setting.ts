@@ -49,7 +49,7 @@ export interface BusinessSettingFormData {
     facebook_client_secret?: string;
     facebook_redirect_uri?: string;
     // Index signature to allow dynamic property access
-    [key: string]: any;
+    [key: string]: unknown;
   };
   current_login_bg_image?: string | null;
   current_system_logo?: string | null;
@@ -91,7 +91,7 @@ export interface BusinessSettingErrors {
 // Component prop types
 export interface BusinessSettingFormProps {
   data: BusinessSettingFormData;
-  setData: (field: string, value: any) => void;
+  setData: (field: string, value: unknown) => void;
   errors: Record<string, string> | BusinessSettingErrors;
   processing: boolean;
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
@@ -111,7 +111,7 @@ export interface UseBusinessSettingFormOptions {
 
 export interface UseBusinessSettingFormReturn {
   data: BusinessSettingFormData;
-  setData: (field: string, value: any) => void;
+  setData: (field: string, value: unknown) => void;
   processing: boolean;
   errors: Record<string, string>;
   submit: () => void;

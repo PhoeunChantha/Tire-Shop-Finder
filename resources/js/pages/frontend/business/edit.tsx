@@ -15,12 +15,11 @@ import { SEOFields } from '@/components/seo-fields';
 import axios from 'axios';
 
 interface BusinessEditProps {
-    auth: any;
     business: Business;
     provinces: Province[];
 }
 
-export default function EditBusiness({ auth, business, provinces }: BusinessEditProps) {
+export default function EditBusiness({ business, provinces }: BusinessEditProps) {
     const [districts, setDistricts] = useState<District[]>([]);
     const [communes, setCommunes] = useState<Commune[]>([]);
     const [villages, setVillages] = useState<Village[]>([]);
@@ -55,21 +54,21 @@ export default function EditBusiness({ auth, business, provinces }: BusinessEdit
         if (business.province_id) {
             loadDistricts(business.province_id.toString());
         }
-    }, []);
+    }, [business.province_id]);
 
     // Load initial communes if district is selected  
     useEffect(() => {
         if (business.district_id && districts.length > 0) {
             loadCommunes(business.district_id.toString());
         }
-    }, [districts]);
+    }, [business.district_id, districts]);
 
     // Load initial villages if commune is selected
     useEffect(() => {
         if (business.commune_id && communes.length > 0) {
             loadVillages(business.commune_id.toString());
         }
-    }, [communes]);
+    }, [business.commune_id, communes]);
 
     const loadDistricts = async (provinceId: string) => {
         if (provinceId) {

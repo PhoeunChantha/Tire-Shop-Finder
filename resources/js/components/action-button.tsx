@@ -22,8 +22,8 @@ import { Link } from "@inertiajs/react"
 interface ActionItem {
   key: string;
   label: string;
-  href?: string | ((item: any) => string);
-  onClick?: (item?: any) => void;
+  href?: string | ((item: unknown) => string);
+  onClick?: (item?: unknown) => void;
   variant?: string;
   className?: string;
   disabled?: boolean;
@@ -43,12 +43,12 @@ interface ActionButtonsProps {
   actions?: ActionItem[];
   layout?: "inline" | "dropdown";
   maxInline?: number;
-  item?: any;
+  item?: unknown;
   className?: string;
 }
 
 // Icon mapping for common actions
-const iconMap = {
+const iconMap: Record<string, typeof Eye> = {
   view: Eye,
   edit: Edit,
   delete: Trash2,

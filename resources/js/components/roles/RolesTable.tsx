@@ -12,7 +12,7 @@ import ActionButtons from "@/components/action-button";
 import { PaginatedData, Role } from "@/types";
 
 interface RolesTableProps {
-  roles: PaginatedData<Role & { permissions?: Permission[], users?: any[] }>;
+  roles: PaginatedData<Role & { permissions?: Permission[], users?: { id: number; name: string; email: string }[] }>;
   getRoleActions: (role: Role) => Array<{
     key: string;
     label: string;

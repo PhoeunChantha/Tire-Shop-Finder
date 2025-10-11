@@ -25,7 +25,7 @@ interface DataTableColumn {
 }
 
 interface DataTableActionsProps {
-  data?: Record<string, any>[]
+  data?: Record<string, unknown>[]
   columns?: DataTableColumn[]
   filename?: string
   visibleColumns?: string[]

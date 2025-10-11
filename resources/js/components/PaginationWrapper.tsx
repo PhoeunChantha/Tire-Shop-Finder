@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PaginatedData } from "@/types";
 
 interface PaginationWrapperProps {
-    paginatedData?: PaginatedData<any>;
+    paginatedData?: PaginatedData<unknown>;
 }
 
 export default function PaginationWrapper({ paginatedData }: PaginationWrapperProps) {

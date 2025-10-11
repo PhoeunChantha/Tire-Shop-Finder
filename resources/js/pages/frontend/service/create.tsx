@@ -32,8 +32,7 @@ interface ServiceFormData {
 
 export default function ServiceCreate({ business }: ServiceCreateProps) {
     const { props } = usePage();
-    const { flash } = props as any;
-    const isAdminRedirect = flash?.admin_redirect;
+    const { flash } = props as { flash?: { admin_redirect?: boolean } };
     const [activeLanguage, setActiveLanguage] = useState<'en' | 'km'>('en');
     
     const [services, setServices] = useState<ServiceFormData[]>([
@@ -47,7 +46,7 @@ export default function ServiceCreate({ business }: ServiceCreateProps) {
         }
     ]);
 
-    const { data, setData, post, processing, errors } = useForm({
+    const { setData, post, processing, errors } = useForm({
         services: [{ 
             name: '', 
             price: '', 
@@ -61,7 +60,7 @@ export default function ServiceCreate({ business }: ServiceCreateProps) {
     // Sync services state with form data on initial load
     useEffect(() => {
         setData('services', services);
-    }, []);
+    }, [services, setData]);
 
     const handleServiceChange = (index: number, field: keyof ServiceFormData, value: string | boolean) => {
         const newServices = [...services];
@@ -108,7 +107,7 @@ export default function ServiceCreate({ business }: ServiceCreateProps) {
         
         // Submit with filtered services using transform
         post(`/businesses/${business.id}/services`, {
-            transform: (data) => ({
+            transform: () => ({
                 services: validServices
             })
         });

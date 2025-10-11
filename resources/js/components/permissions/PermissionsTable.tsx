@@ -14,15 +14,15 @@ import { PaginatedData, Permission } from "@/types";
 interface PermissionAction {
   key: string;
   label: string;
-  href?: string | ((item: any) => string);
-  onClick?: (item?: any) => void;
+  href?: string | ((item: unknown) => string);
+  onClick?: (item?: unknown) => void;
   variant?: string;
   className?: string;
   disabled?: boolean;
 }
 
 interface PermissionsTableProps {
-  permissions: PaginatedData<Permission & { roles?: any[] }>;
+  permissions: PaginatedData<Permission & { roles?: { id: number; name: string }[] }>;
   getPermissionActions: (permission: Permission) => PermissionAction[];
   visibleColumns?: string[];
 }

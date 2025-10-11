@@ -23,7 +23,7 @@ export default function Index({ seoSettingsData }: SeoIndexProps) {
    * Memoized to prevent unnecessary recalculations
    */
   const initialFormData = useMemo((): Partial<SeoFormData> => {
-    const typeData: Record<string, any> = {};
+    const typeData: Record<string, unknown> = {};
     let seoImage: string | null = null;
 
     seoSettingsData.forEach(setting => {
@@ -54,7 +54,6 @@ export default function Index({ seoSettingsData }: SeoIndexProps) {
     submit();
   }, [submit]);
 
-  const pageTitle = isEdit ? "Edit SEO Settings" : "Create SEO Settings";
   const submitText = isEdit ? "Update Settings" : "Save Settings";
 
   return (

@@ -37,7 +37,7 @@ export interface SeoErrors {
 // Component prop types
 export interface SeoFormProps {
   data: SeoFormData;
-  setData: (field: string, value: any) => void;
+  setData: (field: string, value: unknown) => void;
   errors: Record<string, string> | SeoErrors;
   processing: boolean;
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
@@ -57,7 +57,7 @@ export interface UseSeoFormOptions {
 
 export interface UseSeoFormReturn {
   data: SeoFormData;
-  setData: (field: string, value: any) => void;
+  setData: (field: string, value: unknown) => void;
   processing: boolean;
   errors: Record<string, string>;
   submit: () => void;

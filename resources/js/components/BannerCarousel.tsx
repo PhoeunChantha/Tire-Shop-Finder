@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { getImageUrl } from '@/lib/imageHelper';
@@ -29,9 +29,9 @@ export function BannerCarousel({
 }: BannerCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const nextSlide = () => {
+  const nextSlide = useCallback(() => {
     setCurrentIndex((prev) => (prev + 1) % banners.length);
-  };
+  }, [banners.length]);
 
   const prevSlide = () => {
     setCurrentIndex((prev) => (prev - 1 + banners.length) % banners.length);

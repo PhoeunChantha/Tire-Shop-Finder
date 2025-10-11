@@ -6,7 +6,7 @@ import UserForm from "@/components/users/UserForm";
 import useUserForm from "@/hooks/users/use-userForm";
 import { UserEditProps } from "@/types";
 
-export default function Edit({ auth, user, roles = [] }: UserEditProps) {
+export default function Edit({ user, roles = [] }: UserEditProps) {
   const initialData = {
     name: user.name || "",
     email: user.email || "",

@@ -13,7 +13,15 @@ import { ArrowLeft, Globe, Save } from 'lucide-react';
 
 interface ServiceEditProps {
     business: Business;
-    service: any;
+    service: {
+        id: number;
+        name: string;
+        price: string;
+        descriptions: string;
+        name_translations: { en: string; km: string };
+        descriptions_translations: { en: string; km: string };
+        status: boolean;
+    };
 }
 
 export default function ServiceEdit({ business, service }: ServiceEditProps) {

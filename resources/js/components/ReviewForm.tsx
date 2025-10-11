@@ -17,7 +17,7 @@ export default function ReviewForm({ isOpen, onClose, businessId, businessName }
     const [rating, setRating] = useState<number>(0);
     const [hoverRating, setHoverRating] = useState<number>(0);
 
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, processing, errors, reset } = useForm({
         comment: '',
         rate: '',
         business_id: businessId,

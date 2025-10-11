@@ -16,7 +16,7 @@ import UsersTable from "@/components/users/UsersTable";
 import useUsersIndex from "@/hooks/users/use-usersIndex";
 import { UserIndexProps } from "@/types";
 
-export default function Index({ auth, users, filters }: UserIndexProps) {
+export default function Index({ users, filters }: UserIndexProps) {
   const {
     deletingUser,
     deleteModalOpen,

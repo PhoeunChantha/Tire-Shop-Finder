@@ -13,7 +13,7 @@ interface PermissionFormProps {
   data: {
     name: string[];
   };
-  errors: Record<string, any>;
+  errors: Record<string, unknown>;
   processing: boolean;
   nameErrors: string[];
   handleNameChange: (index: number, e: React.ChangeEvent<HTMLInputElement>) => void;

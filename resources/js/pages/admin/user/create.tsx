@@ -5,7 +5,7 @@ import UserForm from "@/components/users/UserForm";
 import useUserForm from "@/hooks/users/use-userForm";
 import { UserCreateProps } from "@/types";
 
-export default function Create({ auth, roles = [] }: UserCreateProps) {
+export default function Create({ roles = [] }: UserCreateProps) {
   const { data, setData, submitCreate, processing, errors } = useUserForm();
   return (
     <AppLayout>

@@ -35,7 +35,7 @@ export default function PublicBusinessShow({ business, nearbyBusinesses }: Busin
     const [showReviewForm, setShowReviewForm] = useState(false);
     const [showLoginModal, setShowLoginModal] = useState(false);
     const { props } = usePage();
-    const auth = props.auth as { user: any };
+    const auth = props.auth as { user: { id: number; name: string; email: string } };
     const url = props.ziggy?.location || window.location.pathname;
 
     const safeString = (value: unknown): string => {

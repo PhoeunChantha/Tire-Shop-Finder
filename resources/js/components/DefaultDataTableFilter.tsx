@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import { router } from "@inertiajs/react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -174,7 +174,7 @@ export default function DataTableFilter({
 
   // Sync with URL params on component mount
   useEffect(() => {
-    setLocalFilters(prev => {
+    setLocalFilters(() => {
       const defaultFilters = {
         search: "",
         per_page: 10,
@@ -187,6 +187,22 @@ export default function DataTableFilter({
     })
   }, [filters])
 
+  const handleFilterChange = useCallback(() => {
+    if (onFilterChange) {
+      onFilterChange(localFilters)
+    } else {
+      // Default behavior - update URL
+      const params = Object.fromEntries(
+        Object.entries(localFilters).filter(([, value]) => value !== "" && value != null)
+      )
+
+      router.get(window.location.pathname, params, {
+        preserveState: true,
+        preserveScroll: true,
+      })
+    }
+  }, [localFilters, onFilterChange])
+
   useEffect(() => {
     // Only trigger if filters actually changed
     const filtersString = JSON.stringify(localFilters)
@@ -195,24 +211,10 @@ export default function DataTableFilter({
     }
     previousFilters.current = filtersString
 
-    const timeoutId = setTimeout(() => {
-      if (onFilterChange) {
-        onFilterChange(localFilters)
-      } else {
-        // Default behavior - update URL
-        const params = Object.fromEntries(
-          Object.entries(localFilters).filter(([_, value]) => value !== "" && value != null)
-        )
-
-        router.get(window.location.pathname, params, {
-          preserveState: true,
-          preserveScroll: true,
-        })
-      }
-    }, mergedConfig.search.debounce)
+    const timeoutId = setTimeout(handleFilterChange, mergedConfig.search.debounce)
 
     return () => clearTimeout(timeoutId)
-  }, [localFilters])
+  }, [localFilters, mergedConfig.search.debounce, handleFilterChange])
 
   const updateFilter = (key, value) => {
     console.log(`Updating filter: ${key} = ${value}`)

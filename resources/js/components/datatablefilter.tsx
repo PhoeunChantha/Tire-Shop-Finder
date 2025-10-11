@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { router } from "@inertiajs/react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -181,7 +181,7 @@ export default function DataTableFilter({
 
   // Sync with URL params on component mount
   useEffect(() => {
-    setLocalFilters(prev => {
+    setLocalFilters(() => {
       const defaultFilters = {
         search: "",
         per_page: 10,
@@ -194,25 +194,27 @@ export default function DataTableFilter({
     })
   }, [filters])
 
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      if (onFilterChange) {
-        onFilterChange(localFilters)
-      } else {
-        // Default behavior - update URL
-        const params = Object.fromEntries(
-          Object.entries(localFilters).filter(([_, value]) => value !== "" && value != null)
-        )
+  const handleFilterChange = useCallback(() => {
+    if (onFilterChange) {
+      onFilterChange(localFilters)
+    } else {
+      // Default behavior - update URL
+      const params = Object.fromEntries(
+        Object.entries(localFilters).filter(([, value]) => value !== "" && value != null)
+      )
 
-        router.get(window.location.pathname, params, {
-          preserveState: true,
-          preserveScroll: true,
-        })
-      }
-    }, mergedConfig.search.debounce)
+      router.get(window.location.pathname, params, {
+        preserveState: true,
+        preserveScroll: true,
+      })
+    }
+  }, [localFilters, onFilterChange])
+
+  useEffect(() => {
+    const timeoutId = setTimeout(handleFilterChange, mergedConfig.search.debounce)
 
     return () => clearTimeout(timeoutId)
-  }, [localFilters])
+  }, [localFilters, mergedConfig.search.debounce, handleFilterChange])
 
   const updateFilter = (key, value) => {
     console.log(`Updating filter: ${key} = ${value}`)

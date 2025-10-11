@@ -5,13 +5,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import DeleteModal from '@/components/DeleteModal';
 import { Building, MapPin, Clock, Star, Eye, Edit, Wrench, Plus, CheckCircle, AlertCircle, ExternalLink, Trash2 } from 'lucide-react';
+import { Business, Auth } from '@/types';
 
-export default function UserDashboard({ auth, business }: { auth: any; business?: any }) {
+export default function UserDashboard({ auth, business }: { auth: Auth; business?: Business & { services?: Array<{ id: number; name: string; price: string; descriptions: string; status: boolean; name_translations?: { en: string; km: string }; descriptions_translations?: { en: string; km: string } }> } }) {
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-    const [serviceToDelete, setServiceToDelete] = useState<any>(null);
+    const [serviceToDelete, setServiceToDelete] = useState<{ id: number; name: string } | null>(null);
     const [processing, setProcessing] = useState(false);
 
-    const handleDeleteClick = (service: any) => {
+    const handleDeleteClick = (service: { id: number; name: string }) => {
         setServiceToDelete(service);
         setDeleteModalOpen(true);
     };
@@ -186,7 +187,7 @@ export default function UserDashboard({ auth, business }: { auth: any; business?
                                     <CardContent>
                                         {business?.services && business.services.length > 0 ? (
                                             <div className="space-y-3">
-                                                {business.services.map((service: any) => (
+                                                {business.services.map((service: { id: number; name: string; price: string; descriptions: string; status: boolean; name_translations?: { en: string; km: string }; descriptions_translations?: { en: string; km: string } }) => (
                                                     <div key={service.id} className="flex items-center justify-between p-3 border rounded-lg">
                                                         <div className="flex-1">
                                                             <h4 className="font-medium text-gray-900">{service.name}</h4>
