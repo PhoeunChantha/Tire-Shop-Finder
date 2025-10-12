@@ -1,1 +1,1 @@
-Tier Shop!
+Tier Shop
