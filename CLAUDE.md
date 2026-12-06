@@ -76,9 +76,10 @@ php artisan test tests/Unit          # Run only Unit tests
 
 ## Deployment (Vercel + Neon)
 
-- Runtime: `vercel-php@0.7.4` (PHP 8.3). Entry `api/index.php` → `public/index.php`; config in `vercel.json`. `composer.json` pins `config.platform.php` 8.3 so the lock runs there.
-- DB: Neon project `tire-shop-finder` (Singapore), database `tire_shop`, branch `production`. App uses the pooled host; migrations use the direct host (pooler breaks transactional DDL).
+- Runtime: `vercel-php@0.7.4` (PHP 8.3), region `sin1` (next to Neon; US region made pages 10x slower). Entry `api/index.php` → `public/index.php`; config in `vercel.json`. `composer.json` pins `config.platform.php` 8.3 so the lock runs there.
+- DB: Neon project `tire-shop-finder` (Singapore), database `tire_shop`, branch `production`. Use the DIRECT host (no `-pooler`) for app and migrations: the pooler breaks multi-statement transactions with PDO prepared statements (rate limiter, DDL). Emulated prepares are not an option: they send booleans as integers.
 - Uploads: `uploads` disk (`config/filesystems.php`). Local = `public/uploads`; production `UPLOADS_DRIVER=s3` = Neon Object Storage bucket `uploads` (public_read). Neon rejects ACL headers: never set `visibility` on S3 writes. Always go through `ImageManager` (`url()`, `uploadImage()`); frontend uses `getImageUrl()` with the shared `uploadsUrl` prop.
+- Never keep a `.env.local` (`vercel link`/`env pull` creates one): with `APP_ENV=local` Laravel loads it instead of `.env` and the local site loses `APP_KEY`.
 - Only `/tmp` is writable on Vercel: env vars in `.env.vercel.example`. Real secrets live in gitignored `.env.production`.
 - SQL must work on MySQL and Postgres: use `whereLike()`, no double-quoted string literals in raw SQL.
 
