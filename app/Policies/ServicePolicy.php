@@ -25,7 +25,7 @@ class ServicePolicy
     public function view(User $user, Service $service): bool
     {
         // Admin can view any service
-        if ($user->hasPermissionTo('service-view') || $user->hasRole('admin')) {
+        if ($user->checkPermissionTo('service-view') || $user->hasRole('admin')) {
             return true;
         }
 
@@ -41,7 +41,7 @@ class ServicePolicy
         // Users can create services for their own businesses
         // This will be further validated in the controller to ensure
         // they're creating services for their own business
-       return $user->hasPermissionTo('service-create') || $user->hasRole('admin');
+       return $user->checkPermissionTo('service-create') || $user->hasRole('admin');
     }
 
     /**
@@ -50,7 +50,7 @@ class ServicePolicy
     public function update(User $user, Service $service): bool
     {
         // Admin can edit any service
-        if ($user->hasPermissionTo('service-edit') || $user->hasRole('admin')) {
+        if ($user->checkPermissionTo('service-edit') || $user->hasRole('admin')) {
             return true;
         }
 
@@ -64,7 +64,7 @@ class ServicePolicy
     public function delete(User $user, Service $service): bool
     {
         // Admin can delete any service
-        if ($user->hasPermissionTo('service-delete') || $user->hasRole('admin')) {
+        if ($user->checkPermissionTo('service-delete') || $user->hasRole('admin')) {
             return true;
         }
 
@@ -78,7 +78,7 @@ class ServicePolicy
     public function manageStatus(User $user, Service $service): bool
     {
         // Admin can manage any service status
-        if ($user->hasPermissionTo('service-manage-status') || $user->hasRole('admin')) {
+        if ($user->checkPermissionTo('service-manage-status') || $user->hasRole('admin')) {
             return true;
         }
 
@@ -92,7 +92,7 @@ class ServicePolicy
     public function createForBusiness(User $user, $businessId): bool
     {
         // Admin can create services for any business
-        if ($user->hasPermissionTo('service-create') || $user->hasRole('admin')) {
+        if ($user->checkPermissionTo('service-create') || $user->hasRole('admin')) {
             return true;
         }
 

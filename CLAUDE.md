@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - **Backend**: Laravel 12.x (PHP 8.2+) with Inertia.js
 - **Frontend**: React 19.x with TypeScript  
-- **Database**: SQLite with Eloquent ORM
+- **Database**: MySQL locally (Laragon), Neon Postgres in production; tests use SQLite in-memory
 - **Styling**: Tailwind CSS 4.x + shadcn/ui components
 - **Build**: Vite 7.x with Laravel Vite Plugin
 - **Permissions**: Spatie Laravel Permission package
@@ -74,6 +74,14 @@ php artisan test tests/Unit          # Run only Unit tests
 - **Permission System**: Users, roles, permissions via Spatie package
 - **Review System**: Business ratings and reviews (future)
 
+## Deployment (Vercel + Neon)
+
+- Runtime: `vercel-php@0.7.4` (PHP 8.3). Entry `api/index.php` → `public/index.php`; config in `vercel.json`. `composer.json` pins `config.platform.php` 8.3 so the lock runs there.
+- DB: Neon project `tire-shop-finder` (Singapore), database `tire_shop`, branch `production`. App uses the pooled host; migrations use the direct host (pooler breaks transactional DDL).
+- Uploads: `uploads` disk (`config/filesystems.php`). Local = `public/uploads`; production `UPLOADS_DRIVER=s3` = Neon Object Storage bucket `uploads` (public_read). Neon rejects ACL headers: never set `visibility` on S3 writes. Always go through `ImageManager` (`url()`, `uploadImage()`); frontend uses `getImageUrl()` with the shared `uploadsUrl` prop.
+- Only `/tmp` is writable on Vercel: env vars in `.env.vercel.example`. Real secrets live in gitignored `.env.production`.
+- SQL must work on MySQL and Postgres: use `whereLike()`, no double-quoted string literals in raw SQL.
+
 ## Key Directories
 
 ```
@@ -83,8 +91,16 @@ app/Http/Controllers/
 │   ├── BusinessController.php # Admin business management
 │   ├── UserController.php     # Admin user management
 │   └── ...
-├── BusinessController.php   # Public business creation
+├── Frontends/              # Public site + business-owner controllers
+│   ├── HomeController.php     # Home, about, contact pages
+│   ├── PublicController.php   # Directory search + shop detail + location APIs
+│   ├── ContactController.php  # Contact form (throttled, plain-text mail)
+│   └── ...
 └── Settings/               # User settings
+
+app/Http/Resources/
+├── BusinessCardResource.php   # Public card shape (no private fields)
+└── BusinessDetailResource.php # Public detail shape (no owner/user emails)
 
 resources/js/
 ├── components/
@@ -98,15 +114,24 @@ resources/js/
 │   │   ├── business/       # Business verification interface
 │   │   ├── user/           # User management
 │   │   └── ...
-│   ├── auth/               # Authentication pages
-│   ├── business/           # Business creation
-│   ├── user/               # User dashboard
-│   └── welcome.tsx         # Public homepage
+│   └── frontend/
+│       ├── welcome.tsx, about.tsx, contact.tsx
+│       ├── public/businesses/ # Directory (index) + shop detail (show)
+│       ├── auth/ business/ service/ user/ settings/
 ├── layouts/
 │   ├── app-layout.tsx      # Admin panel layout
 │   └── website-layout.tsx  # Public website layout
 └── types/index.d.ts        # TypeScript definitions
 ```
+
+## Public Site Design System
+
+- Tokens live in `resources/css/app.css` (`@theme`): `ink`, `paper`, `line`, `brand` (signal amber), `go` (green), `font-display` (Barlow Condensed), `font-body` (Barlow; Kantumruy Pro for Khmer).
+- `.site` class (set by `website-layout.tsx`) scopes the public fonts; the admin panel keeps the shadcn defaults.
+- Shared public components: `resources/js/components/site/` (header, footer, `ShopCard`, `PageHero`, `SectionHeading`, `Pagination`, `EmptyState`, `DirectoryFilters`). Reuse them instead of new one-off markup.
+- Types for public payloads: `resources/js/types/site.ts`. Hooks: `use-geolocation.ts`, `use-location-cascade.ts`.
+- New UI strings go in `resources/js/lib/i18n.ts` for both `en` and `km`.
+- Business settings are read through `BusinessSetting::allCached()` (cache cleared automatically on save).
 
 ## Component Patterns
 

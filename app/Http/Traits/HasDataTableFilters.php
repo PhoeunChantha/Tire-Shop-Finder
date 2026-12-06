@@ -69,10 +69,10 @@ trait HasDataTableFilters
                     // Handle relationship fields
                     [$relation, $column] = explode('.', $field, 2);
                     $q->orWhereHas($relation, function ($subQ) use ($column, $value) {
-                        $subQ->where($column, 'like', "%{$value}%");
+                        $subQ->whereLike($column, "%{$value}%");
                     });
                 } else {
-                    $q->orWhere($field, 'like', "%{$value}%");
+                    $q->orWhereLike($field, "%{$value}%");
                 }
             }
         });

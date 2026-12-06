@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Helpers\ImageManager;
+use App\Models\BusinessSetting;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -29,13 +31,8 @@ class HandleInertiaRequests extends Middleware
     public function title(string $title): string
     {
         // Try to get business name from settings, fallback to config
-        try {
-            $businessSettings = \App\Models\BusinessSetting::pluck('value', 'type')->toArray();
-            $businessName = $businessSettings['business_name'] ?? config('app.name');
-        } catch (\Exception $e) {
-            $businessName = config('app.name');
-        }
-        
+        $businessName = BusinessSetting::valueOf('business_name', config('app.name'));
+
         // If title is empty, use business name
         if (empty($title)) {
             return $businessName;
@@ -71,15 +68,6 @@ class HandleInertiaRequests extends Middleware
     {
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
 
-        // Get business settings
-        $businessSettings = null;
-        try {
-            $businessSettings = \App\Models\BusinessSetting::pluck('value', 'type')->toArray();
-        } catch (\Exception $e) {
-            // Fail silently if database is not available (e.g., during migrations)
-            $businessSettings = [];
-        }
-
         return [
             ...parent::share($request),
             'name' => config('app.name'),
@@ -87,6 +75,12 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user()?->load('roles'),
             ],
+            'flash' => fn (): array => array_filter([
+                'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
+                'info' => $request->session()->get('info'),
+                'warning' => $request->session()->get('warning'),
+            ]),
             'ziggy' => fn (): array => [
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),
@@ -94,7 +88,8 @@ class HandleInertiaRequests extends Middleware
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'locale' => app()->getLocale(),
             'availableLocales' => config('app.available_locales', ['en', 'km']),
-            'businessSettings' => $businessSettings,
+            'businessSettings' => fn (): array => BusinessSetting::allCached(),
+            'uploadsUrl' => ImageManager::baseUrl(),
         ];
     }
 }

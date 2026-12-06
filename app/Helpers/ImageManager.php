@@ -2,85 +2,89 @@
 
 namespace App\Helpers;
 
-use Illuminate\Support\Carbon;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
+/**
+ * Stores user uploads on the `uploads` disk (local in dev, Neon Object Storage in production).
+ * The database keeps only the filename; the folder is passed by the caller.
+ */
 class ImageManager
 {
-    /**
-     * Upload image to a given folder inside public/uploads.
-     * Creates the folder if it doesn't exist.
-     *
-     * @param  \Illuminate\Http\UploadedFile  $image
-     * @param  string  $folder  Subfolder inside 'uploads'
-     * @return string  Relative path to the uploaded image
-     */
+    private const DISK = 'uploads';
+
+    private const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'ico'];
+
     public static function uploadImage(UploadedFile $image, string $folder): string
     {
-        $destinationPath = public_path('uploads/' . trim($folder, '/'));
-
-        if (!File::exists($destinationPath)) {
-            File::makeDirectory($destinationPath, 0755, true);
-        }
-
-        $extension = $image->getClientOriginalExtension();
-        if (empty($extension)) {
+        $extension = strtolower($image->guessExtension() ?: $image->getClientOriginalExtension() ?: 'png');
+        if (! in_array($extension, self::ALLOWED_EXTENSIONS, true)) {
             $extension = 'png';
         }
 
-        $imageName = Carbon::now()->toDateString() . "-" . uniqid() . "." . $extension;
-        $image->move($destinationPath, $imageName);
+        $name = Carbon::now()->toDateString() . '-' . uniqid() . '.' . $extension;
 
-        return $imageName;
+        Storage::disk(self::DISK)->putFileAs(self::folder($folder), $image, $name, [
+            // New name per upload, so the file can be cached forever.
+            'CacheControl' => 'public, max-age=31536000, immutable',
+        ]);
+
+        return $name;
     }
 
-    /**
-     * Delete image file from public folder if it exists.
-     *
-     * @param  string|null  $imagePath  Relative path (e.g. 'uploads/user/file.jpg') or filename
-     * @param  string|null  $folder  Folder path if imagePath is just a filename
-     * @return bool  True if deleted or file not found, false if error
-     */
     public static function deleteImage(?string $imagePath, ?string $folder = null): bool
     {
-        if (!$imagePath) {
+        if (! $imagePath) {
             return true;
         }
 
-        // If folder is provided and imagePath doesn't contain 'uploads/', assume it's just a filename
-        if ($folder && !str_contains($imagePath, 'uploads/')) {
-            $fullPath = public_path('uploads/' . trim($folder, '/') . '/' . $imagePath);
-        } else {
-            // imagePath contains full relative path or is a filename without folder
-            $fullPath = str_contains($imagePath, 'uploads/') 
-                ? public_path($imagePath) 
-                : public_path('uploads/' . $imagePath);
-        }
+        $path = self::path($imagePath, $folder);
 
-        if (File::exists($fullPath)) {
-            return File::delete($fullPath);
-        }
+        try {
+            $disk = Storage::disk(self::DISK);
 
-        return true;
+            return ! $disk->exists($path) || $disk->delete($path);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
     }
 
-    /**
-     * Update image by deleting old image and uploading new one.
-     *
-     * @param  \Illuminate\Http\UploadedFile|null  $newImage
-     * @param  string|null  $oldImagePath
-     * @param  string  $folder  Upload folder
-     * @return string|null  New image path or old image path if no new image provided
-     */
     public static function updateImage(?UploadedFile $newImage, ?string $oldImagePath, string $folder): ?string
     {
-        if ($newImage) {
-            self::deleteImage($oldImagePath, $folder);
-
-            return self::uploadImage($newImage, $folder);
+        if (! $newImage) {
+            return $oldImagePath;
         }
 
-        return $oldImagePath;
+        self::deleteImage($oldImagePath, $folder);
+
+        return self::uploadImage($newImage, $folder);
+    }
+
+    /** Public URL for a stored file, or null when empty. */
+    public static function url(?string $file, string $folder): ?string
+    {
+        return $file ? Storage::disk(self::DISK)->url(self::path($file, $folder)) : null;
+    }
+
+    /** Base URL the frontend prefixes to "<folder>/<file>". */
+    public static function baseUrl(): string
+    {
+        return rtrim(Storage::disk(self::DISK)->url(''), '/');
+    }
+
+    /** Accepts legacy values like "uploads/banners/x.jpg" as well as plain filenames. */
+    private static function path(string $file, ?string $folder): string
+    {
+        $file = ltrim(preg_replace('#^/?uploads/#', '', $file), '/');
+
+        return $folder && ! str_contains($file, '/') ? self::folder($folder) . '/' . $file : $file;
+    }
+
+    private static function folder(string $folder): string
+    {
+        return trim($folder, '/');
     }
 }

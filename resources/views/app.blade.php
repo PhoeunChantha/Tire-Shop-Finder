@@ -22,7 +22,7 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
-                background-color: oklch(1 0 0);
+                background-color: oklch(0.985 0.004 85);
             }
 
             html.dark {
@@ -31,7 +31,7 @@
         </style>
 
         @php
-            $businessSettings = app('App\Models\BusinessSetting')::pluck('value', 'type')->toArray();
+            $businessSettings = \App\Models\BusinessSetting::allCached();
             $systemFavIcon = $businessSettings['system_fav_icon'] ?? null;
             $metaTitle = $businessSettings['meta_title'] ?? config('app.name', 'Laravel');
             $metaDescription = $businessSettings['meta_description'] ?? null;
@@ -66,7 +66,7 @@
         <meta property="og:url" content="{{ request()->url() }}">
         <meta property="og:site_name" content="{{ config('app.name', 'Laravel') }}">
         @if($seoImage)
-            <meta property="og:image" content="{{ asset('uploads/seo/' . $seoImage) }}">
+            <meta property="og:image" content="{{ \App\Helpers\ImageManager::url($seoImage, 'seo') }}">
             <meta property="og:image:width" content="1200">
             <meta property="og:image:height" content="630">
         @endif
@@ -78,19 +78,19 @@
             <meta name="twitter:description" content="{{ $metaDescription }}">
         @endif
         @if($seoImage)
-            <meta name="twitter:image" content="{{ asset('uploads/seo/' . $seoImage) }}">
+            <meta name="twitter:image" content="{{ \App\Helpers\ImageManager::url($seoImage, 'seo') }}">
         @endif
 
         @if($systemFavIcon)
-            <link rel="icon" href="{{ asset('uploads/business-settings/' . $systemFavIcon) }}" type="image/x-icon">
+            <link rel="icon" href="{{ \App\Helpers\ImageManager::url($systemFavIcon, 'business-settings') }}" type="image/x-icon">
         @else
             {{-- <link rel="icon" href="/favicon.ico" sizes="any">
             <link rel="icon" href="/favicon.svg" type="image/svg+xml"> --}}
         @endif
         {{-- <link rel="apple-touch-icon" href="/apple-touch-icon.png"> --}}
 
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
+        <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+        <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600|barlow:400,500,600,700|barlow-condensed:600,700|kantumruy-pro:400,500,600,700&display=swap" rel="stylesheet" />
 
         @routes
         @viteReactRefresh

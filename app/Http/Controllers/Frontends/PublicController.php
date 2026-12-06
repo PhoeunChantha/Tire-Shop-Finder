@@ -9,157 +9,93 @@ use App\Models\District;
 use App\Models\Commune;
 use App\Models\Village;
 use App\Models\Service;
-use App\Models\Banner;
+use App\Http\Resources\BusinessCardResource;
+use App\Http\Resources\BusinessDetailResource;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PublicController extends Controller
 {
+    private const PER_PAGE = 12;
+
     public function businesses(Request $request): Response
     {
-        $userLat = $request->input('user_lat');
-        $userLng = $request->input('user_lng');
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'service' => ['nullable', 'string', 'max:100'],
+            'province_id' => ['nullable', 'integer'],
+            'district_id' => ['nullable', 'integer'],
+            'commune_id' => ['nullable', 'integer'],
+            'village_id' => ['nullable', 'integer'],
+            'user_lat' => ['nullable', 'numeric', 'between:-90,90', 'required_with:user_lng'],
+            'user_lng' => ['nullable', 'numeric', 'between:-180,180', 'required_with:user_lat'],
+        ]);
 
-        $query = Business::with(['province', 'district', 'commune', 'village', 'services'])
-            ->withCount('reviews')
-            ->withAvg('reviews', 'rate')
-            ->where('status', true)
-            ->where('is_vierify', true); 
+        $hasLocation = isset($filters['user_lat'], $filters['user_lng']);
 
-        // If user location is provided, calculate distances and sort by proximity
-        if ($userLat && $userLng) {
-            $query->whereNotNull('latitude')
-                ->whereNotNull('longitude')
-                ->selectRaw("businesses.*, (
-                    6371 * acos(
-                        cos(radians(?)) * 
-                        cos(radians(CAST(latitude AS DECIMAL(10,8)))) * 
-                        cos(radians(CAST(longitude AS DECIMAL(11,8))) - radians(?)) + 
-                        sin(radians(?)) * 
-                        sin(radians(CAST(latitude AS DECIMAL(10,8))))
-                    )
-                ) AS distance", [$userLat, $userLng, $userLat]);
-        }
+        $query = Business::published()
+            ->withRatingStats()
+            ->with(['province:id,name', 'district:id,name', 'services:id,name,status,bussiness_id'])
+            ->when($hasLocation, fn ($q) => $q->withDistanceFrom((float) $filters['user_lat'], (float) $filters['user_lng']))
+            ->when($filters['search'] ?? null, fn ($q, $term) => $q->whereLike('name', '%' . $this->escapeLike($term) . '%'))
+            ->when($filters['province_id'] ?? null, fn ($q, $id) => $q->where('province_id', $id))
+            ->when($filters['district_id'] ?? null, fn ($q, $id) => $q->where('district_id', $id))
+            ->when($filters['commune_id'] ?? null, fn ($q, $id) => $q->where('commune_id', $id))
+            ->when($filters['village_id'] ?? null, fn ($q, $id) => $q->where('village_id', $id))
+            ->when($filters['service'] ?? null, fn ($q, $term) => $q->whereHas(
+                'services',
+                fn ($s) => $s->where('status', true)->whereLike('name', '%' . $this->escapeLike($term) . '%')
+            ));
 
-        // Search by name
-        if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
-        }
+        $hasLocation ? $query->orderBy('distance') : $query->latest();
 
-        // Filter by province
-        if ($request->filled('province_id')) {
-            $query->where('province_id', $request->province_id);
-        }
-
-        // Filter by district
-        if ($request->filled('district_id')) {
-            $query->where('district_id', $request->district_id);
-        }
-
-        // Filter by commune
-        if ($request->filled('commune_id')) {
-            $query->where('commune_id', $request->commune_id);
-        }
-
-        // Filter by village
-        if ($request->filled('village_id')) {
-            $query->where('village_id', $request->village_id);
-        }
-
-        // Filter by services (if business has specific services)
-        if ($request->filled('service')) {
-            $query->whereHas('services', function ($serviceQuery) use ($request) {
-                $serviceQuery->where('name', 'like', '%' . $request->service . '%')
-                           ->where('status', true);
-            });
-        }
-
-        // Order by distance if user location provided, otherwise by most recent
-        if ($userLat && $userLng) {
-            $query->orderBy('distance', 'asc');
-        } else {
-            $query->orderBy('created_at', 'desc');
-        }
-
-        $businesses = $query->paginate(12);
-        
-        // Get active banners for carousel
-        $banners = Banner::active()
-            ->ordered()
-            ->get()
-            ->map(function ($banner) {
-                return [
-                    'id' => $banner->id,
-                    'title' => $banner->title,
-                    'descriptions' => $banner->descriptions,
-                    'image' => $banner->image,
-                    'url' => $banner->url,
-                    'sort_order' => $banner->sort_order,
-                ];
-            });
-        
-        // Get filter data
-        $provinces = Province::all();
-        $districts = collect();
-        if ($request->filled('province_id')) {
-            $districts = District::where('province_id', $request->province_id)->get();
-        }
+        $businesses = $query->paginate(self::PER_PAGE)->withQueryString();
 
         return Inertia::render('frontend/public/businesses/index', [
-            'businesses' => $businesses,
-            'banners' => $banners,
-            'provinces' => $provinces,
-            'districts' => $districts,
-            'filters' => $request->only(['search', 'province_id', 'district_id', 'commune_id', 'village_id', 'service']),
-            'userLocation' => [
-                'lat' => $userLat,
-                'lng' => $userLng
-            ]
+            'businesses' => BusinessCardResource::collection($businesses)->response()->getData(true),
+            'provinces' => Province::query()->orderBy('name')->get(['id', 'name']),
+            'filters' => array_filter(
+                $request->only(['search', 'province_id', 'district_id', 'commune_id', 'village_id', 'service']),
+                fn ($v) => $v !== null && $v !== ''
+            ),
+            'userLocation' => $hasLocation
+                ? ['lat' => (float) $filters['user_lat'], 'lng' => (float) $filters['user_lng']]
+                : null,
         ]);
     }
 
     public function businessDetail(Business $business): Response
     {
-        // Only show verified businesses
-        if (!$business->status || !$business->is_vierify) {
-            abort(404, 'Business not found');
-        }
+        abort_unless($business->status && $business->is_vierify, 404);
 
         $business->load([
-            'province', 
-            'district', 
-            'commune', 
-            'village',
-            'owner:id,name,email,phone,profile,first_name,last_name',
-            'services' => function ($query) {
-                $query->where('status', true);
-            },
-            'reviews' => function ($query) {
-                $query->with('user:id,name,email')
-                      ->orderBy('created_at', 'desc')
-                      ->limit(10); // Show latest 10 reviews
-            }
-        ]);
+            'province:id,name',
+            'district:id,name',
+            'commune:id,name',
+            'village:id,name',
+            'owner:id,name,phone,first_name,last_name',
+            'services' => fn ($q) => $q->where('status', true)->select(['id', 'name', 'price', 'descriptions', 'bussiness_id']),
+            'reviews' => fn ($q) => $q->with('user:id,name')->latest()->limit(10),
+        ])->loadCount('reviews')->loadAvg('reviews', 'rate');
 
-        $business->loadCount('reviews');
-        $business->loadAvg('reviews', 'rate');
-
-        // Get nearby businesses (same district)
-        $nearbyBusinesses = Business::with(['province', 'district'])
-            ->withCount('reviews')
-            ->withAvg('reviews', 'rate')
+        $nearby = Business::published()
+            ->withRatingStats()
+            ->with(['province:id,name', 'district:id,name'])
             ->where('district_id', $business->district_id)
-            ->where('id', '!=', $business->id)
-            ->where('status', true)
-            ->where('is_vierify', true)
-            ->limit(6)
+            ->whereKeyNot($business->id)
+            ->limit(3)
             ->get();
 
         return Inertia::render('frontend/public/businesses/show', [
-            'business' => $business,
-            'nearbyBusinesses' => $nearbyBusinesses
+            'business' => BusinessDetailResource::make($business)->resolve(),
+            'nearbyBusinesses' => BusinessCardResource::collection($nearby)->resolve(),
         ]);
+    }
+
+    private function escapeLike(string $value): string
+    {
+        return addcslashes($value, '%_\\');
     }
 
     public function getDistricts($province)
@@ -208,17 +144,7 @@ class PublicController extends Controller
             // or use a proper geocoding service
             
             // Sample logic (replace with actual geocoding):
-            $business = Business::whereNotNull('latitude')
-                ->whereNotNull('longitude')
-                ->selectRaw("businesses.*, (
-                    6371 * acos(
-                        cos(radians(?)) * 
-                        cos(radians(CAST(latitude AS DECIMAL(10,8)))) * 
-                        cos(radians(CAST(longitude AS DECIMAL(11,8))) - radians(?)) + 
-                        sin(radians(?)) * 
-                        sin(radians(CAST(latitude AS DECIMAL(10,8))))
-                    )
-                ) AS distance", [$lat, $lng, $lat])
+            $business = Business::withDistanceFrom((float) $lat, (float) $lng)
                 ->orderBy('distance')
                 ->with(['province', 'district', 'commune', 'village'])
                 ->first();
@@ -234,7 +160,7 @@ class PublicController extends Controller
             }
 
             // Fallback: return a default location (e.g., Phnom Penh)
-            $defaultProvince = Province::where('name', 'like', '%Phnom Penh%')->first();
+            $defaultProvince = Province::whereLike('name', '%Phnom Penh%')->first();
             if ($defaultProvince) {
                 $defaultDistrict = District::where('province_id', $defaultProvince->id)->first();
                 
@@ -258,7 +184,6 @@ class PublicController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'error' => 'Unable to determine location',
-                'message' => $e->getMessage()
             ], 500);
         }
     }
@@ -344,7 +269,7 @@ class PublicController extends Controller
         } catch (\Exception $e) {
             \Log::error('Error processing Google Maps URL: ' . $e->getMessage());
             return response()->json([
-                'error' => 'Error processing the Google Maps link: ' . $e->getMessage()
+                'error' => 'Error processing the Google Maps link.'
             ], 500);
         }
     }

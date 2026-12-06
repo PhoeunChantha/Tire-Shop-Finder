@@ -37,10 +37,10 @@ class BusinessController extends Controller
         if ($request->filled('search')) {
             $search = $request->get('search');
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('descriptions', 'like', "%{$search}%")
+                $q->whereLike('name', "%{$search}%")
+                    ->orWhereLike('descriptions', "%{$search}%")
                     ->orWhereHas('owner', function ($q) use ($search) {
-                        $q->where('name', 'like', "%{$search}%");
+                        $q->whereLike('name', "%{$search}%");
                     });
             });
         }

@@ -15,7 +15,7 @@ class ServiceController extends Controller
 {
     public function create(Business $business): Response
     {
-        $this->authorize('create', Service::class);
+        $this->authorize('createForBusiness', [Service::class, $business->id]);
 
         return Inertia::render('frontend/service/create', [
             'business' => $business
@@ -24,7 +24,7 @@ class ServiceController extends Controller
 
     public function store(Request $request, Business $business): RedirectResponse
     {
-        $this->authorize('create', Service::class);
+        $this->authorize('createForBusiness', [Service::class, $business->id]);
         
         $validated = $request->validate([
             'services' => 'required|array|min:1',

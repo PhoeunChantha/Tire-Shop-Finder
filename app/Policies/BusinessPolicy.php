@@ -25,7 +25,7 @@ class BusinessPolicy
     public function view(User $user, Business $business): bool
     {
         // Admin can view any business
-        if ($user->hasPermissionTo('business-view') || $user->hasRole('admin')) {
+        if ($user->checkPermissionTo('business-view') || $user->hasRole('admin')) {
             return true;
         }
 
@@ -38,7 +38,13 @@ class BusinessPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('business-create') || $user->hasRole('admin');
+        if ($user->hasRole('admin') || $user->checkPermissionTo('business-create')) {
+            return true;
+        }
+
+        // A business owner may register exactly one shop.
+        return $user->hasRole('business')
+            && ! Business::where('created_by', $user->id)->exists();
     }
 
     /**
@@ -47,7 +53,7 @@ class BusinessPolicy
     public function update(User $user, Business $business): bool
     {
         // Admin can edit any business
-        if ($user->hasPermissionTo('business-edit') || $user->hasRole('admin')) {
+        if ($user->checkPermissionTo('business-edit') || $user->hasRole('admin')) {
             return true;
         }
 
@@ -61,7 +67,7 @@ class BusinessPolicy
     public function delete(User $user, Business $business): bool
     {
         // Admin can delete any business
-        if ($user->hasPermissionTo('business-delete') || $user->hasRole('admin')) {
+        if ($user->checkPermissionTo('business-delete') || $user->hasRole('admin')) {
             return true;
         }
 
@@ -75,7 +81,7 @@ class BusinessPolicy
     public function verify(User $user, Business $business): bool
     {
         // Only admin can verify businesses
-        return $user->hasPermissionTo('business-verify') || $user->hasRole('admin');
+        return $user->checkPermissionTo('business-verify') || $user->hasRole('admin');
     }
 
     /**
@@ -84,7 +90,7 @@ class BusinessPolicy
     public function reject(User $user, Business $business): bool
     {
         // Only admin can reject/revoke business verification
-        return $user->hasPermissionTo('business-reject') || $user->hasRole('admin');
+        return $user->checkPermissionTo('business-reject') || $user->hasRole('admin');
     }
 
     /**
@@ -93,7 +99,7 @@ class BusinessPolicy
     public function manageStatus(User $user, Business $business): bool
     {
         // Admin can manage any business status
-        if ($user->hasPermissionTo('business-manage-status') || $user->hasRole('admin')) {
+        if ($user->checkPermissionTo('business-manage-status') || $user->hasRole('admin')) {
             return true;
         }
 
@@ -107,7 +113,7 @@ class BusinessPolicy
     public function viewAnalytics(User $user, Business $business): bool
     {
         // Admin can view any business analytics
-        if ($user->hasPermissionTo('business-view-analytics') || $user->hasRole('admin')) {
+        if ($user->checkPermissionTo('business-view-analytics') || $user->hasRole('admin')) {
             return true;
         }
 

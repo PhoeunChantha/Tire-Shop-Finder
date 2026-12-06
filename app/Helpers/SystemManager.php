@@ -9,13 +9,11 @@ if (!function_exists('getImageUrl')) {
      */
     function getImageUrl($image, $path)
     {
-        $imagePath = public_path($path . '/' . $image);
+        // $path is legacy "uploads/<folder>"; resolve through the uploads disk.
+        $folder = preg_replace('#^/?uploads/?#', '', (string) $path);
 
-        if (file_exists($imagePath) && !empty($image)) {
-            return asset($path . '/' . $image);
-        }
-
-        return asset('uploads/default-image.jpeg');
+        return \App\Helpers\ImageManager::url($image ?: null, $folder)
+            ?? \App\Helpers\ImageManager::url('default-image.jpeg', '');
     }
 
 }

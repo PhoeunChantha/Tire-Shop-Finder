@@ -1,0 +1,14 @@
+/vendor
+/node_modules
+/public/hot
+/public/storage
+/public/uploads
+/storage/logs/*
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/tests
+/.env
+/.env.*
+!/.env.vercel.example
+/.phpunit.cache

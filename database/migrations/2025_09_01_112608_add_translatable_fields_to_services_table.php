@@ -11,6 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Postgres cannot cast text to json implicitly (data is already JSON text here).
+        if (\Illuminate\Support\Facades\DB::getDriverName() === 'pgsql') {
+            foreach (['name', 'descriptions', 'seo_title', 'seo_description'] as $column) {
+                \Illuminate\Support\Facades\DB::statement("ALTER TABLE services ALTER COLUMN \"{$column}\" DROP NOT NULL");
+                \Illuminate\Support\Facades\DB::statement("ALTER TABLE services ALTER COLUMN \"{$column}\" TYPE json USING NULLIF(\"{$column}\", '')::json");
+            }
+
+            return;
+        }
+
         Schema::table('services', function (Blueprint $table) {
             // Convert existing string fields to JSON for translations
             $table->json('name')->nullable()->change();

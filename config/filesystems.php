@@ -30,6 +30,34 @@ return [
 
     'disks' => [
 
+        /*
+         * User uploads (shop photos, banners, logos). Files are stored as
+         * "<folder>/<filename>" and the DB keeps only the filename.
+         * Local dev: public/uploads. Production (Vercel): Neon Object Storage (S3 API).
+         */
+        'uploads' => env('UPLOADS_DRIVER', 'local') === 's3'
+            ? [
+                'driver' => 's3',
+                'key' => env('NEON_S3_KEY'),
+                'secret' => env('NEON_S3_SECRET'),
+                'region' => env('NEON_S3_REGION', 'ap-southeast-1'),
+                'bucket' => env('NEON_S3_BUCKET', 'uploads'),
+                'endpoint' => env('NEON_S3_ENDPOINT'),
+                'url' => rtrim((string) env('NEON_S3_ENDPOINT'), '/') . '/' . env('NEON_S3_BUCKET', 'uploads'),
+                'use_path_style_endpoint' => true,
+                // No ACL headers: Neon rejects them; the bucket itself is public_read.
+                'throw' => true,
+                'report' => true,
+            ]
+            : [
+                'driver' => 'local',
+                'root' => public_path('uploads'),
+                'url' => '/uploads',
+                'visibility' => 'public',
+                'throw' => true,
+                'report' => true,
+            ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
