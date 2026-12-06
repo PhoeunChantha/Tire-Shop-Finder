@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use Inertia\Inertia;
 use App\Http\Observers\RoleObserver;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Vite;
@@ -26,12 +25,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Vite::prefetch(concurrency: 3);
-        Inertia::share([
-            'flash' => fn() => [
-                'success' => session('success'),
-                'error'   => session('error'),
-            ],
-        ]);
+        // Shared Inertia props (auth, flash, settings) live in HandleInertiaRequests.
         // Register observers
         Role::observe(RoleObserver::class);
         Permission::observe(PermissionObserver::class);

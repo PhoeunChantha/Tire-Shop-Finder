@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -90,6 +91,41 @@ class Business extends Model
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
+    }
+
+    /**
+     * Only businesses visible on the public site.
+     */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('status', true)->where('is_vierify', true);
+    }
+
+    /**
+     * Adds reviews_count and reviews_avg_rate in one query (avoids N+1).
+     */
+    public function scopeWithRatingStats(Builder $query): Builder
+    {
+        return $query->withCount('reviews')->withAvg('reviews', 'rate');
+    }
+
+    /**
+     * Adds a `distance` column (km, Haversine) from the given point.
+     */
+    public function scopeWithDistanceFrom(Builder $query, float $lat, float $lng): Builder
+    {
+        // Empty strings would break the numeric CAST on Postgres.
+        return $query->whereNotNull('latitude')->where('latitude', '<>', '')
+            ->whereNotNull('longitude')->where('longitude', '<>', '')
+            ->select('businesses.*')
+            ->selectRaw(
+                '(6371 * acos(least(1, greatest(-1,
+                    cos(radians(?)) * cos(radians(CAST(latitude AS DECIMAL(10,8))))
+                    * cos(radians(CAST(longitude AS DECIMAL(11,8))) - radians(?))
+                    + sin(radians(?)) * sin(radians(CAST(latitude AS DECIMAL(10,8))))
+                )))) AS distance',
+                [$lat, $lng, $lat]
+            );
     }
 
     public function getAverageRatingAttribute(): float

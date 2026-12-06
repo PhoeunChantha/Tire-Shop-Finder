@@ -11,6 +11,7 @@ use App\Http\Controllers\Backends\BusinessSettingController;
 use App\Http\Controllers\Backends\SeoController;
 use App\Http\Controllers\Backends\BannerController;
 use App\Http\Controllers\Frontends\BusinessController;
+use App\Http\Controllers\Frontends\ContactController;
 use App\Http\Controllers\Frontends\HomeController;
 use App\Http\Controllers\Frontends\ServiceController;
 use App\Http\Controllers\Frontends\PublicController;
@@ -21,8 +22,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // SEO Routes
 Route::get('/robots.txt', function () {
-    $businessSettings = \App\Models\BusinessSetting::pluck('value', 'type')->toArray();
-    $robotsTxt = $businessSettings['robots_txt'] ?? null;
+    $robotsTxt = \App\Models\BusinessSetting::valueOf('robots_txt');
 
     if ($robotsTxt) {
         return response($robotsTxt)->header('Content-Type', 'text/plain');
@@ -36,11 +36,9 @@ Route::get('/robots.txt', function () {
 Route::get('/about', [HomeController::class, 'about'])->name('about');
 
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
-
-// Test translations page
-Route::get('/test-translations', function () {
-    return \Inertia\Inertia::render('test-translations');
-})->name('test.translations');
+Route::post('/contact', [ContactController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('contact.store');
 
 // Language switching
 Route::get('/language/{locale}', function ($locale) {
@@ -62,11 +60,11 @@ Route::get('/api/public/districts/{province}', [PublicController::class, 'getDis
 Route::get('/api/public/communes/{district}', [PublicController::class, 'getCommunes']);
 Route::get('/api/public/villages/{commune}', [PublicController::class, 'getVillages']);
 Route::get('/api/public/services', [PublicController::class, 'getServices']);
-Route::post('/api/public/reverse-geocode', [PublicController::class, 'reverseGeocode']);
-Route::post('/api/public/expand-maps-url', [PublicController::class, 'expandMapsUrl']);
+Route::post('/api/public/reverse-geocode', [PublicController::class, 'reverseGeocode'])->middleware('throttle:30,1');
+Route::post('/api/public/expand-maps-url', [PublicController::class, 'expandMapsUrl'])->middleware('throttle:20,1');
 
 // Review routes
-Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+Route::post('/reviews', [ReviewController::class, 'store'])->middleware(['auth', 'throttle:10,1'])->name('reviews.store');
 Route::get('/api/businesses/{business}/reviews', [ReviewController::class, 'getBusinessReviews'])->name('reviews.business');
 Route::get('/api/businesses/{business}/review-stats', [ReviewController::class, 'getBusinessReviewStats'])->name('reviews.stats');
 

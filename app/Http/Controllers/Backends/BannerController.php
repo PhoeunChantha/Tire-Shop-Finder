@@ -28,8 +28,8 @@ class BannerController extends Controller
         if ($request->filled('search')) {
             $search = $request->get('search');
             $query->where(function($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('descriptions', 'like', "%{$search}%");
+                $q->whereLike('title', "%{$search}%")
+                  ->orWhereLike('descriptions', "%{$search}%");
             });
         }
 

@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { getImageUrl } from '@/lib/imageHelper';
 import { Button } from './button';
 import { Input } from './input';
 import { Label } from './label';
@@ -89,14 +90,8 @@ export function ImageUpload({
             if (value.startsWith('http://') || value.startsWith('https://')) {
                 return value; // Full URL
             }
-            if (value.startsWith('/')) {
-                return value; // Already has leading slash
-            }
-            if (value.startsWith('uploads/')) {
-                return `/${value}`; // Add leading slash
-            }
-            // Default to uploads path if it's just a filename
-            return `/uploads/${uploadFolder}/${value}`;
+            // Filenames and legacy "uploads/..." paths resolve through the uploads disk URL
+            return getImageUrl(value, uploadFolder);
         }
         return null;
     };

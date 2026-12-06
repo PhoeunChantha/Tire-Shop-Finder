@@ -8,6 +8,7 @@ import { initializeTheme } from './hooks/use-appearance';
 import { toast } from 'sonner';
 import { Toaster } from './components/ui/sonner';
 import i18n from './lib/i18n';
+import { setUploadsBaseUrl } from './lib/imageHelper';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -37,6 +38,9 @@ createInertiaApp({
     setup({ el, App, props }) {
         const root = createRoot(el);
         
+        // Image URLs: local /uploads in dev, Neon Object Storage in production
+        setUploadsBaseUrl(props.initialPage.props?.uploadsUrl);
+
         // Show flash messages on page render
         showFlashMessages(props.initialPage);
 
@@ -54,7 +58,7 @@ createInertiaApp({
         );
     },
     progress: {
-        color: '#4B5563',
+        color: '#F59E0B',
     },
 });
 

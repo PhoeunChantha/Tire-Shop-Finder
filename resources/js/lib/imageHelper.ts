@@ -1,19 +1,34 @@
 /**
- * Get the image URL for a given image filename and path.
- * 
- * @param image - The image filename
- * @param path - The path where the image is stored
- * @returns The full URL to the image or default image
+ * Upload URLs. The server shares `uploadsUrl` (Inertia prop): "/uploads" locally,
+ * the Neon Object Storage bucket URL in production. Set once in app.tsx.
+ */
+let uploadsBaseUrl = '/uploads';
+
+export function setUploadsBaseUrl(url: unknown): void {
+    if (typeof url === 'string' && url) {
+        uploadsBaseUrl = url.replace(/\/+$/, '');
+    }
+}
+
+/**
+ * Get the public URL for a stored image filename.
+ *
+ * @param image - The image filename (or a legacy "uploads/..." path, or a full URL)
+ * @param path - The folder inside uploads (e.g. "businesses")
  */
 export function getImageUrl(image: string | null | undefined, path: string): string {
     if (!image) {
-        return '/uploads/default-image.jpeg';
+        return `${uploadsBaseUrl}/default-image.jpeg`;
     }
-    
-    // If the image already includes the uploads path, return as is
-    if (image.startsWith('uploads/') || image.startsWith('/uploads/')) {
-        return image.startsWith('/') ? image : `/${image}`;
+    if (/^(https?:|blob:|data:)/.test(image)) {
+        return image;
     }
-    
-    return `/uploads/${path}/${image}`;
+
+    // Legacy values stored as "uploads/<folder>/<file>"
+    const legacy = image.replace(/^\/?uploads\//, '');
+    if (legacy !== image) {
+        return `${uploadsBaseUrl}/${legacy}`;
+    }
+
+    return `${uploadsBaseUrl}/${path.replace(/^\/|\/$/g, '')}/${image}`;
 }

@@ -15,8 +15,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 class BusinessController extends Controller
 {
-    public function create(): Response
+    public function create(): Response|RedirectResponse
     {
+        if (Business::where('created_by', Auth::id())->exists() && ! Auth::user()->hasRole('admin')) {
+            return to_route('user.dashboard')->with('info', 'You already have a business listing.');
+        }
+
         $this->authorize('create', Business::class);
 
         $provinces = Province::all();
@@ -93,7 +97,7 @@ class BusinessController extends Controller
             $user->assignRole('business');
         }
 
-        return to_route('services.create', $business->id)
+        return to_route('services.create', $business->slug)
             ->with('success', 'Business created successfully! Now add your services.');
     }
 
