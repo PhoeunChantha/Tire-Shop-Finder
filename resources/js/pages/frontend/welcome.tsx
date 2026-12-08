@@ -64,31 +64,6 @@ export default function Welcome({ banners, featuredBusinesses, stats }: WelcomeP
                 </div>
             </section>
 
-            {/* ---------- How it works ---------- */}
-            <section className="border-b border-line bg-white">
-                <div className="site-container py-16 md:py-20">
-                    <SectionHeading eyebrow={t('how_it_works')} title={t('three_steps_title')} />
-                    <ol className="grid gap-6 md:grid-cols-3">
-                        {[
-                            { icon: Search, title: t('step_search_title'), desc: t('step_search_desc') },
-                            { icon: Star, title: t('step_compare_title'), desc: t('step_compare_desc') },
-                            { icon: Wrench, title: t('step_go_title'), desc: t('step_go_desc') },
-                        ].map(({ icon: Icon, title, desc }, i) => (
-                            <li key={title} className="relative rounded-2xl border border-line bg-paper p-6">
-                                <span className="absolute top-5 right-6 font-display text-5xl leading-none font-bold text-line">
-                                    {String(i + 1).padStart(2, '0')}
-                                </span>
-                                <span className="mb-5 flex size-11 items-center justify-center rounded-xl bg-ink text-brand">
-                                    <Icon aria-hidden className="size-5" />
-                                </span>
-                                <h3 className="text-xl font-semibold text-ink uppercase">{title}</h3>
-                                <p className="mt-2 leading-relaxed text-ink-soft">{desc}</p>
-                            </li>
-                        ))}
-                    </ol>
-                </div>
-            </section>
-
             {/* ---------- Featured shops ---------- */}
             <section className="site-container py-16 md:py-24">
                 <SectionHeading
@@ -117,8 +92,33 @@ export default function Welcome({ banners, featuredBusinesses, stats }: WelcomeP
                 )}
             </section>
 
+            {/* ---------- How it works ---------- */}
+            <section className="border-y border-line bg-white">
+                <div className="site-container py-16 md:py-20">
+                    <SectionHeading eyebrow={t('how_it_works')} title={t('three_steps_title')} />
+                    <ol className="grid gap-6 md:grid-cols-3">
+                        {[
+                            { icon: Search, title: t('step_search_title'), desc: t('step_search_desc') },
+                            { icon: Star, title: t('step_compare_title'), desc: t('step_compare_desc') },
+                            { icon: Wrench, title: t('step_go_title'), desc: t('step_go_desc') },
+                        ].map(({ icon: Icon, title, desc }, i) => (
+                            <li key={title} className="relative rounded-2xl border border-line bg-paper p-6">
+                                <span className="absolute top-5 right-6 font-display text-5xl leading-none font-bold text-line">
+                                    {String(i + 1).padStart(2, '0')}
+                                </span>
+                                <span className="mb-5 flex size-11 items-center justify-center rounded-xl bg-ink text-brand">
+                                    <Icon aria-hidden className="size-5" />
+                                </span>
+                                <h3 className="text-xl font-semibold text-ink uppercase">{title}</h3>
+                                <p className="mt-2 leading-relaxed text-ink-soft">{desc}</p>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            </section>
+
             {/* ---------- Owner CTA ---------- */}
-            <section className="site-container pb-20 md:pb-28">
+            <section className="site-container py-16 md:py-24">
                 <div className="relative overflow-hidden rounded-3xl bg-brand px-6 py-12 md:px-14 md:py-16">
                     <div aria-hidden className="absolute -top-24 -right-24 size-72 rounded-full border-[28px] border-ink/10" />
                     <div aria-hidden className="absolute -right-6 -bottom-28 size-56 rounded-full border-[20px] border-ink/10" />
