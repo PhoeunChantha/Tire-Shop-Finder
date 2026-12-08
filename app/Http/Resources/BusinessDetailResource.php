@@ -25,6 +25,9 @@ class BusinessDetailResource extends JsonResource
             'name' => $this->name,
             'descriptions' => $this->descriptions,
             'image' => $this->image,
+            'images' => $this->relationLoaded('images') && $this->images->isNotEmpty()
+                ? $this->images->pluck('path')->values()
+                : array_values(array_filter([$this->image])),
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
             'formatted_hours' => $this->formatted_hours,

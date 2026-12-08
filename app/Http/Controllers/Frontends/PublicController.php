@@ -76,6 +76,7 @@ class PublicController extends Controller
             'commune:id,name',
             'village:id,name',
             'owner:id,name,phone,first_name,last_name',
+            'images:id,business_id,path,sort_order',
             'services' => fn ($q) => $q->where('status', true)->select(['id', 'name', 'price', 'descriptions', 'bussiness_id']),
             'reviews' => fn ($q) => $q->with('user:id,name')->latest()->limit(10),
         ])->loadCount('reviews')->loadAvg('reviews', 'rate');

@@ -35,6 +35,8 @@ export interface ShopDetail {
     name: string;
     descriptions: string | null;
     image: string | null;
+    /** Gallery, cover first. */
+    images: string[];
     latitude: string | null;
     longitude: string | null;
     formatted_hours: string | null;

@@ -3,7 +3,7 @@ import LoginRequiredModal from '@/components/modals/LoginRequiredModal';
 import { SEOHead } from '@/components/seo-head';
 import { RatingStars } from '@/components/site/rating-stars';
 import { ShopCard } from '@/components/site/shop-card';
-import { ShopImage } from '@/components/site/shop-image';
+import { ShopGallery } from '@/components/site/shop-gallery';
 import WebsiteLayout from '@/layouts/website-layout';
 import { formatDate, formatPrice, initials, isOpenNow, mapsUrl } from '@/lib/format';
 import { toast } from '@/lib/toast';
@@ -70,12 +70,7 @@ export default function ShopShow({ business: shop, nearbyBusinesses }: ShowProps
 
                 {/* ---------- Header ---------- */}
                 <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
-                    <ShopImage
-                        src={shop.image}
-                        alt={shop.name}
-                        eager
-                        className="aspect-[16/10] w-full rounded-2xl border border-line lg:aspect-auto lg:h-full lg:max-h-[420px]"
-                    />
+                    <ShopGallery images={shop.images?.length ? shop.images : [shop.image]} name={shop.name} />
 
                     <div className="flex flex-col rounded-2xl border border-line bg-white p-6 shadow-card md:p-7">
                         <span className="inline-flex w-fit items-center gap-1 rounded-full bg-go/10 px-2.5 py-1 text-xs font-semibold text-go">

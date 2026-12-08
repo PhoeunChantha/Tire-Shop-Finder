@@ -8,7 +8,9 @@ use App\Models\District;
 use App\Models\Commune;
 use App\Models\Village;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Controllers\Backends\BusinessController as AdminBusinessController;
+use App\Http\Requests\BusinessFormRequest;
+use App\Services\BusinessService;
 use Inertia\Inertia;
 use Inertia\Response;
 use Illuminate\Http\RedirectResponse;
@@ -30,70 +32,20 @@ class BusinessController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(BusinessFormRequest $request, BusinessService $service): RedirectResponse
     {
         $this->authorize('create', Business::class);
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'descriptions' => 'nullable|string',
-            'name_translations' => 'nullable|array',
-            'name_translations.en' => 'required|string|max:255',
-            'name_translations.km' => 'nullable|string|max:255',
-            'descriptions_translations' => 'nullable|array',
-            'descriptions_translations.en' => 'nullable|string',
-            'descriptions_translations.km' => 'nullable|string',
-            'province_id' => 'required|exists:provinces,id',
-            'district_id' => 'required|exists:districts,id',
-            'commune_id' => 'nullable|exists:communes,id',
-            'village_id' => 'nullable|exists:villages,id',
-            'latitude' => 'nullable|string',
-            'longitude' => 'nullable|string',
-            'opening_time' => 'nullable|string',
-            'closing_time' => 'nullable|string',
-            'seo_title' => 'nullable|string|max:255',
-            'seo_description' => 'nullable|string|max:500',
-            'seo_title_translations' => 'nullable|array',
-            'seo_title_translations.en' => 'nullable|string|max:255',
-            'seo_title_translations.km' => 'nullable|string|max:255',
-            'seo_description_translations' => 'nullable|array',
-            'seo_description_translations.en' => 'nullable|string|max:500',
-            'seo_description_translations.km' => 'nullable|string|max:500',
-            'seo_image' => 'nullable|string|max:2048',
-            'seo_keywords' => 'nullable|array',
-            'seo_keywords.*' => 'string|max:100',
-        ]);
+        $business = $service->save(
+            null,
+            $request->businessData(),
+            $request->newImages(),
+            $request->imageOrder(),
+            ['created_by' => Auth::id(), 'status' => true, 'is_vierify' => false], // needs admin verification
+        );
 
-        // Handle translations by storing as JSON
-        $nameTranslations = $validated['name_translations'] ?? ['en' => $validated['name'], 'km' => ''];
-        $descriptionsTranslations = $validated['descriptions_translations'] ?? ['en' => $validated['descriptions'] ?? '', 'km' => ''];
-        $seoTitleTranslations = $validated['seo_title_translations'] ?? ['en' => $validated['seo_title'] ?? '', 'km' => ''];
-        $seoDescriptionTranslations = $validated['seo_description_translations'] ?? ['en' => $validated['seo_description'] ?? '', 'km' => ''];
-
-        // Create the business with JSON translations
-        $business = Business::create([
-            'name' => json_encode($nameTranslations),
-            'descriptions' => json_encode($descriptionsTranslations),
-            'seo_title' => json_encode($seoTitleTranslations),
-            'seo_description' => json_encode($seoDescriptionTranslations),
-            'province_id' => $validated['province_id'],
-            'district_id' => $validated['district_id'],
-            'commune_id' => $validated['commune_id'],
-            'village_id' => $validated['village_id'],
-            'latitude' => $validated['latitude'],
-            'longitude' => $validated['longitude'],
-            'opening_time' => $validated['opening_time'],
-            'closing_time' => $validated['closing_time'],
-            'seo_image' => $validated['seo_image'] ?? null,
-            'seo_keywords' => $validated['seo_keywords'] ?? null,
-            'created_by' => Auth::id(),
-            'status' => true,
-            'is_vierify' => false, // Requires admin verification
-        ]);
-
-        // Assign business role to the user when they create their first business
         $user = Auth::user();
-        if (!$user->hasRole('business')) {
+        if (! $user->hasRole('business')) {
             $user->assignRole('business');
         }
 
@@ -105,78 +57,19 @@ class BusinessController extends Controller
     {
         $this->authorize('update', $business);
 
-        $business->load(['province', 'district', 'commune', 'village']);
-        
-        // Add translations for form editing
-        $businessData = $business->toArray();
-        $businessData = array_merge($businessData, $business->getTranslationsForForm());
-        
         return Inertia::render('frontend/business/edit', [
-            'business' => $businessData,
-            'provinces' => Province::all(),
+            'business' => AdminBusinessController::formPayload($business),
+            'provinces' => Province::orderBy('name')->get(['id', 'name']),
         ]);
     }
 
-    public function update(Request $request, Business $business): RedirectResponse
+    public function update(BusinessFormRequest $request, Business $business, BusinessService $service): RedirectResponse
     {
         $this->authorize('update', $business);
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'descriptions' => 'nullable|string',
-            'name_translations' => 'nullable|array',
-            'name_translations.en' => 'required|string|max:255',
-            'name_translations.km' => 'nullable|string|max:255',
-            'descriptions_translations' => 'nullable|array',
-            'descriptions_translations.en' => 'nullable|string',
-            'descriptions_translations.km' => 'nullable|string',
-            'province_id' => 'required|exists:provinces,id',
-            'district_id' => 'required|exists:districts,id',
-            'commune_id' => 'nullable|exists:communes,id',
-            'village_id' => 'nullable|exists:villages,id',
-            'latitude' => 'nullable|string',
-            'longitude' => 'nullable|string',
-            'opening_time' => 'nullable|string',
-            'closing_time' => 'nullable|string',
-            'seo_title' => 'nullable|string|max:255',
-            'seo_description' => 'nullable|string|max:500',
-            'seo_title_translations' => 'nullable|array',
-            'seo_title_translations.en' => 'nullable|string|max:255',
-            'seo_title_translations.km' => 'nullable|string|max:255',
-            'seo_description_translations' => 'nullable|array',
-            'seo_description_translations.en' => 'nullable|string|max:500',
-            'seo_description_translations.km' => 'nullable|string|max:500',
-            'seo_image' => 'nullable|string|max:2048',
-            'seo_keywords' => 'nullable|array',
-            'seo_keywords.*' => 'string|max:100',
-        ]);
+        $service->save($business, $request->businessData(), $request->newImages(), $request->imageOrder());
 
-        // Handle translations by storing as JSON
-        $nameTranslations = $validated['name_translations'] ?? ['en' => $validated['name'], 'km' => ''];
-        $descriptionsTranslations = $validated['descriptions_translations'] ?? ['en' => $validated['descriptions'] ?? '', 'km' => ''];
-        $seoTitleTranslations = $validated['seo_title_translations'] ?? ['en' => $validated['seo_title'] ?? '', 'km' => ''];
-        $seoDescriptionTranslations = $validated['seo_description_translations'] ?? ['en' => $validated['seo_description'] ?? '', 'km' => ''];
-
-        // Update business with JSON translations
-        $business->update([
-            'name' => json_encode($nameTranslations),
-            'descriptions' => json_encode($descriptionsTranslations),
-            'seo_title' => json_encode($seoTitleTranslations),
-            'seo_description' => json_encode($seoDescriptionTranslations),
-            'province_id' => $validated['province_id'],
-            'district_id' => $validated['district_id'],
-            'commune_id' => $validated['commune_id'],
-            'village_id' => $validated['village_id'],
-            'latitude' => $validated['latitude'],
-            'longitude' => $validated['longitude'],
-            'opening_time' => $validated['opening_time'],
-            'closing_time' => $validated['closing_time'],
-            'seo_image' => $validated['seo_image'],
-            'seo_keywords' => $validated['seo_keywords'],
-        ]);
-
-        return to_route('user.dashboard')
-            ->with('success', 'Business updated successfully!');
+        return to_route('user.dashboard')->with('success', 'Business updated successfully!');
     }
 
     // API endpoints for location dropdowns

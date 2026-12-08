@@ -35,6 +35,12 @@ class Business extends Model
         'seo_keywords',
     ];
 
+    /** Gallery photos, cover first. `image` always mirrors the first one. */
+    public function images(): HasMany
+    {
+        return $this->hasMany(BusinessImage::class)->orderBy('sort_order');
+    }
+
     protected $casts = [
         'status' => 'boolean',
         'is_vierify' => 'boolean',
@@ -144,7 +150,7 @@ class Business extends Model
      */
     public function getSeoImageAttribute($value): ?string
     {
-        return $value ?: $this->image;
+        return $this->image;
     }
 
     public static function boot(): void
@@ -197,29 +203,20 @@ class Business extends Model
     /**
      * Accessor for seo_title - handles JSON translations 
      */
-    public function getSeoTitleAttribute($value)
+    /** SEO title is always the shop name (current locale). */
+    public function getSeoTitleAttribute($value): string
     {
-        if (is_string($value) && $this->isJson($value)) {
-            $translations = json_decode($value, true);
-            $locale = app()->getLocale();
-            $translated = $translations[$locale] ?? $translations['en'] ?? '';
-            return $translated ?: $this->name;
-        }
-        return $value ?: $this->name;
+        return (string) $this->name;
     }
 
-    /**
-     * Accessor for seo_description - handles JSON translations 
-     */
-    public function getSeoDescriptionAttribute($value)
+    /** SEO description is the shop description, cut to ~160 chars for search snippets. */
+    public function getSeoDescriptionAttribute($value): string
     {
-        if (is_string($value) && $this->isJson($value)) {
-            $translations = json_decode($value, true);
-            $locale = app()->getLocale();
-            $translated = $translations[$locale] ?? $translations['en'] ?? '';
-            return $translated ?: ($this->descriptions ?: "Professional tire services at {$this->name}. Find tire installation, repair, and replacement services.");
-        }
-        return $value ?: ($this->descriptions ?: "Professional tire services at {$this->name}. Find tire installation, repair, and replacement services.");
+        $text = trim(preg_replace('/\s+/', ' ', strip_tags((string) $this->descriptions)));
+
+        return $text !== ''
+            ? Str::limit($text, 157)
+            : "Professional tire services at {$this->name}. Find tire installation, repair, and replacement services.";
     }
 
     /**
@@ -238,7 +235,7 @@ class Business extends Model
     public function getTranslationsForForm(): array
     {
         $translations = [];
-        $translatableFields = ['name', 'descriptions', 'seo_title', 'seo_description'];
+        $translatableFields = ['name', 'descriptions'];
         
         foreach ($translatableFields as $field) {
             $rawValue = $this->getAttributes()[$field] ?? null;

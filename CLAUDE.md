@@ -134,6 +134,7 @@ resources/js/
 - Shared public components: `resources/js/components/site/` (header, footer, `ShopCard`, `PageHero`, `SectionHeading`, `Pagination`, `EmptyState`, `DirectoryFilters`). Reuse them instead of new one-off markup.
 - Types for public payloads: `resources/js/types/site.ts`. Hooks: `use-geolocation.ts`, `use-location-cascade.ts`.
 - New UI strings go in `resources/js/lib/i18n.ts` for both `en` and `km`.
+- Shop create/edit (admin + owner) share `components/business/business-form.tsx` → `BusinessFormRequest` → `BusinessService::save()`. Photos live in `business_images` (cover first, `businesses.image` mirrors the cover); the browser resizes to ≤1920px WebP (`lib/compress-image.ts`) because Vercel caps request bodies at 4.5 MB. SEO title/description/image are derived in `Business` accessors from name/description/cover; there are no SEO inputs.
 - Business settings are read through `BusinessSetting::allCached()` (cache cleared automatically on save).
 
 ## Component Patterns

@@ -10,14 +10,12 @@ use App\Models\Commune;
 use App\Models\Village;
 use App\Models\User;
 use App\Services\BusinessService;
-use App\Http\Requests\BusinessStoreRequest;
-use App\Http\Requests\BusinessUpdateRequest;
+use App\Http\Requests\BusinessFormRequest;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Traits\HasDataTableFilters;
-use Illuminate\Support\Facades\Bus;
 
 class BusinessController extends Controller
 {
@@ -71,20 +69,24 @@ class BusinessController extends Controller
     public function create(): Response
     {
         $this->authorize('create', Business::class);
+
         return Inertia::render('admin/business/create', [
-            'provinces' => Province::all(),
-            'users' => User::select('id', 'name', 'email')->get(),
+            'provinces' => Province::orderBy('name')->get(['id', 'name']),
+            'users' => User::orderBy('name')->get(['id', 'name', 'email']),
         ]);
     }
 
-    public function store(BusinessStoreRequest $request): RedirectResponse
+    public function store(BusinessFormRequest $request): RedirectResponse
     {
-
         $this->authorize('create', Business::class);
 
-        $validated = $request->validated();
-
-        $business = $this->businessService->createBusiness($validated);
+        $business = $this->businessService->save(
+            null,
+            $request->businessData(),
+            $request->newImages(),
+            $request->imageOrder(),
+            ['status' => true, 'is_vierify' => true],
+        );
 
         return to_route('admin.services.create', $business->id)
             ->with('success', 'Business created successfully! Now add services for this business.');
@@ -119,34 +121,47 @@ class BusinessController extends Controller
     {
         $this->authorize('update', $business);
 
-        $business->load(['owner', 'province', 'district', 'commune', 'village', 'services']);
-
-        // Get raw business data and add translation arrays for form editing
-        $businessData = $business->toArray();
-        $translations = $business->getTranslationsForForm();
-
         return Inertia::render('admin/business/edit', [
-            'business' => array_merge($businessData, $translations),
-            'provinces' => Province::all(),
+            'business' => self::formPayload($business),
+            'provinces' => Province::orderBy('name')->get(['id', 'name']),
+            'users' => User::orderBy('name')->get(['id', 'name', 'email']),
         ]);
     }
 
-    public function update(BusinessUpdateRequest $request, Business $business): RedirectResponse
+    public function update(BusinessFormRequest $request, Business $business): RedirectResponse
     {
-        try {
-            $this->authorize('update', $business);
+        $this->authorize('update', $business);
 
-            $validated = $request->validated();
+        $this->businessService->save($business, $request->businessData(), $request->newImages(), $request->imageOrder());
 
-            $this->businessService->updateBusiness($business, $validated);
+        return to_route('businesses.index')->with('success', 'Business updated successfully!');
+    }
 
-            return to_route('businesses.index')
-                ->with('success', 'Business updated successfully!');
-        } catch (\Exception $e) {
-            return back()
-                ->with('error', 'Failed to update business. Please try again.')
-                ->withInput();
-        }
+    /** Shape the shared BusinessForm expects (also used by the owner's edit page). */
+    public static function formPayload(Business $business): array
+    {
+        $business->load('images');
+        $translations = $business->getTranslationsForForm();
+
+        return [
+            'id' => $business->id,
+            'slug' => $business->slug,
+            'name' => $business->name,
+            'name_translations' => $translations['name_translations'],
+            'descriptions_translations' => $translations['descriptions_translations'],
+            'province_id' => $business->province_id,
+            'district_id' => $business->district_id,
+            'commune_id' => $business->commune_id,
+            'village_id' => $business->village_id,
+            'latitude' => $business->latitude,
+            'longitude' => $business->longitude,
+            'opening_time' => $business->opening_time?->format('H:i'),
+            'closing_time' => $business->closing_time?->format('H:i'),
+            'status' => (bool) $business->status,
+            'is_vierify' => (bool) $business->is_vierify,
+            'created_by' => $business->created_by,
+            'images' => $business->images->map(fn ($img) => ['id' => $img->id, 'path' => $img->path])->values(),
+        ];
     }
 
     public function destroy(Business $business): RedirectResponse
