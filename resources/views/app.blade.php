@@ -1,5 +1,10 @@
+@php
+    // Dark mode only for the admin panel and account settings; public + auth pages are light-only.
+    $component = $page['component'] ?? '';
+    $lightOnly = ! str_starts_with($component, 'admin/') && ! str_starts_with($component, 'frontend/settings/');
+@endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ! $lightOnly && ($appearance ?? 'system') == 'dark']) @if($lightOnly) data-light-only @endif>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +14,7 @@
             (function() {
                 const appearance = '{{ $appearance ?? "system" }}';
 
-                if (appearance === 'system') {
+                if (appearance === 'system' && !document.documentElement.hasAttribute('data-light-only')) {
                     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
                     if (prefersDark) {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 
 export type Appearance = 'light' | 'dark' | 'system';
 
@@ -19,8 +19,15 @@ const setCookie = (name: string, value: string, days = 365) => {
     document.cookie = `${name}=${value};path=/;max-age=${maxAge};SameSite=Lax`;
 };
 
+/**
+ * Pages marked `data-light-only` on <html> (public site + sign-in pages) are designed
+ * light-only; dark mode applies to the admin panel and account settings only.
+ */
+const LIGHT_ONLY_ATTR = 'data-light-only';
+
 const applyTheme = (appearance: Appearance) => {
-    const isDark = appearance === 'dark' || (appearance === 'system' && prefersDark());
+    const lightOnly = document.documentElement.hasAttribute(LIGHT_ONLY_ATTR);
+    const isDark = !lightOnly && (appearance === 'dark' || (appearance === 'system' && prefersDark()));
 
     document.documentElement.classList.toggle('dark', isDark);
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
@@ -38,6 +45,21 @@ const handleSystemThemeChange = () => {
     const currentAppearance = localStorage.getItem('appearance') as Appearance;
     applyTheme(currentAppearance || 'system');
 };
+
+const savedAppearance = (): Appearance => (localStorage.getItem('appearance') as Appearance) || 'system';
+
+/** Keep the current layout light, restoring the saved theme when it unmounts. */
+export function useLightOnlyTheme() {
+    useLayoutEffect(() => {
+        document.documentElement.setAttribute(LIGHT_ONLY_ATTR, '');
+        applyTheme(savedAppearance());
+
+        return () => {
+            document.documentElement.removeAttribute(LIGHT_ONLY_ATTR);
+            applyTheme(savedAppearance());
+        };
+    }, []);
+}
 
 export function initializeTheme() {
     const savedAppearance = (localStorage.getItem('appearance') as Appearance) || 'system';

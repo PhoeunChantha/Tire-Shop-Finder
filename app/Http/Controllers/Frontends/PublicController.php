@@ -12,6 +12,7 @@ use App\Models\Service;
 use App\Http\Resources\BusinessCardResource;
 use App\Http\Resources\BusinessDetailResource;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -114,6 +115,23 @@ class PublicController extends Controller
     {
         $villages = Village::where('commune_id', $commune)->get();
         return response()->json($villages);
+    }
+
+    /**
+     * Approximate (city-level) location from Vercel's edge geo headers.
+     * Fallback for desktops without GPS. Nothing is stored. 204 when unknown (e.g. local dev).
+     */
+    public function ipLocation(Request $request): \Symfony\Component\HttpFoundation\Response
+    {
+        $lat = $request->header('x-vercel-ip-latitude');
+        $lng = $request->header('x-vercel-ip-longitude');
+
+        if (! is_numeric($lat) || ! is_numeric($lng) || abs((float) $lat) > 90 || abs((float) $lng) > 180) {
+            return response()->noContent();
+        }
+
+        return response()->json(['lat' => (float) $lat, 'lng' => (float) $lng])
+            ->header('Cache-Control', 'private, no-store');
     }
 
     public function reverseGeocode(Request $request)

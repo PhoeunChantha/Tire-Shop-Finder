@@ -1,6 +1,7 @@
 import { SiteFooter } from '@/components/site/site-footer';
 import { SiteHeader } from '@/components/site/site-header';
 import ScrollToTopButton from '@/components/ui/scroll-to-top-button';
+import { useLightOnlyTheme } from '@/hooks/use-appearance';
 import useBusinessSettings, { type BusinessSettings } from '@/hooks/use-business-settings';
 import { useTranslation as useLaravelTranslation } from '@/hooks/useTranslation';
 import { Head } from '@inertiajs/react';
@@ -13,6 +14,7 @@ interface WebsiteLayoutProps {
 }
 
 export default function WebsiteLayout({ children, title, businessSettings }: WebsiteLayoutProps) {
+    useLightOnlyTheme();
     const { locale } = useLaravelTranslation();
     const { businessData, getBusinessName, getWebsiteDescription } = useBusinessSettings(businessSettings);
     const name = getBusinessName(locale);
