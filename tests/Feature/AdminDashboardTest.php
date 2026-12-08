@@ -65,4 +65,22 @@ class AdminDashboardTest extends TestCase
             ->where('businesses.0.name', 'Dara Tires')
             ->has('reviews', 1));
     }
+
+    public function test_admin_can_view_shop_detail(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::findOrCreate('admin', 'web'));
+        $province = Province::create(['name' => 'Kep']);
+        $district = District::create(['name' => 'Kep', 'province_id' => $province->id]);
+        $shop = Business::create(['name' => 'Kep Tires', 'descriptions' => 'Sea side tire shop', 'created_by' => $admin->id, 'province_id' => $province->id, 'district_id' => $district->id]);
+        Review::create(['business_id' => $shop->id, 'user_id' => $admin->id, 'rate' => 4, 'comment' => 'Ok']);
+
+        $this->actingAs($admin)->get("/admin/businesses/{$shop->id}")->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('admin/business/show')
+            ->where('business.name', 'Kep Tires')
+            ->where('business.address', 'Kep, Kep')
+            ->where('business.seo_title', 'Kep Tires')
+            ->where('business.reviews_count', 1)
+            ->has('business.reviews', 1));
+    }
 }

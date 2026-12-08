@@ -1,388 +1,318 @@
-import React, { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { AdminPage, StatusPill } from '@/components/admin/admin-page';
 import DeleteModal from '@/components/DeleteModal';
-import { BusinessShowProps } from '@/types';
-import {
-    Building,
-    ArrowLeft,
-    MapPin,
-    Clock,
-    User,
-    Calendar,
-    CheckCircle,
-    XCircle,
-    Edit,
-    Trash2,
-    Settings,
-    Plus,
-    ImageIcon
-} from 'lucide-react';
+import { RatingStars } from '@/components/site/rating-stars';
+import { ShopGallery } from '@/components/site/shop-gallery';
+import { Button } from '@/components/ui/button';
+import AppLayout from '@/layouts/app-layout';
+import { formatDate, formatPrice, initials, mapsUrl } from '@/lib/format';
 import { getImageUrl } from '@/lib/imageHelper';
+import { Head, Link, router } from '@inertiajs/react';
+import {
+    Check,
+    Clock,
+    ExternalLink,
+    MapPin,
+    MessageSquareText,
+    Pencil,
+    Phone,
+    Plus,
+    Search,
+    Trash2,
+    User as UserIcon,
+    Wrench,
+    X,
+    type LucideIcon,
+} from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 
-export default function BusinessShow({ auth, business }: BusinessShowProps) {
-    const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+interface Props {
+    business: {
+        id: number;
+        slug: string;
+        name: string;
+        descriptions: string | null;
+        images: string[];
+        is_vierify: boolean;
+        status: boolean;
+        address: string;
+        latitude: string | null;
+        longitude: string | null;
+        formatted_hours: string | null;
+        seo_title: string;
+        seo_description: string;
+        rating: number;
+        reviews_count: number;
+        created_at: string | null;
+        updated_at: string | null;
+        owner: { id: number; name: string; email: string; phone: string | null; profile: string | null } | null;
+        services: { id: number; name: string; price: string | number | null; descriptions: string | null; status: boolean }[];
+        reviews: { id: number; rate: number; comment: string | null; author: string; created_at: string | null }[];
+    };
+}
+
+export default function BusinessShow({ business: b }: Props) {
+    const [deleteOpen, setDeleteOpen] = useState(false);
     const [deleting, setDeleting] = useState(false);
+    const hasCoords = Boolean(b.latitude && b.longitude);
 
-    const getStatusBadge = () => {
-        if (business.is_vierify) {
-            return <Badge className="bg-green-100 text-green-800"><CheckCircle className="w-4 h-4 mr-1" />Verified</Badge>;
-        } else {
-            return <Badge className="bg-yellow-100 text-yellow-800"><Clock className="w-4 h-4 mr-1" />Pending Review</Badge>;
-        }
-    };
-
-    const handleDeleteConfirm = () => {
+    const destroy = () => {
         setDeleting(true);
-        router.delete(`/admin/businesses/${business.id}`, {
-            onSuccess: () => {
-                setDeleteModalOpen(false);
-                setDeleting(false);
-            },
-            onError: () => {
-                setDeleting(false);
-            },
-        });
-    };
-    const getBusinessImageUrl = (business: any) => {
-        if (business.image) {
-            return getImageUrl(business.image, 'businesses');
-        }
-        return null;
+        router.delete(`/admin/businesses/${b.id}`, { onFinish: () => setDeleting(false) });
     };
 
     return (
-        <AppLayout>
-            <Head title={`${business.name} - Business Details`} />
-            <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4 overflow-x-auto">
-                <div className="space-y-6">
-                    {/* Header */}
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                            <div>
-                                <h1 className="text-3xl font-bold text-gray-900">{business.name}</h1>
-                                <div className="flex items-center gap-3 mt-1">
-                                    {getStatusBadge()}
-                                    <span className="text-gray-500">ID: {business.id}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                            <Link href={`/admin/businesses/${business.id}/edit`}>
-                                <Button variant="outline">
-                                    <Edit className="w-4 h-4 mr-1" />
-                                    Edit
-                                </Button>
+        <AppLayout
+            breadcrumbs={[
+                { title: 'Businesses', href: '/admin/businesses' },
+                { title: b.name, href: `/admin/businesses/${b.id}` },
+            ]}
+        >
+            <Head title={b.name} />
+            <AdminPage
+                eyebrow="Shop"
+                title={b.name}
+                action={
+                    <>
+                        {b.is_vierify ? (
+                            <Button
+                                variant="outline"
+                                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                onClick={() => router.patch(route('businesses.reject', b.id), {}, { preserveScroll: true })}
+                            >
+                                <X className="size-4" />
+                                Revoke
+                            </Button>
+                        ) : (
+                            <Button
+                                className="bg-brand text-ink hover:bg-brand-strong"
+                                onClick={() => router.patch(route('businesses.verify', b.id), {}, { preserveScroll: true })}
+                            >
+                                <Check className="size-4" />
+                                Verify
+                            </Button>
+                        )}
+                        <Button asChild>
+                            <Link href={`/admin/businesses/${b.id}/edit`}>
+                                <Pencil className="size-4" />
+                                Edit
                             </Link>
+                        </Button>
+                    </>
+                }
+            >
+                <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                    {b.is_vierify ? <StatusPill tone="ok">Verified</StatusPill> : <StatusPill tone="warn">Pending review</StatusPill>}
+                    {b.status ? <StatusPill tone="ok">Visible on site</StatusPill> : <StatusPill tone="muted">Hidden</StatusPill>}
+                    {b.reviews_count > 0 && (
+                        <span className="inline-flex items-center gap-1.5">
+                            <RatingStars value={b.rating} />
+                            <span className="font-semibold text-foreground">{b.rating.toFixed(1)}</span>({b.reviews_count})
+                        </span>
+                    )}
+                    {b.is_vierify && b.status && (
+                        <a
+                            href={`/tire-shops/${b.slug}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 font-medium hover:text-foreground"
+                        >
+                            View on site <ExternalLink className="size-3.5" />
+                        </a>
+                    )}
+                </div>
 
-                            {!business.is_vierify ? (
-                                <Button
-                                    className="bg-green-600 hover:bg-green-700"
-                                    onClick={() => router.patch(route('businesses.verify', business.id))}
-                                >
-                                    <CheckCircle className="w-4 h-4 mr-1" />
-                                    Verify Business
+                <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+                    <div className="space-y-6">
+                        <ShopGallery images={b.images.length ? b.images : [null]} name={b.name} />
+
+                        <Panel icon={MessageSquareText} title="About">
+                            <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
+                                {b.descriptions || 'No description yet.'}
+                            </p>
+                        </Panel>
+
+                        <Panel
+                            icon={Wrench}
+                            title={`Services (${b.services.length})`}
+                            action={
+                                <Button size="sm" variant="outline" asChild>
+                                    <Link href={route('admin.services.create', b.id)}>
+                                        <Plus className="size-4" />
+                                        Add
+                                    </Link>
                                 </Button>
+                            }
+                        >
+                            {b.services.length === 0 ? (
+                                <Empty text="No services yet." />
                             ) : (
-                                <Button
-                                    variant="destructive"
-                                    onClick={() => router.patch(route('businesses.reject', business.id))}
-                                >
-                                    <XCircle className="w-4 h-4 mr-1" />
-                                    Revoke Verification
-                                </Button>
+                                <ul className="divide-y divide-border">
+                                    {b.services.map((s) => (
+                                        <li key={s.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                                            <div className="min-w-0 flex-1">
+                                                <p className="flex items-center gap-2 font-semibold">
+                                                    <span className="truncate">{s.name}</span>
+                                                    {!s.status && <StatusPill tone="muted">Hidden</StatusPill>}
+                                                </p>
+                                                {s.descriptions && <p className="truncate text-xs text-muted-foreground">{s.descriptions}</p>}
+                                            </div>
+                                            <span className="font-display text-lg font-bold tabular-nums">{formatPrice(s.price) ?? '—'}</span>
+                                            <Link
+                                                href={route('admin.services.edit', s.id)}
+                                                aria-label={`Edit ${s.name}`}
+                                                className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                                            >
+                                                <Pencil className="size-4" />
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
                             )}
-                        </div>
+                        </Panel>
+
+                        <Panel icon={MessageSquareText} title={`Latest reviews (${b.reviews_count})`}>
+                            {b.reviews.length === 0 ? (
+                                <Empty text="No reviews yet." />
+                            ) : (
+                                <ul className="divide-y divide-border">
+                                    {b.reviews.map((r) => (
+                                        <li key={r.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+                                            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                                                {initials(r.author)}
+                                            </span>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                                    <p className="text-sm font-semibold">{r.author}</p>
+                                                    <RatingStars value={r.rate} />
+                                                </div>
+                                                <p className="text-sm text-muted-foreground">{r.comment || 'No comment.'}</p>
+                                                {r.created_at && <p className="mt-0.5 text-xs text-muted-foreground">{formatDate(r.created_at)}</p>}
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </Panel>
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        {/* Main Content */}
-                        <div className="lg:col-span-2 space-y-6">
-                            {/* Business Information */}
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle className="flex items-center gap-2">
-                                        <Building className="w-5 h-5" />
-                                        Business Information
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-4">
-                                    <div>
-                                        <label className="text-sm font-medium text-gray-700">Business Name</label>
-                                        <p className="text-gray-900 font-medium">{business.name}</p>
-                                    </div>
-
-                                    {business.descriptions && (
-                                        <div>
-                                            <label className="text-sm font-medium text-gray-700">Description</label>
-                                            <p className="text-gray-900 mt-1 whitespace-pre-wrap">{business.descriptions}</p>
-                                        </div>
-                                    )}
-
-                                    {(business.opening_time && business.closing_time) && (
-                                        <div>
-                                            <label className="text-sm font-medium text-gray-700">Opening Hours</label>
-                                            <p className="text-gray-900 flex items-center gap-1">
-                                                <Clock className="w-4 h-4" />
-                                                {business.formatted_hours}
-                                            </p>
-                                        </div>
-                                    )}
-                                </CardContent>
-                            </Card>
-
-                            {/* Location Information */}
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle className="flex items-center gap-2">
-                                        <MapPin className="w-5 h-5" />
-                                        Location Details
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-4">
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div>
-                                            <label className="text-sm font-medium text-gray-700">Province</label>
-                                            <p className="text-gray-900">{business.province?.name || 'N/A'}</p>
-                                        </div>
-                                        <div>
-                                            <label className="text-sm font-medium text-gray-700">District</label>
-                                            <p className="text-gray-900">{business.district?.name || 'N/A'}</p>
-                                        </div>
-                                        <div>
-                                            <label className="text-sm font-medium text-gray-700">Commune</label>
-                                            <p className="text-gray-900">{business.commune?.name || 'N/A'}</p>
-                                        </div>
-                                        <div>
-                                            <label className="text-sm font-medium text-gray-700">Village</label>
-                                            <p className="text-gray-900">{business.village?.name || 'N/A'}</p>
-                                        </div>
-                                    </div>
-
-                                    {(business.latitude && business.longitude) && (
-                                        <div>
-                                            <label className="text-sm font-medium text-gray-700">Coordinates</label>
-                                            <p className="text-gray-900">
-                                                Lat: {business.latitude}, Lng: {business.longitude}
-                                            </p>
-                                        </div>
-                                    )}
-                                </CardContent>
-                            </Card>
-                            {/* Business Image */}
-                            {business.image && (
-                                <Card>
-                                    <CardHeader>
-                                        <CardTitle>Business Image</CardTitle>
-                                    </CardHeader>
-                                    <CardContent>
-                                            {getBusinessImageUrl(business) ? (
+                    {/* ---------- Sidebar ---------- */}
+                    <aside className="space-y-6">
+                        <Panel icon={UserIcon} title="Owner">
+                            {b.owner ? (
+                                <div className="space-y-3">
+                                    <Link href={`/admin/users/${b.owner.id}`} className="flex items-center gap-3 hover:underline">
+                                        {b.owner.profile ? (
                                             <img
-                                                src={getBusinessImageUrl(business)!}
-                                                alt={business.name}
-                                                className="w-full max-w-md rounded-lg shadow-sm"
+                                                src={getImageUrl(b.owner.profile, 'users')}
+                                                alt=""
+                                                className="size-10 rounded-full bg-muted object-cover"
                                             />
                                         ) : (
-                                            <div className="w-35 h-35 bg-gray-100 rounded-lg border border-gray-200 flex items-center justify-center">
-                                                <ImageIcon className="w-8 h-8 text-gray-400" />
-                                            </div>
+                                            <span className="flex size-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                                                {initials(b.owner.name)}
+                                            </span>
                                         )}
-                                    </CardContent>
-                                </Card>
-                            )}
-                            {/* Business Services */}
-                            <Card>
-                                <CardHeader>
-                                    <div className="flex items-center justify-between">
-                                        <CardTitle className="flex items-center gap-2">
-                                            <Settings className="w-5 h-5" />
-                                            Services ({business.services?.length || 0})
-                                        </CardTitle>
-                                        <Link href={route('admin.services.create', business.id)}>
-                                            <Button size="sm">
-                                                <Plus className="w-4 h-4 mr-1" />
-                                                Add Service
-                                            </Button>
-                                        </Link>
-                                    </div>
-                                </CardHeader>
-                                <CardContent>
-                                    {business.services && business.services.length > 0 ? (
-                                        <div className="space-y-3">
-                                            {business.services.map((service: any) => (
-                                                <div key={service.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                                                    <div>
-                                                        <h4 className="font-medium text-gray-900">{service.name}</h4>
-                                                        {service.description && (
-                                                            <p className="text-sm text-gray-600 mt-1">{service.description}</p>
-                                                        )}
-                                                        {service.price && (
-                                                            <p className="text-sm font-medium text-green-600 mt-1">
-                                                                ${service.price}
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                    <div className="flex items-center gap-2">
-                                                        <Link href={route('admin.services.edit', service.id)}>
-                                                            <Button size="sm" variant="outline">
-                                                                <Edit className="w-3 h-3" />
-                                                            </Button>
-                                                        </Link>
-                                                        <Button
-                                                            size="sm"
-                                                            variant="destructive"
-                                                            onClick={() => {
-                                                                if (confirm('Are you sure you want to delete this service?')) {
-                                                                    router.delete(route('admin.services.destroy', service.id))
-                                                                }
-                                                            }}
-                                                        >
-                                                            <Trash2 className="w-3 h-3" />
-                                                        </Button>
-                                                        <Badge variant={service.status ? "default" : "secondary"}>
-                                                            {service.status ? "Active" : "Inactive"}
-                                                        </Badge>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <div className="text-center py-6">
-                                            <Settings className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                                            <h3 className="text-sm font-medium text-gray-900 mb-1">No services added yet</h3>
-                                            <p className="text-sm text-gray-600 mb-3">This business hasn't added any services yet.</p>
-                                            <Link href={route('admin.services.create', business.id)}>
-                                                <Button size="sm">
-                                                    <Plus className="w-4 h-4 mr-1" />
-                                                    Add First Service
-                                                </Button>
-                                            </Link>
-                                        </div>
+                                        <span className="min-w-0">
+                                            <span className="block truncate font-semibold">{b.owner.name}</span>
+                                            <span className="block truncate text-xs text-muted-foreground">{b.owner.email}</span>
+                                        </span>
+                                    </Link>
+                                    {b.owner.phone && (
+                                        <a href={`tel:${b.owner.phone}`} className="flex items-center gap-2 text-sm font-medium hover:underline">
+                                            <Phone className="size-4 text-muted-foreground" />
+                                            {b.owner.phone}
+                                        </a>
                                     )}
-                                </CardContent>
-                            </Card>
-                        </div>
-                        {/* Sidebar */}
-                        <div className="space-y-6">
-                            {/* Owner Information */}
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle className="flex items-center gap-2">
-                                        <User className="w-5 h-5" />
-                                        Business Owner
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-3">
-                                    <div>
-                                        <label className="text-sm font-medium text-gray-700">Name</label>
-                                        <p className="text-gray-900">{business.owner?.name}</p>
-                                    </div>
-                                    <div>
-                                        <label className="text-sm font-medium text-gray-700">Email</label>
-                                        <p className="text-gray-900">{business.owner?.email}</p>
-                                    </div>
-                                    <div className="pt-2">
-                                        <Link href={`/admin/users/${business.created_by}`}>
-                                            <Button variant="outline" size="sm" className="w-full">
-                                                <User className="w-4 h-4 mr-1" />
-                                                View User Profile
-                                            </Button>
-                                        </Link>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                            {/* Status & Dates */}
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle className="flex items-center gap-2">
-                                        <Calendar className="w-5 h-5" />
-                                        Status & Dates
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-3">
-                                    <div>
-                                        <label className="text-sm font-medium text-gray-700">Verification Status</label>
-                                        <div className="mt-1">{getStatusBadge()}</div>
-                                    </div>
-                                    <div>
-                                        <label className="text-sm font-medium text-gray-700">Business Status</label>
-                                        <div className="mt-1">
-                                            <Badge variant={business.status ? "default" : "secondary"}>
-                                                {business.status ? "Active" : "Inactive"}
-                                            </Badge>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label className="text-sm font-medium text-gray-700">Created Date</label>
-                                        <p className="text-gray-900 text-sm">
-                                            {new Date(business.created_at).toLocaleDateString('en-US', {
-                                                year: 'numeric',
-                                                month: 'long',
-                                                day: 'numeric',
-                                                hour: '2-digit',
-                                                minute: '2-digit'
-                                            })}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <label className="text-sm font-medium text-gray-700">Last Updated</label>
-                                        <p className="text-gray-900 text-sm">
-                                            {new Date(business.updated_at).toLocaleDateString('en-US', {
-                                                year: 'numeric',
-                                                month: 'long',
-                                                day: 'numeric',
-                                                hour: '2-digit',
-                                                minute: '2-digit'
-                                            })}
-                                        </p>
-                                    </div>
-                                </CardContent>
-                            </Card>
+                                </div>
+                            ) : (
+                                <Empty text="No owner." />
+                            )}
+                        </Panel>
 
-                            {/* Actions */}
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Actions</CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-2">
-                                    <div className='flex flex-row gap-2'>
-                                        <Link href={`/admin/businesses/${business.id}/edit`}>
-                                            <Button variant="outline" className="w-full">
-                                                <Edit className="w-4 h-4 mr-1" />
-                                                Edit Business
-                                            </Button>
-                                        </Link>
-                                        <Button
-                                            variant="destructive"
-                                            className="w-full"
-                                            onClick={() => setDeleteModalOpen(true)}
-                                            disabled={deleting}
-                                        >
-                                            <Trash2 className="w-4 h-4 mr-1" />
-                                            Delete Business
-                                        </Button>
-                                    </div>
-                                </CardContent>
-                            </Card>
+                        <Panel icon={MapPin} title="Location & hours">
+                            <dl className="space-y-3 text-sm">
+                                <Info icon={MapPin} label="Address">
+                                    {b.address}
+                                </Info>
+                                <Info icon={Clock} label="Opening hours">
+                                    {b.formatted_hours}
+                                </Info>
+                            </dl>
+                            {hasCoords && (
+                                <Button variant="outline" className="mt-4 w-full" asChild>
+                                    <a href={mapsUrl.place(b.latitude!, b.longitude!)} target="_blank" rel="noreferrer">
+                                        <MapPin className="size-4" />
+                                        Open in Google Maps
+                                    </a>
+                                </Button>
+                            )}
+                        </Panel>
+
+                        <Panel icon={Search} title="Search preview">
+                            <p className="truncate text-xs text-muted-foreground">/tire-shops/{b.slug}</p>
+                            <p className="truncate text-base text-[#1a0dab] dark:text-[#8ab4f8]">{b.seo_title}</p>
+                            <p className="line-clamp-3 text-sm text-muted-foreground">{b.seo_description}</p>
+                            <p className="mt-2 text-xs text-muted-foreground">Generated from the name, description and cover photo.</p>
+                        </Panel>
+
+                        <div className="space-y-1 px-1 text-xs text-muted-foreground">
+                            {b.created_at && <p>Created {formatDate(b.created_at)}</p>}
+                            {b.updated_at && <p>Last updated {formatDate(b.updated_at)}</p>}
                         </div>
-                    </div>
+
+                        <Button
+                            variant="ghost"
+                            className="w-full text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            onClick={() => setDeleteOpen(true)}
+                        >
+                            <Trash2 className="size-4" />
+                            Delete shop
+                        </Button>
+                    </aside>
                 </div>
-            </div>
+            </AdminPage>
 
             <DeleteModal
-                open={deleteModalOpen}
-                setOpen={setDeleteModalOpen}
-                onConfirm={handleDeleteConfirm}
-                title="Delete Business"
-                description="Are you sure you want to delete this business? This action cannot be undone and will remove all associated data including reviews and settings."
-                itemName={business.name}
-                confirmText="Delete Business"
+                open={deleteOpen}
+                setOpen={setDeleteOpen}
+                onConfirm={destroy}
+                title="Delete shop"
+                description="This permanently removes the shop listing. This cannot be undone."
+                itemName={b.name}
+                confirmText="Delete shop"
                 processing={deleting}
             />
         </AppLayout>
     );
+}
+
+function Panel({ icon: Icon, title, action, children }: { icon: LucideIcon; title: string; action?: ReactNode; children: ReactNode }) {
+    return (
+        <section className="rounded-2xl border border-border bg-card">
+            <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+                <h2 className="flex items-center gap-2 font-display text-lg font-bold tracking-wide uppercase">
+                    <Icon className="size-4 text-brand-strong dark:text-brand" />
+                    {title}
+                </h2>
+                {action}
+            </header>
+            <div className="p-5">{children}</div>
+        </section>
+    );
+}
+
+function Info({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
+    return (
+        <div className="flex gap-3">
+            <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            <div className="min-w-0">
+                <dt className="text-xs text-muted-foreground">{label}</dt>
+                <dd className="font-medium">{children || <span className="text-muted-foreground">—</span>}</dd>
+            </div>
+        </div>
+    );
+}
+
+function Empty({ text }: { text: string }) {
+    return <p className="py-6 text-center text-sm text-muted-foreground">{text}</p>;
 }

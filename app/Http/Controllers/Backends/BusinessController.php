@@ -110,10 +110,59 @@ class BusinessController extends Controller
 
     public function show(Business $business): Response
     {
-        $business->load(['owner', 'province', 'district', 'commune', 'village', 'services']);
+        $this->authorize('view', $business);
+
+        $business->load([
+            'owner:id,name,email,phone,profile',
+            'province:id,name',
+            'district:id,name',
+            'commune:id,name',
+            'village:id,name',
+            'images',
+            'services',
+            'reviews' => fn ($q) => $q->with('user:id,name')->latest()->limit(10),
+        ])->loadCount('reviews')->loadAvg('reviews', 'rate');
 
         return Inertia::render('admin/business/show', [
-            'business' => $business
+            'business' => [
+                'id' => $business->id,
+                'slug' => $business->slug,
+                'name' => $business->name,
+                'descriptions' => $business->descriptions,
+                'images' => $business->images->pluck('path')->values(),
+                'is_vierify' => (bool) $business->is_vierify,
+                'status' => (bool) $business->status,
+                'address' => collect([
+                    $business->village?->name,
+                    $business->commune?->name,
+                    $business->district?->name,
+                    $business->province?->name,
+                ])->filter()->implode(', '),
+                'latitude' => $business->latitude,
+                'longitude' => $business->longitude,
+                'formatted_hours' => $business->formatted_hours,
+                'seo_title' => $business->seo_title,
+                'seo_description' => $business->seo_description,
+                'rating' => round((float) ($business->reviews_avg_rate ?? 0), 1),
+                'reviews_count' => (int) $business->reviews_count,
+                'created_at' => $business->created_at?->toIso8601String(),
+                'updated_at' => $business->updated_at?->toIso8601String(),
+                'owner' => $business->owner?->only(['id', 'name', 'email', 'phone', 'profile']),
+                'services' => $business->services->map(fn ($s) => [
+                    'id' => $s->id,
+                    'name' => $s->name,
+                    'price' => $s->price,
+                    'descriptions' => $s->descriptions,
+                    'status' => (bool) $s->status,
+                ])->values(),
+                'reviews' => $business->reviews->map(fn ($r) => [
+                    'id' => $r->id,
+                    'rate' => (int) $r->rate,
+                    'comment' => $r->comment,
+                    'author' => $r->user?->name ?? 'Guest',
+                    'created_at' => $r->created_at?->toIso8601String(),
+                ])->values(),
+            ],
         ]);
     }
 
