@@ -130,6 +130,7 @@ resources/js/
 - Tokens live in `resources/css/app.css` (`@theme`): `ink`, `paper`, `line`, `brand` (signal amber), `go` (green), `font-display` (Barlow Condensed), `font-body` (Barlow; Kantumruy Pro for Khmer).
 - `.site` class (set by `website-layout.tsx`) scopes the public fonts. Public + auth pages are light-only (`useLightOnlyTheme`); dark mode applies to admin and account settings.
 - Admin panel uses the same brand through the shadcn tokens in `:root`/`.dark` (charcoal sidebar, amber `--sidebar-primary`/`--ring`, Barlow). Admin dashboard data: `Backends/DashboardController` (invokable).
+- Admin list pages use `components/admin/admin-page.tsx` (`AdminPage` header, `TablePanel` filters+table+pagination, `StatusPill`, `TableEmpty`). Responsive: hide secondary columns with `hidden {bp}:table-cell` and repeat key info under the first cell; check 390/820/1280 for table overflow.
 - Shared public components: `resources/js/components/site/` (header, footer, `ShopCard`, `PageHero`, `SectionHeading`, `Pagination`, `EmptyState`, `DirectoryFilters`). Reuse them instead of new one-off markup.
 - Types for public payloads: `resources/js/types/site.ts`. Hooks: `use-geolocation.ts`, `use-location-cascade.ts`.
 - New UI strings go in `resources/js/lib/i18n.ts` for both `en` and `km`.

@@ -1,113 +1,102 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Mail, Calendar, Shield, ShieldCheck, User as UserIcon } from "lucide-react";
-import ActionButtons from "@/components/action-button";
-import { PaginatedData, User } from "@/types";
-import { getImageUrl } from "@/lib/imageHelper";
+import ActionButtons from '@/components/action-button';
+import { StatusPill } from '@/components/admin/admin-page';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { formatDate } from '@/lib/format';
+import { getImageUrl } from '@/lib/imageHelper';
+import { PaginatedData, User } from '@/types';
+import { Calendar, Mail, User as UserIcon } from 'lucide-react';
 
 interface UsersTableProps {
-  users: PaginatedData<User>;
-  getUserActions: (user: User) => Array<{
-    key: string;
-    label: string;
-    href?: string;
-    onClick?: (user: User) => void;
-    variant?: string;
-    className?: string;
-  }>;
+    users: PaginatedData<User>;
+    getUserActions: (user: User) => Array<{
+        key: string;
+        label: string;
+        href?: string;
+        onClick?: (user: User) => void;
+        variant?: string;
+        className?: string;
+    }>;
 }
 
 export default function UsersTable({ users, getUserActions }: UsersTableProps) {
-  return (
-    <div className="rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>User</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Created</TableHead>
-            <TableHead className="w-[100px]">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {users.data?.length ? (
-            users.data.map((user) => (
-              <TableRow key={user.id}>
-                <TableCell>
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-8 w-8">
-                      <AvatarImage 
-                        src={user.profile ? getImageUrl(user.profile, "users") : undefined}
-                        alt={user.name}
-                      />
-                      <AvatarFallback>
-                        <UserIcon className="h-4 w-4" />
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <div className="font-medium">{user.name}</div>
-                      {user.first_name && user.last_name && (
-                        <div className="text-sm text-muted-foreground">
-                          {user.first_name} {user.last_name}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    <Mail className="h-4 w-4 text-muted-foreground" />
-                    {user.email}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    {user.email_verified_at ? (
-                      <>
-                        <ShieldCheck className="h-4 w-4 text-green-600" />
-                        <span className="text-sm text-green-600">Verified</span>
-                      </>
+    return (
+        <div>
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>User</TableHead>
+                        <TableHead className="hidden xl:table-cell">Email</TableHead>
+                        <TableHead className="hidden sm:table-cell">Status</TableHead>
+                        <TableHead className="hidden lg:table-cell">Created</TableHead>
+                        <TableHead className="w-[100px] text-right">Actions</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {users.data?.length ? (
+                        users.data.map((user) => (
+                            <TableRow key={user.id}>
+                                <TableCell>
+                                    <div className="flex items-center gap-3">
+                                        <Avatar className="h-8 w-8">
+                                            <AvatarImage src={user.profile ? getImageUrl(user.profile, 'users') : undefined} alt={user.name} />
+                                            <AvatarFallback>
+                                                <UserIcon className="h-4 w-4" />
+                                            </AvatarFallback>
+                                        </Avatar>
+                                        <div className="min-w-0">
+                                            <div className="font-medium">{user.name}</div>
+                                            <div className="max-w-48 truncate text-xs text-muted-foreground xl:hidden">{user.email}</div>
+                                            <div className="mt-1 sm:hidden">
+                                                {user.email_verified_at ? (
+                                                    <StatusPill tone="ok">Verified</StatusPill>
+                                                ) : (
+                                                    <StatusPill tone="muted">Unverified</StatusPill>
+                                                )}
+                                            </div>
+                                            {user.first_name && user.last_name && (
+                                                <div className="hidden text-sm text-muted-foreground xl:block">
+                                                    {user.first_name} {user.last_name}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </TableCell>
+                                <TableCell className="hidden xl:table-cell">
+                                    <div className="flex items-center gap-2">
+                                        <Mail className="h-4 w-4 text-muted-foreground" />
+                                        {user.email}
+                                    </div>
+                                </TableCell>
+                                <TableCell className="hidden sm:table-cell">
+                                    {user.email_verified_at ? (
+                                        <StatusPill tone="ok">Verified</StatusPill>
+                                    ) : (
+                                        <StatusPill tone="muted">Unverified</StatusPill>
+                                    )}
+                                </TableCell>
+                                <TableCell className="hidden whitespace-nowrap lg:table-cell">
+                                    <div className="flex items-center gap-2 text-muted-foreground">
+                                        <Calendar className="h-4 w-4" />
+                                        {formatDate(user.created_at)}
+                                    </div>
+                                </TableCell>
+                                <TableCell>
+                                    <div className="flex justify-end">
+                                        <ActionButtons actions={getUserActions(user)} item={user} layout="inline" maxInline={2} />
+                                    </div>
+                                </TableCell>
+                            </TableRow>
+                        ))
                     ) : (
-                      <>
-                        <Shield className="h-4 w-4 text-orange-500" />
-                        <span className="text-sm text-orange-500">Unverified</span>
-                      </>
+                        <TableRow>
+                            <TableCell colSpan={5} className="h-24 text-center">
+                                No users found.
+                            </TableCell>
+                        </TableRow>
                     )}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-muted-foreground" />
-                    {new Date(user.created_at).toLocaleDateString()}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <ActionButtons
-                    actions={getUserActions(user)}
-                    item={user}
-                    layout="inline"
-                    maxInline={2}
-                  />
-                </TableCell>
-              </TableRow>
-            ))
-          ) : (
-            <TableRow>
-              <TableCell colSpan={5} className="h-24 text-center">
-                No users found.
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-    </div>
-  );
+                </TableBody>
+            </Table>
+        </div>
+    );
 }

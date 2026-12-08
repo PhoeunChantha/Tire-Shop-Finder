@@ -1,35 +1,28 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
-import { Shield } from "lucide-react"
-import ActionButtons from "@/components/action-button";
-import { PaginatedData, Permission } from "@/types";
+import ActionButtons from '@/components/action-button';
+import { Badge } from '@/components/ui/badge';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { PaginatedData, Permission } from '@/types';
+import { Shield } from 'lucide-react';
 
 interface PermissionAction {
-  key: string;
-  label: string;
-  href?: string | ((item: unknown) => string);
-  onClick?: (item?: unknown) => void;
-  variant?: string;
-  className?: string;
-  disabled?: boolean;
+    key: string;
+    label: string;
+    href?: string | ((item: unknown) => string);
+    onClick?: (item?: unknown) => void;
+    variant?: string;
+    className?: string;
+    disabled?: boolean;
 }
 
 interface PermissionsTableProps {
-  permissions: PaginatedData<Permission & { roles?: { id: number; name: string }[] }>;
-  getPermissionActions: (permission: Permission) => PermissionAction[];
-  visibleColumns?: string[];
+    permissions: PaginatedData<Permission & { roles?: { id: number; name: string }[] }>;
+    getPermissionActions: (permission: Permission) => PermissionAction[];
+    visibleColumns?: string[];
 }
 
 export default function PermissionsTable({ permissions, getPermissionActions, visibleColumns = ['name', 'actions'] }: PermissionsTableProps) {
     return (
-        <div className="rounded-md border">
+        <div>
             <Table>
                 <TableHeader>
                     <TableRow>
@@ -82,12 +75,7 @@ export default function PermissionsTable({ permissions, getPermissionActions, vi
                                 )}
                                 {visibleColumns.includes('actions') && (
                                     <TableCell>
-                                        <ActionButtons
-                                            actions={getPermissionActions(permission)}
-                                            item={permission}
-                                            layout="dropdown"
-                                            maxInline={1}
-                                        />
+                                        <ActionButtons actions={getPermissionActions(permission)} item={permission} layout="dropdown" maxInline={1} />
                                     </TableCell>
                                 )}
                             </TableRow>

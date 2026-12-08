@@ -2,13 +2,13 @@ import { NavMain } from '@/components/nav-main';
 import { Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { LayoutGrid, Users, Shield, Key, Building, Settings, Image } from 'lucide-react';
+import { Building, Image, Key, LayoutGrid, Settings, Shield, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import AppLogo from './app-logo';
 
 export function AppSidebar() {
     const { t } = useTranslation();
-    
+
     const mainNavItems: NavItem[] = [
         {
             title: t('dashboard'),
@@ -36,7 +36,7 @@ export function AppSidebar() {
             icon: Key,
         },
         {
-            title: t('banners'),
+            title: 'Banners',
             href: '/admin/banners',
             icon: Image,
         },

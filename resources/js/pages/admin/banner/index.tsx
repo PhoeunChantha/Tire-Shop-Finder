@@ -1,7 +1,6 @@
-import React from 'react';
-import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import BannersTable from '@/components/banners/BannersTable';
+import AppLayout from '@/layouts/app-layout';
+import { Head } from '@inertiajs/react';
 
 interface Banner {
     id: number;
@@ -37,13 +36,16 @@ interface BannerIndexProps {
     };
 }
 
-export default function BannerIndex({ auth, banners, filters }: BannerIndexProps) {
+export default function BannerIndex({ banners, filters }: BannerIndexProps) {
     return (
-        <AppLayout>
+        <AppLayout
+            breadcrumbs={[
+                { title: 'Dashboard', href: '/admin/dashboard' },
+                { title: 'Banners', href: '/admin/banners' },
+            ]}
+        >
             <Head title="Banner Management" />
-            <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4 overflow-x-auto">
-                <BannersTable banners={banners} filters={filters} />
-            </div>
+            <BannersTable banners={banners} filters={filters} />
         </AppLayout>
     );
 }

@@ -1,43 +1,36 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
-import { Shield, Users } from "lucide-react"
-import ActionButtons from "@/components/action-button";
-import { PaginatedData, Role } from "@/types";
+import ActionButtons from '@/components/action-button';
+import { Badge } from '@/components/ui/badge';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { PaginatedData, Role } from '@/types';
+import { Shield, Users } from 'lucide-react';
 
 interface RolesTableProps {
-  roles: PaginatedData<Role & { permissions?: Permission[], users?: { id: number; name: string; email: string }[] }>;
-  getRoleActions: (role: Role) => Array<{
-    key: string;
-    label: string;
-    href?: string;
-    onClick?: (role: Role) => void;
-    variant?: string;
-    className?: string;
-  }>;
+    roles: PaginatedData<Role & { permissions?: Permission[]; users?: { id: number; name: string; email: string }[] }>;
+    getRoleActions: (role: Role) => Array<{
+        key: string;
+        label: string;
+        href?: string;
+        onClick?: (role: Role) => void;
+        variant?: string;
+        className?: string;
+    }>;
 }
 
 interface Permission {
-  id: number;
-  name: string;
-  display_name: string;
+    id: number;
+    name: string;
+    display_name: string;
 }
 
 export default function RolesTable({ roles, getRoleActions }: RolesTableProps) {
     return (
-        <div className="rounded-md border">
+        <div>
             <Table>
                 <TableHeader>
                     <TableRow>
                         <TableHead>Role Name</TableHead>
                         <TableHead>Permissions</TableHead>
-                        <TableHead>Users</TableHead>
+                        <TableHead className="hidden sm:table-cell">Users</TableHead>
                         <TableHead className="w-[100px]">Actions</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -71,21 +64,14 @@ export default function RolesTable({ roles, getRoleActions }: RolesTableProps) {
                                         )}
                                     </div>
                                 </TableCell>
-                                <TableCell>
+                                <TableCell className="hidden sm:table-cell">
                                     <div className="flex items-center gap-2">
                                         <Users className="h-4 w-4 text-muted-foreground" />
-                                        <span className="text-sm">
-                                            {role.users?.length || 0} users
-                                        </span>
+                                        <span className="text-sm">{role.users?.length || 0} users</span>
                                     </div>
                                 </TableCell>
                                 <TableCell>
-                                    <ActionButtons
-                                        actions={getRoleActions(role)}
-                                        item={role}
-                                        layout="dropdown"
-                                        maxInline={1}
-                                    />
+                                    <ActionButtons actions={getRoleActions(role)} item={role} layout="dropdown" maxInline={1} />
                                 </TableCell>
                             </TableRow>
                         ))
