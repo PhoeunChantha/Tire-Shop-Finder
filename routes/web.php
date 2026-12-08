@@ -106,9 +106,7 @@ Route::middleware(['auth', 'business'])->group(function () {
 
 // Admin routes
 Route::prefix('admin')->middleware(['auth', 'verified', 'admin'])->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('admin/dashboard');
-    })->name('dashboard');
+    Route::get('dashboard', \App\Http\Controllers\Backends\DashboardController::class)->name('dashboard');
 
     // User CRUD routes
     Route::resource('users', UserController::class);

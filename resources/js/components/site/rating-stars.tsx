@@ -16,7 +16,7 @@ export function RatingStars({ value, size = 'sm', className }: RatingStarsProps)
     return (
         <span className={cn('inline-flex items-center gap-0.5', className)} role="img" aria-label={`${value.toFixed(1)} / 5`}>
             {STARS.map((s) => (
-                <Star key={s} aria-hidden className={cn(px, s <= rounded ? 'fill-brand text-brand' : 'fill-line text-line')} />
+                <Star key={s} aria-hidden className={cn(px, s <= rounded ? 'fill-brand text-brand' : 'fill-line text-line dark:fill-white/15 dark:text-white/15')} />
             ))}
         </span>
     );

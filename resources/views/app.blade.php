@@ -91,7 +91,7 @@
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-        <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600|barlow:400,500,600,700|barlow-condensed:600,700|kantumruy-pro:400,500,600,700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=barlow:400,500,600,700|barlow-condensed:600,700|kantumruy-pro:400,500,600,700&display=swap" rel="stylesheet" />
 
         @routes
         @viteReactRefresh

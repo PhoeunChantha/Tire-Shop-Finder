@@ -1,35 +1,289 @@
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
+import { RatingStars } from '@/components/site/rating-stars';
 import AppLayout from '@/layouts/app-layout';
+import { formatDate, initials } from '@/lib/format';
+import { getImageUrl } from '@/lib/imageHelper';
 import { type BreadcrumbItem } from '@/types';
-import { Head } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
+import { ArrowRight, BadgeCheck, Building2, Check, Clock, Loader2, MapPin, MessageSquareText, Star, Users } from 'lucide-react';
+import { useState, type ComponentType, type ReactNode } from 'react';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Dashboard',
-        href: '/dashboard',
-    },
-];
+interface Stats {
+    shops: number;
+    live: number;
+    pending: number;
+    users: number;
+    newUsers: number;
+    reviews: number;
+    avgRating: number;
+}
 
-export default function Dashboard() {
+interface PendingShop {
+    id: number;
+    name: string;
+    image: string | null;
+    owner: string | null;
+    location: string;
+    created_at: string | null;
+}
+
+interface RecentReview {
+    id: number;
+    rate: number;
+    comment: string | null;
+    author: string;
+    shop: string | null;
+    shop_slug: string | null;
+    created_at: string | null;
+}
+
+interface DashboardProps {
+    stats: Stats;
+    pendingShops: PendingShop[];
+    recentReviews: RecentReview[];
+    byProvince: { name: string; total: number }[];
+}
+
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Dashboard', href: '/admin/dashboard' }];
+
+export default function Dashboard({ stats, pendingShops, recentReviews, byProvince }: DashboardProps) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4 overflow-x-auto">
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
+
+            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+                <header className="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <p className="text-xs font-semibold tracking-[0.2em] text-brand-strong uppercase dark:text-brand">Overview</p>
+                        <h1 className="font-display text-3xl font-bold uppercase md:text-4xl">Dashboard</h1>
                     </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
+                    <Link
+                        href="/admin/businesses"
+                        className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                    >
+                        <Building2 aria-hidden className="size-4" />
+                        Manage shops
+                    </Link>
+                </header>
+
+                {/* ---------- KPIs ---------- */}
+                <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <Kpi icon={Building2} label="Total shops" value={stats.shops} hint={`${stats.live} live on the site`} />
+                    <Kpi
+                        icon={Clock}
+                        label="Waiting for approval"
+                        value={stats.pending}
+                        hint={stats.pending ? 'Needs your review' : 'All caught up'}
+                        tone={stats.pending ? 'warn' : 'ok'}
+                    />
+                    <Kpi icon={Users} label="Users" value={stats.users} hint={`+${stats.newUsers} this month`} />
+                    <Kpi
+                        icon={Star}
+                        label="Reviews"
+                        value={stats.reviews}
+                        hint={stats.reviews ? `${stats.avgRating.toFixed(1)} average rating` : 'No reviews yet'}
+                    />
+                </section>
+
+                <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
+                    {/* ---------- Approval queue ---------- */}
+                    <Panel
+                        title="Approval queue"
+                        icon={BadgeCheck}
+                        action={
+                            <Link
+                                href="/admin/businesses"
+                                className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+                            >
+                                View all <ArrowRight aria-hidden className="size-3.5" />
+                            </Link>
+                        }
+                    >
+                        {pendingShops.length === 0 ? (
+                            <Empty icon={Check} text="No shops waiting for approval." />
+                        ) : (
+                            <ul className="divide-y divide-border">
+                                {pendingShops.map((shop) => (
+                                    <PendingRow key={shop.id} shop={shop} />
+                                ))}
+                            </ul>
+                        )}
+                    </Panel>
+
+                    {/* ---------- Shops by province ---------- */}
+                    <Panel title="Live shops by province" icon={MapPin}>
+                        {byProvince.length === 0 ? <Empty icon={MapPin} text="No live shops yet." /> : <ProvinceBars rows={byProvince} />}
+                    </Panel>
                 </div>
-                <div className="relative min-h-[100vh] flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                </div>
+
+                {/* ---------- Recent reviews ---------- */}
+                <Panel title="Recent reviews" icon={MessageSquareText}>
+                    {recentReviews.length === 0 ? (
+                        <Empty icon={MessageSquareText} text="No reviews yet." />
+                    ) : (
+                        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                            {recentReviews.map((review) => (
+                                <ReviewCard key={review.id} review={review} />
+                            ))}
+                        </ul>
+                    )}
+                </Panel>
             </div>
         </AppLayout>
+    );
+}
+
+function Kpi({
+    icon: Icon,
+    label,
+    value,
+    hint,
+    tone = 'neutral',
+}: {
+    icon: ComponentType<{ className?: string }>;
+    label: string;
+    value: number;
+    hint: string;
+    tone?: 'neutral' | 'warn' | 'ok';
+}) {
+    const hintTone = tone === 'warn' ? 'text-brand-strong dark:text-brand' : tone === 'ok' ? 'text-go' : 'text-muted-foreground';
+
+    return (
+        <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5">
+            {tone === 'warn' && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-brand" />}
+            <div className="flex items-start justify-between gap-3">
+                <p className="text-sm font-medium text-muted-foreground">{label}</p>
+                <span className="flex size-9 items-center justify-center rounded-lg bg-muted text-foreground">
+                    <Icon className="size-4" />
+                </span>
+            </div>
+            <p className="mt-3 font-display text-4xl leading-none font-bold">{value.toLocaleString()}</p>
+            <p className={`mt-2 text-sm font-medium ${hintTone}`}>{hint}</p>
+        </div>
+    );
+}
+
+function Panel({
+    title,
+    icon: Icon,
+    action,
+    children,
+}: {
+    title: string;
+    icon: ComponentType<{ className?: string }>;
+    action?: ReactNode;
+    children: ReactNode;
+}) {
+    return (
+        <section className="rounded-2xl border border-border bg-card">
+            <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+                <h2 className="flex items-center gap-2 font-display text-lg font-bold tracking-wide uppercase">
+                    <Icon className="size-4 text-brand-strong dark:text-brand" />
+                    {title}
+                </h2>
+                {action}
+            </header>
+            <div className="p-5">{children}</div>
+        </section>
+    );
+}
+
+function Empty({ icon: Icon, text }: { icon: ComponentType<{ className?: string }>; text: string }) {
+    return (
+        <div className="flex flex-col items-center gap-2 py-8 text-center text-sm text-muted-foreground">
+            <span className="flex size-10 items-center justify-center rounded-full bg-muted">
+                <Icon className="size-5" />
+            </span>
+            {text}
+        </div>
+    );
+}
+
+function PendingRow({ shop }: { shop: PendingShop }) {
+    const [busy, setBusy] = useState(false);
+
+    const verify = () =>
+        router.patch(
+            `/admin/businesses/${shop.id}/verify`,
+            {},
+            { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) },
+        );
+
+    return (
+        <li className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
+            <img src={getImageUrl(shop.image, 'businesses')} alt="" loading="lazy" className="size-12 shrink-0 rounded-lg bg-muted object-cover" />
+            <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold">{shop.name}</p>
+                <p className="truncate text-sm text-muted-foreground">
+                    {[shop.owner, shop.location, shop.created_at && formatDate(shop.created_at)].filter(Boolean).join(' · ')}
+                </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+                <Link
+                    href={`/admin/businesses/${shop.id}`}
+                    className="hidden h-9 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted sm:inline-flex"
+                >
+                    Review
+                </Link>
+                <button
+                    type="button"
+                    onClick={verify}
+                    disabled={busy}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-semibold text-ink transition-colors hover:bg-brand-strong disabled:opacity-70"
+                >
+                    {busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Check aria-hidden className="size-4" />}
+                    Verify
+                </button>
+            </div>
+        </li>
+    );
+}
+
+function ProvinceBars({ rows }: { rows: { name: string; total: number }[] }) {
+    const max = Math.max(...rows.map((r) => r.total), 1);
+
+    return (
+        <ul className="space-y-4">
+            {rows.map((row) => (
+                <li key={row.name}>
+                    <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
+                        <span className="truncate font-medium">{row.name}</span>
+                        <span className="font-display text-base font-bold tabular-nums">{row.total}</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-muted">
+                        <div className="h-full rounded-full bg-brand" style={{ width: `${(row.total / max) * 100}%` }} />
+                    </div>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+function ReviewCard({ review }: { review: RecentReview }) {
+    return (
+        <li className="flex flex-col gap-3 rounded-xl border border-border p-4">
+            <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                        {initials(review.author)}
+                    </span>
+                    <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold">{review.author}</p>
+                        {review.created_at && <p className="text-xs text-muted-foreground">{formatDate(review.created_at)}</p>}
+                    </div>
+                </div>
+                <RatingStars value={review.rate} />
+            </div>
+            <p className="line-clamp-3 text-sm text-muted-foreground">{review.comment || 'No comment.'}</p>
+            {review.shop && (
+                <a
+                    href={review.shop_slug ? `/tire-shops/${review.shop_slug}` : '#'}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-auto truncate text-xs font-semibold text-foreground underline decoration-brand decoration-2 underline-offset-4"
+                >
+                    {review.shop}
+                </a>
+            )}
+        </li>
     );
 }
