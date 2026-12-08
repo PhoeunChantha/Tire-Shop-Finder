@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, usePage } from '@inertiajs/react';
-import { ChevronDown, User, Settings, LogOut } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { ChevronDown, Settings, LogOut, Store } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface UserProfileDropdownProps {
@@ -33,11 +33,10 @@ export default function UserProfileDropdown({ user, className = '' }: UserProfil
   }, []);
 
   // Get dashboard URL based on user role
-  const getDashboardUrl = () => {
-    return user?.roles?.some(role => ['admin', 'super-admin'].includes(role.name)) 
-      ? "/admin/dashboard" 
-      : "/user-dashboard";
-  };
+  const isAdmin = user?.roles?.some(role => ['admin', 'super-admin'].includes(role.name));
+  const isOwner = user?.roles?.some(role => role.name === 'business');
+  // Users without a shop get a direct way to list one.
+  const getDashboardUrl = () => (isAdmin ? "/admin/dashboard" : isOwner ? "/user-dashboard" : "/create-business");
 
   // Get initials for avatar
   const getInitials = (name: string) => {
@@ -101,8 +100,8 @@ export default function UserProfileDropdown({ user, className = '' }: UserProfil
               className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
               onClick={() => setIsOpen(false)}
             >
-              <Settings className="w-4 h-4 mr-3 text-gray-400" />
-              {t('dashboard')}
+              {isAdmin || isOwner ? <Settings className="w-4 h-4 mr-3 text-gray-400" /> : <Store className="w-4 h-4 mr-3 text-gray-400" />}
+              {isAdmin || isOwner ? t('dashboard') : t('list_your_shop')}
             </Link>
 
             {/* Profile (if you have a profile page) */}

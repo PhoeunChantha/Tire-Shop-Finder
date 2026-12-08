@@ -42,9 +42,8 @@ class BusinessPolicy
             return true;
         }
 
-        // A business owner may register exactly one shop.
-        return $user->hasRole('business')
-            && ! Business::where('created_by', $user->id)->exists();
+        // Any signed-in user may register exactly one shop (they become a business owner on save).
+        return ! Business::where('created_by', $user->id)->exists();
     }
 
     /**

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
-import { Settings, LogOut } from 'lucide-react';
+import { Settings, LogOut, Store } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface UserProfileDropdownMobileProps {
@@ -17,11 +17,10 @@ export default function UserProfileDropdownMobile({ user, onLinkClick }: UserPro
   const { t } = useTranslation();
 
   // Get dashboard URL based on user role
-  const getDashboardUrl = () => {
-    return user?.roles?.some(role => ['admin', 'super-admin'].includes(role.name)) 
-      ? "/admin/dashboard" 
-      : "/user-dashboard";
-  };
+  const isAdmin = user?.roles?.some(role => ['admin', 'super-admin'].includes(role.name));
+  const isOwner = user?.roles?.some(role => role.name === 'business');
+  // Users without a shop get a direct way to list one.
+  const getDashboardUrl = () => (isAdmin ? "/admin/dashboard" : isOwner ? "/user-dashboard" : "/create-business");
 
   // Get initials for avatar
   const getInitials = (name: string) => {
@@ -65,8 +64,8 @@ export default function UserProfileDropdownMobile({ user, onLinkClick }: UserPro
           className="flex items-center px-3 py-2 text-base font-medium text-gray-500 hover:text-blue-600 hover:bg-gray-50"
           onClick={onLinkClick}
         >
-          <Settings className="w-5 h-5 mr-3 text-gray-400" />
-          {t('dashboard')}
+          {isAdmin || isOwner ? <Settings className="w-5 h-5 mr-3 text-gray-400" /> : <Store className="w-5 h-5 mr-3 text-gray-400" />}
+              {isAdmin || isOwner ? t('dashboard') : t('list_your_shop')}
         </Link>
         
         <Link 

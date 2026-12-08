@@ -71,7 +71,13 @@ Route::get('/api/businesses/{business}/review-stats', [ReviewController::class, 
 Route::get('/auth/{provider}', [SocialController::class, 'redirectToProvider'])->name('social.redirect');
 Route::get('/auth/{provider}/callback', [SocialController::class, 'handleProviderCallback'])->name('social.callback');
 
-// Business creation routes (for new users after registration)
+// Any signed-in user can list a shop; saving it grants the `business` role.
+Route::middleware('auth')->group(function () {
+    Route::get('create-business', [BusinessController::class, 'create'])->name('business.create');
+    Route::post('create-business', [BusinessController::class, 'store'])->name('business.store');
+});
+
+// Business owner area
 Route::middleware(['auth', 'business'])->group(function () {
     // Route::middleware(['business'])->group(function () {
         // User dashboard - protected by business middleware
@@ -81,8 +87,6 @@ Route::middleware(['auth', 'business'])->group(function () {
                 'business' => $business
             ]);
         })->name('user.dashboard');
-        Route::get('create-business', [BusinessController::class, 'create'])->name('business.create');
-        Route::post('create-business', [BusinessController::class, 'store'])->name('business.store');
 
         // Business edit routes (for business owners)
         Route::get('businesses/{business:slug}/edit', [BusinessController::class, 'edit'])->name('business.edit');

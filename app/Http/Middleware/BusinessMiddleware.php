@@ -28,14 +28,16 @@ class BusinessMiddleware
             return $next($request);
         }
 
-        // Check if user has business role
-        if (!$user->hasRole('business')) {
-            if ($user->hasRole('customer')) {
-                return to_route('home')->with('error', 'You need to register a business to access the dashboard.');
+        // Not an owner yet: take them straight to the shop form.
+        if (! $user->hasRole('business')) {
+            // Shop made for them by an admin: grant the owner role instead of looping to the form.
+            if (\App\Models\Business::where('created_by', $user->id)->exists()) {
+                $user->assignRole('business');
+
+                return $next($request);
             }
-            
-            // For users without any specific role, redirect to home
-            return to_route('home')->with('error', 'Access denied. You need to register a business to access the dashboard.');
+
+            return to_route('business.create')->with('info', 'List your tire shop to get your dashboard.');
         }
 
         return $next($request);
