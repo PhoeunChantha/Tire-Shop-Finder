@@ -433,7 +433,13 @@ function LocationFields({
                         className="bg-card"
                     />
                     <div className="flex gap-2">
-                        <Button type="button" variant="outline" onClick={applyLink} disabled={linkBusy || !link.trim()} className="flex-1 sm:flex-none">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={applyLink}
+                            disabled={linkBusy || !link.trim()}
+                            className="flex-1 sm:flex-none"
+                        >
                             {linkBusy && <Loader2 className="size-4 animate-spin" />}
                             {t('bf_use_link')}
                         </Button>
