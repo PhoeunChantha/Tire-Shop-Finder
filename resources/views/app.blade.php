@@ -37,7 +37,7 @@
 
         @php
             $businessSettings = \App\Models\BusinessSetting::allCached();
-            $metaTitle = $businessSettings['meta_title'] ?? config('app.name', 'Laravel');
+            $metaTitle = ($businessSettings['meta_title'] ?? null) ?: config('app.name', 'Laravel');
             $metaDescription = $businessSettings['meta_description'] ?? null;
             $metaKeywords = $businessSettings['meta_keywords'] ?? null;
             $seoImage = $businessSettings['seo_image'] ?? null;

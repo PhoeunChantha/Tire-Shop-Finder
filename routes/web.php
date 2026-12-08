@@ -28,9 +28,7 @@ Route::get('/robots.txt', function () {
         return response($robotsTxt)->header('Content-Type', 'text/plain');
     }
 
-    // Default robots.txt content
-    $defaultContent = "User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: " . url('/sitemap.xml');
-    return response($defaultContent)->header('Content-Type', 'text/plain');
+    return response(\App\Http\Controllers\Backends\SeoController::defaultRobots())->header('Content-Type', 'text/plain');
 })->name('robots');
 
 Route::get('/about', [HomeController::class, 'about'])->name('about');
