@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Backends;
 
 use App\Helpers\ImageManager;
+use App\Models\Business;
+use App\Models\Review;
 use App\Models\User;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
@@ -115,7 +117,49 @@ class UserController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $user = User::with('roles:id,name')->findOrFail($id);
+        $this->authorize('view', $user);
+
+        return Inertia::render('admin/user/show', [
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'full_name' => trim("{$user->first_name} {$user->last_name}") ?: null,
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'address' => $user->address,
+                'dob' => $user->dob?->toDateString(),
+                'profile' => $user->profile,
+                'status' => (bool) $user->status,
+                'provider' => $user->provider,
+                'email_verified_at' => $user->email_verified_at?->toIso8601String(),
+                'created_at' => $user->created_at?->toIso8601String(),
+                'roles' => $user->roles->pluck('name'),
+            ],
+            'businesses' => Business::where('created_by', $user->id)
+                ->latest()
+                ->get(['id', 'name', 'image', 'is_vierify', 'created_at'])
+                ->map(fn (Business $b) => [
+                    'id' => $b->id,
+                    'name' => $b->name,
+                    'image' => $b->image,
+                    'is_vierify' => (bool) $b->is_vierify,
+                    'created_at' => $b->created_at?->toIso8601String(),
+                ]),
+            'reviews' => Review::with('business:id,name,slug')
+                ->where('user_id', $user->id)
+                ->latest()
+                ->limit(10)
+                ->get()
+                ->map(fn (Review $r) => [
+                    'id' => $r->id,
+                    'rate' => (int) $r->rate,
+                    'comment' => $r->comment,
+                    'shop' => $r->business?->name,
+                    'shop_slug' => $r->business?->slug,
+                    'created_at' => $r->created_at?->toIso8601String(),
+                ]),
+        ]);
     }
 
     /**

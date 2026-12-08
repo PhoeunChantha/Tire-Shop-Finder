@@ -15,7 +15,7 @@ class BannerPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('banner-view') || $user->hasRole('admin');
+        return $user->checkPermissionTo('banner-view') || $user->hasRole('admin');
     }
 
     /**
@@ -23,7 +23,7 @@ class BannerPolicy
      */
     public function view(User $user, Banner $banner): bool
     {
-        return $user->hasPermissionTo('banner-view') || $user->hasRole('admin');
+        return $user->checkPermissionTo('banner-view') || $user->hasRole('admin');
     }
 
     /**
@@ -31,7 +31,7 @@ class BannerPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('banner-create') || $user->hasRole('admin');
+        return $user->checkPermissionTo('banner-create') || $user->hasRole('admin');
     }
 
     /**
@@ -39,7 +39,7 @@ class BannerPolicy
      */
     public function update(User $user, Banner $banner): bool
     {
-        return $user->hasPermissionTo('banner-edit') || $user->hasRole('admin');
+        return $user->checkPermissionTo('banner-edit') || $user->hasRole('admin');
     }
 
     /**
@@ -47,7 +47,7 @@ class BannerPolicy
      */
     public function delete(User $user, Banner $banner): bool
     {
-        return $user->hasPermissionTo('banner-delete') || $user->hasRole('admin');
+        return $user->checkPermissionTo('banner-delete') || $user->hasRole('admin');
     }
 
     /**
@@ -55,6 +55,6 @@ class BannerPolicy
      */
     public function manageStatus(User $user, Banner $banner): bool
     {
-        return $user->hasPermissionTo('banner-manage-status') || $user->hasRole('admin');
+        return $user->checkPermissionTo('banner-manage-status') || $user->hasRole('admin');
     }
 }

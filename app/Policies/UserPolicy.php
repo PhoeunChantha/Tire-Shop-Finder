@@ -14,7 +14,7 @@ class UserPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('user-view') || $user->hasRole('admin');
+        return $user->checkPermissionTo('user-view') || $user->hasRole('admin');
     }
 
     /**
@@ -23,7 +23,7 @@ class UserPolicy
     public function view(User $user, User $model): bool
     {
         // Admin can view any user
-        if ($user->hasPermissionTo('user-view') || $user->hasRole('admin')) {
+        if ($user->checkPermissionTo('user-view') || $user->hasRole('admin')) {
             return true;
         }
 
@@ -36,7 +36,7 @@ class UserPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('user-create') || $user->hasRole('admin');
+        return $user->checkPermissionTo('user-create') || $user->hasRole('admin');
     }
 
     /**
@@ -45,7 +45,7 @@ class UserPolicy
     public function update(User $user, User $model): bool
     {
         // Admin can update any user
-        if ($user->hasPermissionTo('user-edit') || $user->hasRole('admin')) {
+        if ($user->checkPermissionTo('user-edit') || $user->hasRole('admin')) {
             return true;
         }
 
@@ -59,7 +59,7 @@ class UserPolicy
     public function delete(User $user, User $model): bool
     {
         // Admin can delete users (except themselves)
-        if ($user->hasPermissionTo('user-delete') || $user->hasRole('admin')) {
+        if ($user->checkPermissionTo('user-delete') || $user->hasRole('admin')) {
             return $user->id !== $model->id; // Can't delete yourself
         }
 
@@ -72,7 +72,7 @@ class UserPolicy
     public function manageRoles(User $user, User $model): bool
     {
         // Only admin can manage roles
-        if ($user->hasPermissionTo('user-manage-roles') || $user->hasRole('admin')) {
+        if ($user->checkPermissionTo('user-manage-roles') || $user->hasRole('admin')) {
             return $user->id !== $model->id; // Can't manage own roles
         }
 
@@ -84,6 +84,6 @@ class UserPolicy
      */
     public function impersonate(User $user, User $model): bool
     {
-        return $user->hasPermissionTo('user-impersonate') && $user->id !== $model->id;
+        return $user->checkPermissionTo('user-impersonate') && $user->id !== $model->id;
     }
 }

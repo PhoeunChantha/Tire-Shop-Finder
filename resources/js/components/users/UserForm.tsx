@@ -1,4 +1,5 @@
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -73,11 +74,13 @@ export default function UserForm({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <Label htmlFor="dob">Date of Birth</Label>
-          <Input
+          <DatePicker
             id="dob"
-            type="date"
             value={data.dob ? data.dob.slice(0, 10) : ""}
-            onChange={(e) => setData("dob", e.target.value)}
+            onChange={(value) => setData("dob", value)}
+            placeholder="Select date of birth"
+            max={new Date().toISOString().slice(0, 10)}
+            invalid={Boolean(errors?.dob)}
           />
           <InputError message={errors?.dob} />
         </div>

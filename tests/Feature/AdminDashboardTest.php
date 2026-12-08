@@ -47,4 +47,22 @@ class AdminDashboardTest extends TestCase
     {
         $this->actingAs(User::factory()->create())->get('/admin/dashboard')->assertRedirect();
     }
+
+    public function test_admin_can_view_user_detail(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::findOrCreate('admin', 'web'));
+        $member = User::factory()->create(['name' => 'Dara']);
+        $province = Province::create(['name' => 'Kampot']);
+        $district = District::create(['name' => 'Kampot', 'province_id' => $province->id]);
+        $shop = Business::create(['name' => 'Dara Tires', 'created_by' => $member->id, 'province_id' => $province->id, 'district_id' => $district->id]);
+        Review::create(['business_id' => $shop->id, 'user_id' => $member->id, 'rate' => 5, 'comment' => 'Great']);
+
+        $this->actingAs($admin)->get("/admin/users/{$member->id}")->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('admin/user/show')
+            ->where('user.name', 'Dara')
+            ->has('businesses', 1)
+            ->where('businesses.0.name', 'Dara Tires')
+            ->has('reviews', 1));
+    }
 }

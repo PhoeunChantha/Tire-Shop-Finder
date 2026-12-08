@@ -15,7 +15,7 @@ class PermissionPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('permission-view') || $user->hasRole('admin');
+        return $user->checkPermissionTo('permission-view') || $user->hasRole('admin');
     }
 
     /**
@@ -23,7 +23,7 @@ class PermissionPolicy
      */
     public function view(User $user, Permission $permission): bool
     {
-        return $user->hasPermissionTo('permission-view') || $user->hasRole('admin');
+        return $user->checkPermissionTo('permission-view') || $user->hasRole('admin');
     }
 
     /**
@@ -32,7 +32,7 @@ class PermissionPolicy
     public function create(User $user): bool
     {
         // Only super-admin can create new permissions
-        return $user->hasRole('admin') || $user->hasPermissionTo('permission-create');
+        return $user->hasRole('admin') || $user->checkPermissionTo('permission-create');
     }
 
     /**
@@ -41,7 +41,7 @@ class PermissionPolicy
     public function update(User $user, Permission $permission): bool
     {
         // Only super-admin can edit permissions
-        return $user->hasRole('admin') || $user->hasPermissionTo('permission-edit');
+        return $user->hasRole('admin') || $user->checkPermissionTo('permission-edit');
     }
 
     /**
@@ -55,7 +55,7 @@ class PermissionPolicy
         }
 
         // Only super-admin can delete permissions
-        return $user->hasRole('admin') || $user->hasPermissionTo('permission-delete');
+        return $user->hasRole('admin') || $user->checkPermissionTo('permission-delete');
     }
 
     /**
@@ -63,6 +63,6 @@ class PermissionPolicy
      */
     public function sync(User $user): bool
     {
-        return $user->hasRole('admin') || $user->hasPermissionTo('permission-sync');
+        return $user->hasRole('admin') || $user->checkPermissionTo('permission-sync');
     }
 }

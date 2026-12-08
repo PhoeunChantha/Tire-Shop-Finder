@@ -15,7 +15,7 @@ class RolePolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('role-view') || $user->hasRole('admin');
+        return $user->checkPermissionTo('role-view') || $user->hasRole('admin');
     }
 
     /**
@@ -23,7 +23,7 @@ class RolePolicy
      */
     public function view(User $user, Role $role): bool
     {
-        return $user->hasPermissionTo('role-view') || $user->hasRole('admin');
+        return $user->checkPermissionTo('role-view') || $user->hasRole('admin');
     }
 
     /**
@@ -31,7 +31,7 @@ class RolePolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('role-create') || $user->hasRole('admin');
+        return $user->checkPermissionTo('role-create') || $user->hasRole('admin');
     }
 
     /**
@@ -44,7 +44,7 @@ class RolePolicy
             return false;
         }
 
-        return $user->hasPermissionTo('role-edit') || $user->hasRole('admin');
+        return $user->checkPermissionTo('role-edit') || $user->hasRole('admin');
     }
 
     /**
@@ -67,7 +67,7 @@ class RolePolicy
             return false; // Can't delete role that's assigned to users
         }
 
-        return $user->hasPermissionTo('role-delete') || $user->hasRole('admin');
+        return $user->checkPermissionTo('role-delete') || $user->hasRole('admin');
     }
 
     /**
@@ -80,6 +80,6 @@ class RolePolicy
             return false;
         }
 
-        return $user->hasPermissionTo('role-assign-permissions') || $user->hasRole('admin');
+        return $user->checkPermissionTo('role-assign-permissions') || $user->hasRole('admin');
     }
 }
