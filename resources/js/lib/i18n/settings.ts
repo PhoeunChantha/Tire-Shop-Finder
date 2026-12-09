@@ -1,5 +1,11 @@
 const dict = {
     en: {
+        st_currency: 'Currency',
+        st_currency_hint: 'Dollar ↔ riel exchange rate',
+        st_exchange_rate: 'Exchange rate',
+        st_exchange_rate_hint: 'Riel per 1 US dollar. Used to show each price in both currencies.',
+        st_rate_preview: 'Preview',
+        st_rate_note: 'Shop pages show the converted price next to each service price. Riel is rounded to 100.',
         // Business settings: sections
         st_general: 'General',
         st_general_hint: 'Name, descriptions, language',
@@ -145,6 +151,12 @@ const dict = {
         st_cancel: 'Cancel',
     },
     km: {
+        st_currency: 'រូបិយប័ណ្ណ',
+        st_currency_hint: 'អត្រាប្តូរប្រាក់ ដុល្លារ ↔ រៀល',
+        st_exchange_rate: 'អត្រាប្តូរប្រាក់',
+        st_exchange_rate_hint: 'ចំនួនរៀលក្នុង 1 ដុល្លារ។ ប្រើសម្រាប់បង្ហាញតម្លៃជាពីររូបិយប័ណ្ណ។',
+        st_rate_preview: 'មើលជាមុន',
+        st_rate_note: 'ទំព័រហាងបង្ហាញតម្លៃប្តូររួចនៅជាប់តម្លៃសេវាកម្មនីមួយៗ។ រៀលត្រូវបានបង្គត់ដល់ 100។',
         st_general: 'ទូទៅ',
         st_general_hint: 'ឈ្មោះ ការពិពណ៌នា ភាសា',
         st_branding: 'ម៉ាកយីហោ',

@@ -67,6 +67,8 @@ class BusinessSettingStoreRequest extends FormRequest
             'type.stats_happy_customers' => 'nullable|numeric|min:0',
             'type.stats_provinces_covered' => 'nullable|numeric|min:0',
             'type.stats_average_rating' => 'nullable|numeric|min:0|max:5',
+            // Riel per 1 US dollar (Currency section).
+            'type.exchange_rate_khr' => 'nullable|numeric|min:1000|max:10000',
         ];
 
         // Add dynamic validation for custom social media fields

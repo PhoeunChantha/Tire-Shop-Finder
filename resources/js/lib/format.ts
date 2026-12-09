@@ -29,6 +29,17 @@ export function formatDate(iso: string | null, locale: string = i18n.language): 
     });
 }
 
+/**
+ * The same price in the other currency: "≈ 18,500៛" for dollars, "≈ $390.24" for riel.
+ * Riel is rounded to 100 (the smallest note in use). Null when there is no price.
+ */
+export function convertedPrice(value: string | number | null | undefined, currency: string | null | undefined, rate: number): string | null {
+    if (value === null || value === undefined || value === '' || !(rate > 0)) return null;
+    const n = Number(value);
+    if (Number.isNaN(n) || n <= 0) return null;
+    return currency === 'KHR' ? `≈ ${formatPrice(n / rate, 'USD')}` : `≈ ${formatPrice(Math.round((n * rate) / 100) * 100, 'KHR')}`;
+}
+
 export function initials(name: string | null | undefined): string {
     if (!name) return '?';
     return name

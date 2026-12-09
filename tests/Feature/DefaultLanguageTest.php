@@ -49,4 +49,18 @@ class DefaultLanguageTest extends TestCase
             $this->assertTrue(mb_check_encoding((new \App\Models\Province(['name' => 'x']))->forceFill(['khmer_name' => $name])->local_name ?? '', 'UTF-8'));
         }
     }
+
+    public function test_admin_sets_exchange_rate_and_pages_receive_it(): void
+    {
+        $admin = \App\Models\User::factory()->create();
+        $admin->assignRole(\Spatie\Permission\Models\Role::findOrCreate('admin', 'web'));
+
+        $this->actingAs($admin)->post('/admin/business-settings', ['type' => ['name' => 'Tire Shop Finder', 'name_translations' => ['en' => 'Tire Shop Finder', 'km' => ''], 'exchange_rate_khr' => 50]])
+            ->assertSessionHasErrors('type.exchange_rate_khr');
+        $this->actingAs($admin)->post('/admin/business-settings', ['type' => ['name' => 'Tire Shop Finder', 'name_translations' => ['en' => 'Tire Shop Finder', 'km' => ''], 'exchange_rate_khr' => 4050]])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('4050', BusinessSetting::valueOf('exchange_rate_khr'));
+        $this->get('/about')->assertInertia(fn ($p) => $p->where('businessSettings.exchange_rate_khr', '4050'));
+    }
 }

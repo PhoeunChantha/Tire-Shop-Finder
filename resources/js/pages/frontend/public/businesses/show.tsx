@@ -4,8 +4,9 @@ import { SEOHead } from '@/components/seo-head';
 import { RatingStars } from '@/components/site/rating-stars';
 import { ShopCard } from '@/components/site/shop-card';
 import { ShopGallery } from '@/components/site/shop-gallery';
+import { useExchangeRate } from '@/hooks/use-exchange-rate';
 import WebsiteLayout from '@/layouts/website-layout';
-import { formatDate, formatPrice, initials, isOpenNow, mapsUrl } from '@/lib/format';
+import { convertedPrice, formatDate, formatPrice, initials, isOpenNow, mapsUrl } from '@/lib/format';
 import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import type { SharedData } from '@/types';
@@ -21,6 +22,7 @@ interface ShowProps {
 }
 
 export default function ShopShow({ business: shop, nearbyBusinesses }: ShowProps) {
+    const rate = useExchangeRate();
     const { t, i18n } = useTranslation();
     const { props, url } = usePage<SharedData>();
     const isAuthed = Boolean(props.auth?.user);
@@ -159,8 +161,13 @@ export default function ShopShow({ business: shop, nearbyBusinesses }: ShowProps
                                                 {s.descriptions && <p className="mt-0.5 text-sm text-ink-soft">{s.descriptions}</p>}
                                             </div>
                                             {formatPrice(s.price, s.currency) && (
-                                                <span className="shrink-0 font-display text-xl font-bold text-ink">
-                                                    {formatPrice(s.price, s.currency)}
+                                                <span className="shrink-0 text-right">
+                                                    <span className="block font-display text-xl font-bold text-ink">
+                                                        {formatPrice(s.price, s.currency)}
+                                                    </span>
+                                                    <span className="block text-xs text-ink-muted tabular-nums">
+                                                        {convertedPrice(s.price, s.currency, rate)}
+                                                    </span>
                                                 </span>
                                             )}
                                         </li>

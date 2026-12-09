@@ -4,8 +4,9 @@ import { PageHero } from '@/components/site/page-hero';
 import { RatingStars } from '@/components/site/rating-stars';
 import { ShopImage } from '@/components/site/shop-image';
 import { Button } from '@/components/ui/button';
+import { useExchangeRate } from '@/hooks/use-exchange-rate';
 import WebsiteLayout from '@/layouts/website-layout';
-import { formatDate, formatPrice } from '@/lib/format';
+import { convertedPrice, formatDate, formatPrice } from '@/lib/format';
 import { getImageUrl } from '@/lib/imageHelper';
 import { cn } from '@/lib/utils';
 import { Head, Link, router } from '@inertiajs/react';
@@ -261,7 +262,9 @@ function ServiceRow({ service, slug }: { service: Service; slug: string }) {
     const { t } = useTranslation();
     const [confirm, setConfirm] = useState(false);
     const [busy, setBusy] = useState(false);
+    const rate = useExchangeRate();
     const price = formatPrice(service.price, service.currency) ?? '—';
+    const converted = convertedPrice(service.price, service.currency, rate);
 
     return (
         <li className="flex items-center gap-3 py-3">
@@ -274,7 +277,10 @@ function ServiceRow({ service, slug }: { service: Service; slug: string }) {
                 </p>
                 {service.descriptions && <p className="truncate text-xs text-ink-soft">{service.descriptions}</p>}
             </div>
-            <span className="font-display text-lg font-bold text-ink tabular-nums">{price}</span>
+            <span className="text-right">
+                <span className="block font-display text-lg font-bold text-ink tabular-nums">{price}</span>
+                {converted && <span className="block text-[11px] text-ink-soft tabular-nums">{converted}</span>}
+            </span>
             <div className="flex">
                 <Link
                     href={`/businesses/${slug}/services/${service.id}/edit`}

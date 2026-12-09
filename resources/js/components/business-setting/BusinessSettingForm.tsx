@@ -4,11 +4,14 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import UploadImage from '@/components/ui/upload-image';
+import { DEFAULT_KHR_RATE, parseRate } from '@/hooks/use-exchange-rate';
+import { formatPrice } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { BusinessSettingFormProps } from '@/types/business-setting';
 import {
     BarChart3,
     Building2,
+    Coins,
     Eye,
     EyeOff,
     ImageIcon,
@@ -29,13 +32,14 @@ import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 type Lang = 'en' | 'km';
-type SectionId = 'general' | 'branding' | 'banners' | 'contact' | 'social' | 'stats' | 'login';
+type SectionId = 'general' | 'branding' | 'banners' | 'contact' | 'currency' | 'social' | 'stats' | 'login';
 
 const SECTIONS: { id: SectionId; labelKey: string; hintKey: string; icon: LucideIcon }[] = [
     { id: 'general', labelKey: 'st_general', hintKey: 'st_general_hint', icon: Building2 },
     { id: 'branding', labelKey: 'st_branding', hintKey: 'st_branding_hint', icon: Palette },
     { id: 'banners', labelKey: 'st_page_banners', hintKey: 'st_page_banners_hint', icon: ImageIcon },
     { id: 'contact', labelKey: 'st_contact', hintKey: 'st_contact_hint', icon: Phone },
+    { id: 'currency', labelKey: 'st_currency', hintKey: 'st_currency_hint', icon: Coins },
     { id: 'social', labelKey: 'st_social_links', hintKey: 'st_social_links_hint', icon: Share2 },
     { id: 'stats', labelKey: 'st_statistics', hintKey: 'st_statistics_hint', icon: BarChart3 },
     { id: 'login', labelKey: 'st_social_login', hintKey: 'st_social_login_hint', icon: KeyRound },
@@ -108,6 +112,7 @@ export default function BusinessSettingForm({ data, setData, errors, processing,
             branding: ['login_bg_image', 'system_logo', 'system_fav_icon'],
             banners: ['about_banner_image', 'contact_banner_image'],
             contact: ['contact_address', 'contact_phone', 'contact_email'],
+            currency: ['exchange_rate'],
             social: ['social_'],
             stats: ['stats_'],
             login: ['google_', 'facebook_'],
@@ -389,6 +394,33 @@ export default function BusinessSettingForm({ data, setData, errors, processing,
                             </>
                         )}
 
+                        {section === 'currency' && (
+                            <>
+                                <Field label={t('st_exchange_rate')} hint={t('st_exchange_rate_hint')} error={err.exchange_rate_khr} required>
+                                    <div className="flex h-10 items-stretch overflow-hidden rounded-md border border-input bg-background focus-within:ring-2 focus-within:ring-ring/50">
+                                        <span className="flex shrink-0 items-center border-r border-input bg-muted/50 px-3 text-sm font-semibold text-muted-foreground">
+                                            1 USD =
+                                        </span>
+                                        <input
+                                            type="number"
+                                            inputMode="numeric"
+                                            min="1000"
+                                            max="10000"
+                                            step="1"
+                                            value={value('exchange_rate_khr')}
+                                            onChange={(e) => set('exchange_rate_khr', e.target.value)}
+                                            placeholder={String(DEFAULT_KHR_RATE)}
+                                            className="min-w-0 flex-1 bg-transparent px-3 text-sm tabular-nums outline-none"
+                                        />
+                                        <span className="flex shrink-0 items-center border-l border-input bg-muted/50 px-3 font-[Kantumruy_Pro,sans-serif] text-lg leading-none font-semibold text-muted-foreground">
+                                            ៛
+                                        </span>
+                                    </div>
+                                </Field>
+                                <RatePreview rate={parseRate(value('exchange_rate_khr'))} />
+                            </>
+                        )}
+
                         {section === 'stats' && (
                             <>
                                 <div className="grid gap-5 sm:grid-cols-2">
@@ -613,6 +645,36 @@ function StatsPreview({ shops, customers, provinces, rating }: { shops: string; 
                     </div>
                 ))}
             </div>
+        </div>
+    );
+}
+
+/** Live examples of how prices convert on shop pages. */
+function RatePreview({ rate }: { rate: number }) {
+    const { t } = useTranslation();
+    const rows: [number, 'USD' | 'KHR'][] = [
+        [1, 'USD'],
+        [4.5, 'USD'],
+        [50, 'USD'],
+        [100000, 'KHR'],
+    ];
+    return (
+        <div className="rounded-xl border border-border bg-muted/30 p-4">
+            <p className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('st_rate_preview')}</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+                {rows.map(([amount, cur]) => (
+                    <div
+                        key={`${amount}${cur}`}
+                        className="flex items-center justify-between rounded-lg bg-background px-3 py-2 text-sm tabular-nums"
+                    >
+                        <span className="font-semibold">{formatPrice(amount, cur)}</span>
+                        <span className="text-muted-foreground">
+                            ≈ {cur === 'USD' ? formatPrice(Math.round((amount * rate) / 100) * 100, 'KHR') : formatPrice(amount / rate, 'USD')}
+                        </span>
+                    </div>
+                ))}
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">{t('st_rate_note')}</p>
         </div>
     );
 }
