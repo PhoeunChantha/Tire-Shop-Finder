@@ -2,7 +2,9 @@
 
 namespace App\Http\Observers;
 
+use App\Helpers\ImageManager;
 use App\Models\Business;
+use App\Services\BusinessService;
 use App\Models\User;
 use App\Notifications\NewShopSubmitted;
 use App\Notifications\ShopStatusChanged;
@@ -44,9 +46,26 @@ class BusinessObserver
         $this->send(fn () => $business->owner->notify(new ShopStatusChanged($business, (bool) $business->is_vierify)));
     }
 
+    /** Photo paths of shops being deleted, removed from storage once the row is gone. */
+    private static array $pendingFiles = [];
+
+    public function deleting(Business $business): void
+    {
+        self::$pendingFiles[$business->id] = $business->images()->pluck('path')->push($business->image)->filter()->unique()->all();
+
+        // No FKs on these tables: remove children here so nothing is orphaned.
+        $business->services()->delete();
+        $business->allReviews()->delete();
+    }
+
     public function deleted(Business $business): void
     {
         Cache::forget('sitemap.xml');
+
+        foreach (self::$pendingFiles[$business->id] ?? [] as $path) {
+            $this->send(fn () => ImageManager::deleteImage($path, BusinessService::FOLDER));
+        }
+        unset(self::$pendingFiles[$business->id]);
     }
 
     private function send(callable $fn): void

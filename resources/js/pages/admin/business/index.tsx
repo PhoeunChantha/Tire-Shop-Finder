@@ -1,5 +1,6 @@
 import { AdminPage, StatusPill, TableEmpty, TablePanel } from '@/components/admin/admin-page';
 import DataTableFilter from '@/components/DefaultDataTableFilter';
+import DeleteModal from '@/components/DeleteModal';
 import PaginationWrapper from '@/components/PaginationWrapper';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -8,7 +9,8 @@ import { formatDate } from '@/lib/format';
 import { getImageUrl } from '@/lib/imageHelper';
 import { type BreadcrumbItem, type Business, type BusinessIndexProps } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { Check, Eye, ImageIcon, Pencil, Plus, X } from 'lucide-react';
+import { Check, Eye, ImageIcon, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { useState } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/admin/dashboard' },
@@ -84,6 +86,8 @@ export default function BusinessIndex({ businesses, filters, provinces }: Busine
 }
 
 function BusinessRow({ business }: { business: Business }) {
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [deleting, setDeleting] = useState(false);
     const location = [business.district?.name, business.province?.name].filter(Boolean).join(', ');
 
     return (
@@ -128,6 +132,34 @@ function BusinessRow({ business }: { business: Business }) {
                     <IconLink href={`/admin/businesses/${business.id}/edit`} label="Edit">
                         <Pencil className="size-4" />
                     </IconLink>
+                    <button
+                        type="button"
+                        title="Delete"
+                        aria-label="Delete"
+                        onClick={() => setConfirmDelete(true)}
+                        className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                    >
+                        <Trash2 className="size-4" />
+                    </button>
+                    <DeleteModal
+                        open={confirmDelete}
+                        setOpen={setConfirmDelete}
+                        onConfirm={() => {
+                            setDeleting(true);
+                            router.delete(`/admin/businesses/${business.id}`, {
+                                preserveScroll: true,
+                                onFinish: () => {
+                                    setDeleting(false);
+                                    setConfirmDelete(false);
+                                },
+                            });
+                        }}
+                        title="Delete shop"
+                        description="This permanently removes the shop, its photos, services and reviews. This cannot be undone."
+                        itemName={business.name}
+                        confirmText="Delete shop"
+                        processing={deleting}
+                    />
                     {business.is_vierify ? (
                         <Button
                             size="sm"

@@ -111,6 +111,24 @@ class SiteOpsTest extends TestCase
         $this->assertModelMissing($spam);
     }
 
+    public function test_admin_delete_removes_shop_children_and_photos(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('uploads');
+        \Illuminate\Support\Facades\Storage::disk('uploads')->put('businesses/a.webp', 'x');
+        $admin = $this->user('admin');
+        $shop = $this->shop($this->user('business'), ['image' => 'a.webp']);
+        $shop->images()->create(['path' => 'a.webp', 'sort_order' => 0]);
+        \App\Models\Service::create(['name' => 'Fix', 'price' => 5, 'bussiness_id' => $shop->id]);
+        Review::create(['business_id' => $shop->id, 'rate' => 4, 'is_hidden' => true]);
+
+        $this->actingAs($admin)->delete("/admin/businesses/{$shop->id}")->assertRedirect('/admin/businesses');
+
+        $this->assertModelMissing($shop);
+        $this->assertSame(0, \App\Models\Service::where('bussiness_id', $shop->id)->count());
+        $this->assertSame(0, Review::where('business_id', $shop->id)->count());
+        \Illuminate\Support\Facades\Storage::disk('uploads')->assertMissing('businesses/a.webp');
+    }
+
     public function test_non_admin_cannot_moderate(): void
     {
         $owner = $this->user('business');

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 class BusinessService
 {
-    private const FOLDER = 'businesses';
+    public const FOLDER = 'businesses';
 
     /**
      * Create or update a shop from BusinessFormRequest::businessData().
