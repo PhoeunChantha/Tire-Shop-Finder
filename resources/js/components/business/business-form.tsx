@@ -412,8 +412,9 @@ function LocationFields({
             const c = await locate({ precise: true });
             await applyCoords(c.lat, c.lng);
             if ((c.accuracy ?? 0) > 3000) setProblem(t('bf_location_rough', { km: Math.round((c.accuracy ?? 0) / 1000) }));
-        } catch {
-            if (!silent) setProblem(t('bf_location_failed'));
+        } catch (code) {
+            // Say why, so the owner knows what to fix (blocked site vs. computer can't locate itself).
+            if (!silent) setProblem(t(code === 'denied' ? 'bf_location_denied' : 'bf_location_failed'));
         }
     };
 
