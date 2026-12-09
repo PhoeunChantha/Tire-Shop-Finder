@@ -17,6 +17,65 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 class BusinessController extends Controller
 {
+    /** Owner dashboard: real numbers + a "finish your listing" checklist. */
+    public function dashboard(): Response
+    {
+        $business = Business::where('created_by', Auth::id())
+            ->with([
+                'province:id,name',
+                'district:id,name',
+                'images',
+                'services',
+                'reviews' => fn ($q) => $q->with('user:id,name')->latest()->limit(5),
+            ])
+            ->withCount('reviews')->withAvg('reviews', 'rate')
+            ->first();
+
+        if (! $business) {
+            return Inertia::render('frontend/user/dashboard', ['business' => null]);
+        }
+
+        $hasHours = filled($business->opening_time) && filled($business->closing_time);
+
+        return Inertia::render('frontend/user/dashboard', [
+            'business' => [
+                'id' => $business->id,
+                'slug' => $business->slug,
+                'name' => $business->name,
+                'descriptions' => $business->descriptions,
+                'cover' => $business->images->first()?->path ?? $business->image,
+                'is_vierify' => (bool) $business->is_vierify,
+                'status' => (bool) $business->status,
+                'address' => collect([$business->district?->name, $business->province?->name])->filter()->implode(', '),
+                'rating' => round((float) ($business->reviews_avg_rate ?? 0), 1),
+                'reviews_count' => (int) $business->reviews_count,
+                'photos_count' => $business->images->count(),
+                'updated_at' => $business->updated_at?->toIso8601String(),
+                'services' => $business->services->map(fn ($s) => [
+                    'id' => $s->id,
+                    'name' => $s->name,
+                    'price' => $s->price,
+                    'descriptions' => $s->descriptions,
+                    'status' => (bool) $s->status,
+                ])->values(),
+                'reviews' => $business->reviews->map(fn ($r) => [
+                    'id' => $r->id,
+                    'rate' => (int) $r->rate,
+                    'comment' => $r->comment,
+                    'author' => $r->user?->name ?? 'Guest',
+                    'created_at' => $r->created_at?->toIso8601String(),
+                ])->values(),
+                'checklist' => [
+                    'photos' => $business->images->count() >= 3,
+                    'description' => mb_strlen(strip_tags((string) $business->descriptions)) >= 40,
+                    'map' => filled($business->latitude) && filled($business->longitude),
+                    'hours' => $hasHours,
+                    'services' => $business->services->isNotEmpty(),
+                ],
+            ],
+        ]);
+    }
+
     public function create(): Response|RedirectResponse
     {
         if (Business::where('created_by', Auth::id())->exists() && ! Auth::user()->hasRole('admin')) {

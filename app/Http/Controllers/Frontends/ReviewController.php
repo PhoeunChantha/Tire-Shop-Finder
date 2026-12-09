@@ -49,6 +49,7 @@ class ReviewController extends Controller
     {
         $reviews = DB::table('reviews')
             ->where('business_id', $businessId)
+            ->where('reviews.is_hidden', false)
             ->leftJoin('users', 'reviews.user_id', '=', 'users.id')
             ->select([
                 'reviews.id',
@@ -70,6 +71,7 @@ class ReviewController extends Controller
     {
         $stats = DB::table('reviews')
             ->where('business_id', $businessId)
+            ->where('is_hidden', false)
             ->select([
                 DB::raw('COUNT(*) as total_reviews'),
                 DB::raw('AVG(rate) as average_rating'),

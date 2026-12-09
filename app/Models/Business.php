@@ -94,7 +94,14 @@ class Business extends Model
         return $this->hasMany(Service::class, 'bussiness_id');
     }
 
+    /** Public reviews only (admin-hidden ones excluded from lists, counts and ratings). */
     public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class)->where('reviews.is_hidden', false);
+    }
+
+    /** Every review, including hidden: for admin moderation. */
+    public function allReviews(): HasMany
     {
         return $this->hasMany(Review::class);
     }

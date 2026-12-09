@@ -2,7 +2,7 @@ import { NavMain } from '@/components/nav-main';
 import { Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { Building, Image, Key, LayoutGrid, Settings, Shield, Users } from 'lucide-react';
+import { Building, Image, Key, LayoutGrid, Settings, Shield, Star, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import AppLogo from './app-logo';
 
@@ -19,6 +19,11 @@ export function AppSidebar() {
             title: t('businesses'),
             href: '/admin/businesses',
             icon: Building,
+        },
+        {
+            title: 'Reviews',
+            href: '/admin/reviews',
+            icon: Star,
         },
         {
             title: t('users'),

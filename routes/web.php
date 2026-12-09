@@ -10,6 +10,7 @@ use App\Http\Controllers\Backends\ServiceController as AdminServiceController;
 use App\Http\Controllers\Backends\BusinessSettingController;
 use App\Http\Controllers\Backends\SeoController;
 use App\Http\Controllers\Backends\BannerController;
+use App\Http\Controllers\Backends\ReviewController as AdminReviewController;
 use App\Http\Controllers\Frontends\BusinessController;
 use App\Http\Controllers\Frontends\ContactController;
 use App\Http\Controllers\Frontends\HomeController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\Auth\SocialController;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // SEO Routes
+Route::get('/sitemap.xml', \App\Http\Controllers\Frontends\SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', function () {
     $robotsTxt = \App\Models\BusinessSetting::valueOf('robots_txt');
 
@@ -81,12 +83,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'business'])->group(function () {
     // Route::middleware(['business'])->group(function () {
         // User dashboard - protected by business middleware
-        Route::get('user-dashboard', function () {
-            $business = \App\Models\Business::where('created_by', auth()->id())->with('services')->first();
-            return Inertia::render('frontend/user/dashboard', [
-                'business' => $business
-            ]);
-        })->name('user.dashboard');
+        Route::get('user-dashboard', [BusinessController::class, 'dashboard'])->name('user.dashboard');
 
         // Business edit routes (for business owners)
         Route::get('businesses/{business:slug}/edit', [BusinessController::class, 'edit'])->name('business.edit');
@@ -144,6 +141,11 @@ Route::prefix('admin')->middleware(['auth', 'verified', 'admin'])->group(functio
 
     // Banner CRUD routes
     Route::resource('banners', BannerController::class);
+
+    // Review moderation
+    Route::get('reviews', [AdminReviewController::class, 'index'])->name('admin.reviews.index');
+    Route::patch('reviews/{review}/toggle', [AdminReviewController::class, 'toggle'])->name('admin.reviews.toggle');
+    Route::delete('reviews/{review}', [AdminReviewController::class, 'destroy'])->name('admin.reviews.destroy');
     Route::patch('banners/{banner}/toggle-status', [BannerController::class, 'toggleStatus'])->name('banners.toggle-status');
 });
 

@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Http\Observers\RoleObserver;
+use App\Models\Business;
+use App\Http\Observers\BusinessObserver;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Vite;
 use App\Http\Observers\PermissionObserver;
@@ -29,5 +31,6 @@ class AppServiceProvider extends ServiceProvider
         // Register observers
         Role::observe(RoleObserver::class);
         Permission::observe(PermissionObserver::class);
+        Business::observe(BusinessObserver::class);
     }
 }
