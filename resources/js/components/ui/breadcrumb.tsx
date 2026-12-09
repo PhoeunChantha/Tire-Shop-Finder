@@ -1,3 +1,4 @@
+import i18n from '@/lib/i18n';
 import * as React from "react"
 import { ChevronRight } from "lucide-react"
 import { Slot } from "@radix-ui/react-slot"
@@ -9,7 +10,7 @@ const Breadcrumb = React.forwardRef<
   React.ComponentPropsWithoutRef<"nav"> & {
     separator?: React.ComponentType<{ className?: string }>
   }
->(({ ...props }, ref) => <nav ref={ref} aria-label="breadcrumb" {...props} />)
+>(({ ...props }, ref) => <nav ref={ref} aria-label={i18n.t('ui_breadcrumb')} {...props} />)
 Breadcrumb.displayName = "Breadcrumb"
 
 const BreadcrumbList = React.forwardRef<

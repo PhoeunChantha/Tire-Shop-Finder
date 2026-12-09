@@ -2,6 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
+import { formatDate } from '@/lib/format';
 import { RoleShowProps } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Edit, Shield } from 'lucide-react';
@@ -65,7 +66,7 @@ export default function Show({ auth, role }: RoleShowProps) {
                                 </div>
                                 <div>
                                     <label className="text-sm font-medium text-muted-foreground">{t('ap_created')}</label>
-                                    <p className="text-sm">{new Date(role.created_at).toLocaleDateString()}</p>
+                                    <p className="text-sm">{formatDate(role.created_at)}</p>
                                 </div>
                             </div>
                         </div>

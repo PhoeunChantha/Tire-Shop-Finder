@@ -39,7 +39,7 @@ class DashboardController extends Controller
 
             'pendingShops' => Business::query()
                 ->where('is_vierify', false)
-                ->with(['owner:id,name,email', 'province:id,name', 'district:id,name'])
+                ->with(['owner:id,name,email', 'province:id,name,khmer_name', 'district:id,name,khmer_name'])
                 ->latest()
                 ->limit(self::QUEUE_LIMIT)
                 ->get(['id', 'slug', 'name', 'image', 'created_by', 'province_id', 'district_id', 'created_at'])
@@ -48,7 +48,7 @@ class DashboardController extends Controller
                     'name' => $b->name,
                     'image' => $b->image,
                     'owner' => $b->owner?->name,
-                    'location' => collect([$b->district?->name, $b->province?->name])->filter()->implode(', '),
+                    'location' => collect([$b->district?->local_name, $b->province?->local_name])->filter()->implode(', '),
                     'created_at' => $b->created_at?->toIso8601String(),
                 ]),
 

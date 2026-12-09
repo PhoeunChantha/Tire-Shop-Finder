@@ -71,7 +71,7 @@ class BusinessController extends Controller
         $this->authorize('create', Business::class);
 
         return Inertia::render('admin/business/create', [
-            'provinces' => Province::orderBy('name')->get(['id', 'name']),
+            'provinces' => Province::options(Province::orderBy('name')->get(['id', 'name', 'khmer_name'])),
             'users' => User::orderBy('name')->get(['id', 'name', 'email']),
         ]);
     }
@@ -95,17 +95,17 @@ class BusinessController extends Controller
     // API endpoints for location dropdowns
     public function getDistricts(Province $province)
     {
-        return response()->json($province->districts);
+        return response()->json(District::options($province->districts));
     }
 
     public function getCommunes(District $district)
     {
-        return response()->json($district->communes);
+        return response()->json(Commune::options($district->communes));
     }
 
     public function getVillages(Commune $commune)
     {
-        return response()->json($commune->villages);
+        return response()->json(Village::options($commune->villages));
     }
 
     public function show(Business $business): Response
@@ -114,10 +114,10 @@ class BusinessController extends Controller
 
         $business->load([
             'owner:id,name,email,phone,profile',
-            'province:id,name',
-            'district:id,name',
-            'commune:id,name',
-            'village:id,name',
+            'province:id,name,khmer_name',
+            'district:id,name,khmer_name',
+            'commune:id,name,khmer_name',
+            'village:id,name,khmer_name',
             'images',
             'services',
             'reviews' => fn ($q) => $q->with('user:id,name')->latest()->limit(10),
@@ -134,10 +134,10 @@ class BusinessController extends Controller
                 'is_vierify' => (bool) $business->is_vierify,
                 'status' => (bool) $business->status,
                 'address' => collect([
-                    $business->village?->name,
-                    $business->commune?->name,
-                    $business->district?->name,
-                    $business->province?->name,
+                    $business->village?->local_name,
+                    $business->commune?->local_name,
+                    $business->district?->local_name,
+                    $business->province?->local_name,
                 ])->filter()->implode(', '),
                 'latitude' => $business->latitude,
                 'longitude' => $business->longitude,
@@ -173,7 +173,7 @@ class BusinessController extends Controller
 
         return Inertia::render('admin/business/edit', [
             'business' => self::formPayload($business),
-            'provinces' => Province::orderBy('name')->get(['id', 'name']),
+            'provinces' => Province::options(Province::orderBy('name')->get(['id', 'name', 'khmer_name'])),
             'users' => User::orderBy('name')->get(['id', 'name', 'email']),
         ]);
     }

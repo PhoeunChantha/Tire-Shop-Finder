@@ -2,6 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
+import { formatDate } from '@/lib/format';
 import { PermissionShowProps } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Edit, Shield } from 'lucide-react';
@@ -61,11 +62,11 @@ export default function Show({ auth, permission }: PermissionShowProps) {
                                 </div>
                                 <div>
                                     <label className="text-sm font-medium text-muted-foreground">{t('ap_created')}</label>
-                                    <p className="text-sm">{new Date(permission.created_at).toLocaleDateString()}</p>
+                                    <p className="text-sm">{formatDate(permission.created_at)}</p>
                                 </div>
                                 <div>
                                     <label className="text-sm font-medium text-muted-foreground">{t('ap_last_updated')}</label>
-                                    <p className="text-sm">{new Date(permission.updated_at).toLocaleDateString()}</p>
+                                    <p className="text-sm">{formatDate(permission.updated_at)}</p>
                                 </div>
                             </div>
                         </div>

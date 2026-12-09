@@ -23,7 +23,7 @@ class BusinessCardResource extends JsonResource
             'name' => $this->name,
             'descriptions' => $this->descriptions,
             'image' => $this->image,
-            'location' => collect([$this->district?->name, $this->province?->name])->filter()->implode(', '),
+            'location' => collect([$this->district?->local_name, $this->province?->local_name])->filter()->implode(', '),
             'formatted_hours' => $this->formatted_hours,
             'services' => $this->whenLoaded(
                 'services',

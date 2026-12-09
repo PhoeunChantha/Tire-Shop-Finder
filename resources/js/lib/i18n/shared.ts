@@ -1,6 +1,8 @@
 // Shared UI components: sidebar, data tables, dialogs, pickers, uploads.
 const dict = {
     en: {
+        ui_notifications: 'Notifications',
+        ui_breadcrumb: 'Breadcrumb',
         ui_banners: 'Banners',
         ui_details: 'Details',
         ui_sidebar: 'Sidebar',
@@ -94,6 +96,8 @@ const dict = {
         ui_custom_icon_hint: 'Copy icon name from lucide.dev (e.g., "battery-charging")',
     },
     km: {
+        ui_notifications: 'ការជូនដំណឹង',
+        ui_breadcrumb: 'ផ្លូវរុករក',
         ui_banners: 'បដា',
         ui_details: 'ព័ត៌មានលម្អិត',
         ui_sidebar: 'របារចំហៀង',

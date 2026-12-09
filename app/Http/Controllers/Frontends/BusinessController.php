@@ -22,8 +22,8 @@ class BusinessController extends Controller
     {
         $business = Business::where('created_by', Auth::id())
             ->with([
-                'province:id,name',
-                'district:id,name',
+                'province:id,name,khmer_name',
+                'district:id,name,khmer_name',
                 'images',
                 'services',
                 'reviews' => fn ($q) => $q->with('user:id,name')->latest()->limit(5),
@@ -46,7 +46,7 @@ class BusinessController extends Controller
                 'cover' => $business->images->first()?->path ?? $business->image,
                 'is_vierify' => (bool) $business->is_vierify,
                 'status' => (bool) $business->status,
-                'address' => collect([$business->district?->name, $business->province?->name])->filter()->implode(', '),
+                'address' => collect([$business->district?->local_name, $business->province?->local_name])->filter()->implode(', '),
                 'rating' => round((float) ($business->reviews_avg_rate ?? 0), 1),
                 'reviews_count' => (int) $business->reviews_count,
                 'photos_count' => $business->images->count(),
@@ -118,7 +118,7 @@ class BusinessController extends Controller
 
         return Inertia::render('frontend/business/edit', [
             'business' => AdminBusinessController::formPayload($business),
-            'provinces' => Province::orderBy('name')->get(['id', 'name']),
+            'provinces' => Province::options(Province::orderBy('name')->get(['id', 'name', 'khmer_name'])),
         ]);
     }
 
@@ -134,19 +134,16 @@ class BusinessController extends Controller
     // API endpoints for location dropdowns
     public function getDistricts($province)
     {
-        $districts = District::where('province_id', $province)->get();
-        return response()->json($districts);
+        return response()->json(District::options(District::where('province_id', $province)->orderBy('name')->get()));
     }
 
     public function getCommunes($district)
     {
-        $communes = Commune::where('district_id', $district)->get();
-        return response()->json($communes);
+        return response()->json(Commune::options(Commune::where('district_id', $district)->orderBy('name')->get()));
     }
 
     public function getVillages($commune)
     {
-        $villages = Village::where('commune_id', $commune)->get();
-        return response()->json($villages);
+        return response()->json(Village::options(Village::where('commune_id', $commune)->orderBy('name')->get()));
     }
 }

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Province extends Model
 {
+    use \App\Models\Concerns\HasLocalName;
+
     use HasFactory;
 
     protected $fillable = [

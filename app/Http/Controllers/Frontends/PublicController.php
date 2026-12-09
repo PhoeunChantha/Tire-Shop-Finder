@@ -37,7 +37,7 @@ class PublicController extends Controller
 
         $query = Business::published()
             ->withRatingStats()
-            ->with(['province:id,name', 'district:id,name', 'services:id,name,status,bussiness_id'])
+            ->with(['province:id,name,khmer_name', 'district:id,name,khmer_name', 'services:id,name,status,bussiness_id'])
             ->when($hasLocation, fn ($q) => $q->withDistanceFrom((float) $filters['user_lat'], (float) $filters['user_lng']))
             ->when($filters['search'] ?? null, fn ($q, $term) => $q->whereLike('name', '%' . $this->escapeLike($term) . '%'))
             ->when($filters['province_id'] ?? null, fn ($q, $id) => $q->where('province_id', $id))
@@ -55,7 +55,7 @@ class PublicController extends Controller
 
         return Inertia::render('frontend/public/businesses/index', [
             'businesses' => BusinessCardResource::collection($businesses)->response()->getData(true),
-            'provinces' => Province::query()->orderBy('name')->get(['id', 'name']),
+            'provinces' => Province::options(Province::query()->orderBy('name')->get(['id', 'name', 'khmer_name'])),
             'filters' => array_filter(
                 $request->only(['search', 'province_id', 'district_id', 'commune_id', 'village_id', 'service']),
                 fn ($v) => $v !== null && $v !== ''
@@ -71,10 +71,10 @@ class PublicController extends Controller
         abort_unless($business->status && $business->is_vierify, 404);
 
         $business->load([
-            'province:id,name',
-            'district:id,name',
-            'commune:id,name',
-            'village:id,name',
+            'province:id,name,khmer_name',
+            'district:id,name,khmer_name',
+            'commune:id,name,khmer_name',
+            'village:id,name,khmer_name',
             'owner:id,name,phone,first_name,last_name',
             'images:id,business_id,path,sort_order',
             'services' => fn ($q) => $q->where('status', true)->select(['id', 'name', 'price', 'descriptions', 'bussiness_id']),
@@ -83,7 +83,7 @@ class PublicController extends Controller
 
         $nearby = Business::published()
             ->withRatingStats()
-            ->with(['province:id,name', 'district:id,name'])
+            ->with(['province:id,name,khmer_name', 'district:id,name,khmer_name'])
             ->where('district_id', $business->district_id)
             ->whereKeyNot($business->id)
             ->limit(3)
@@ -102,20 +102,17 @@ class PublicController extends Controller
 
     public function getDistricts($province)
     {
-        $districts = District::where('province_id', $province)->get();
-        return response()->json($districts);
+        return response()->json(District::options(District::where('province_id', $province)->orderBy('name')->get()));
     }
 
     public function getCommunes($district)
     {
-        $communes = Commune::where('district_id', $district)->get();
-        return response()->json($communes);
+        return response()->json(Commune::options(Commune::where('district_id', $district)->orderBy('name')->get()));
     }
 
     public function getVillages($commune)
     {
-        $villages = Village::where('commune_id', $commune)->get();
-        return response()->json($villages);
+        return response()->json(Village::options(Village::where('commune_id', $commune)->orderBy('name')->get()));
     }
 
     /**

@@ -2,6 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
+import { formatDate } from '@/lib/format';
 import { getImageUrl } from '@/lib/imageHelper';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Edit, ExternalLink, Globe, ImageIcon, ToggleLeft, ToggleRight } from 'lucide-react';
@@ -165,7 +166,7 @@ export default function BannerShow({ auth, banner }: BannerShowProps) {
                                     <span className="text-sm font-medium">{t('ap_created_label')}</span>
                                     <p className="text-sm text-gray-600">
                                         {t('ap_date_at_time', {
-                                            date: new Date(banner.created_at).toLocaleDateString(),
+                                            date: formatDate(banner.created_at),
                                             time: new Date(banner.created_at).toLocaleTimeString(),
                                         })}
                                     </p>
@@ -174,7 +175,7 @@ export default function BannerShow({ auth, banner }: BannerShowProps) {
                                     <span className="text-sm font-medium">{t('ap_last_updated_label')}</span>
                                     <p className="text-sm text-gray-600">
                                         {t('ap_date_at_time', {
-                                            date: new Date(banner.updated_at).toLocaleDateString(),
+                                            date: formatDate(banner.updated_at),
                                             time: new Date(banner.updated_at).toLocaleTimeString(),
                                         })}
                                     </p>

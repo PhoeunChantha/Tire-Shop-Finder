@@ -24,7 +24,9 @@ export default function AppLogo({ businessSettings, className = '', showName = t
                     <span className="truncate font-display text-base font-bold tracking-wide uppercase" title={name}>
                         {name}
                     </span>
-                    <span className="text-[11px] font-medium tracking-[0.18em] text-sidebar-primary uppercase">Admin</span>
+                    <span className="text-[11px] font-medium tracking-[0.18em] text-sidebar-primary uppercase">
+                        {locale === 'km' ? 'គ្រប់គ្រង' : 'Admin'}
+                    </span>
                 </div>
             )}
         </div>

@@ -1,3 +1,4 @@
+import { dateLocale } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -89,7 +90,7 @@ export function DatePicker({ id, value, onChange, placeholder, min = '1900-01-01
     const years = Array.from({ length: maxDate.y - minDate.y + 1 }, (_, i) => maxDate.y - i);
 
     const label = selected
-        ? new Date(selected.y, selected.m, selected.d).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+        ? new Date(selected.y, selected.m, selected.d).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' })
         : '';
 
     return (

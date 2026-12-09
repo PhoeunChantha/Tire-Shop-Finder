@@ -1,3 +1,5 @@
+import i18n from '@/lib/i18n';
+
 /** Distance in km → "850 m" / "3.2 km". */
 export function formatDistance(km: number | null | undefined): string | null {
     if (km === null || km === undefined || Number.isNaN(km)) return null;
@@ -12,9 +14,14 @@ export function formatPrice(value: string | number | null | undefined): string |
     return `$${n % 1 === 0 ? n.toFixed(0) : n.toFixed(2)}`;
 }
 
-export function formatDate(iso: string | null, locale = 'en'): string {
+/** BCP-47 locale for dates/numbers in the current UI language. */
+export function dateLocale(lang: string = i18n.language): string {
+    return lang?.startsWith('km') ? 'km-KH' : 'en-US';
+}
+
+export function formatDate(iso: string | null, locale: string = i18n.language): string {
     if (!iso) return '';
-    return new Date(iso).toLocaleDateString(locale === 'km' ? 'km-KH' : 'en-US', {
+    return new Date(iso).toLocaleDateString(dateLocale(locale), {
         year: 'numeric',
         month: 'short',
         day: 'numeric',

@@ -20,7 +20,7 @@ class HomeController extends Controller
     {
         $featured = Business::published()
             ->withRatingStats()
-            ->with(['province:id,name', 'district:id,name', 'services:id,name,status,bussiness_id'])
+            ->with(['province:id,name,khmer_name', 'district:id,name,khmer_name', 'services:id,name,status,bussiness_id'])
             ->latest()
             ->limit(self::FEATURED_LIMIT)
             ->get();

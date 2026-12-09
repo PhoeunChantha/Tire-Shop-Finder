@@ -35,4 +35,18 @@ class DefaultLanguageTest extends TestCase
         BusinessSetting::create(['type' => 'default_language', 'value' => 'fr']);
         $this->get('/about')->assertInertia(fn ($p) => $p->where('locale', 'en'));
     }
+
+    public function test_place_names_follow_language(): void
+    {
+        $p = \App\Models\Province::forceCreate(['name' => 'Siem Reap', 'khmer_name' => "សៀមរាប\u{200B}", 'code' => '17', 'type' => 'Province']);
+        \App\Models\District::forceCreate(['name' => 'Angkor Chum', 'khmer_name' => 'អង្គរជុំ', 'code' => '1701', 'type' => 'District', 'province_id' => $p->id]);
+
+        $this->getJson('/api/public/districts/'.$p->id)->assertExactJson([['id' => 1, 'name' => 'Angkor Chum']]);
+        $this->withSession(['locale' => 'km'])->getJson('/api/public/districts/'.$p->id)->assertExactJson([['id' => 1, 'name' => 'អង្គរជុំ']]);
+        $this->withSession(['locale' => 'km'])->get('/tire-shops')->assertInertia(fn ($pg) => $pg->where('provinces.0.name', 'សៀមរាប'));
+        // Every Khmer place name must stay valid UTF-8 (byte-wise trim broke the shop page).
+        foreach (['សៀមរាប', 'បាត់ដំបង', 'ព្រះសីហនុ', 'តាកែវ'] as $name) {
+            $this->assertTrue(mb_check_encoding((new \App\Models\Province(['name' => 'x']))->forceFill(['khmer_name' => $name])->local_name ?? '', 'UTF-8'));
+        }
+    }
 }

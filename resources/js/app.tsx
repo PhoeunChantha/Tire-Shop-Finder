@@ -1,12 +1,13 @@
+import { useTranslation } from 'react-i18next';
 import '../css/app.css';
 import './lib/i18n';
 
 import { createInertiaApp, router } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
-import { initializeTheme } from './hooks/use-appearance';
 import { toast } from 'sonner';
 import { Toaster } from './components/ui/sonner';
+import { initializeTheme } from './hooks/use-appearance';
 import i18n from './lib/i18n';
 import { setUploadsBaseUrl } from './lib/imageHelper';
 
@@ -32,12 +33,18 @@ const showFlashMessages = (page) => {
     }
 };
 
+/** Toaster's screen-reader label follows the UI language. */
+function LocalizedToaster() {
+    const { t } = useTranslation();
+    return <Toaster containerAriaLabel={t('ui_notifications')} />;
+}
+
 createInertiaApp({
-    title: (title) => title ? `${title} - ${appName}` : appName,
+    title: (title) => (title ? `${title} - ${appName}` : appName),
     resolve: (name) => resolvePageComponent(`./pages/${name}.tsx`, import.meta.glob('./pages/**/*.tsx')),
     setup({ el, App, props }) {
         const root = createRoot(el);
-        
+
         // Image URLs: local /uploads in dev, Neon Object Storage in production
         setUploadsBaseUrl(props.initialPage.props?.uploadsUrl);
 
@@ -53,8 +60,8 @@ createInertiaApp({
         root.render(
             <>
                 <App {...props} />
-                <Toaster />
-            </>
+                <LocalizedToaster />
+            </>,
         );
     },
     progress: {
@@ -65,7 +72,7 @@ createInertiaApp({
 // Listen for Inertia page changes to show flash messages and sync language
 router.on('success', (event) => {
     showFlashMessages(event.detail.page);
-    
+
     // Sync i18n language with Laravel locale on page navigation
     const laravelLocale = event.detail.page.props?.locale;
     if (laravelLocale && ['en', 'km'].includes(laravelLocale) && laravelLocale !== i18n.language) {
