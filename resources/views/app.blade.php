@@ -41,6 +41,12 @@
             $metaDescription = $businessSettings['meta_description'] ?? null;
             $metaKeywords = $businessSettings['meta_keywords'] ?? null;
             $seoImage = $businessSettings['seo_image'] ?? null;
+            // Admin-uploaded favicon (Business settings → Branding); static icons are the fallback.
+            $favIcon = $businessSettings['system_fav_icon'] ?? null;
+            $favIconUrl = $favIcon ? \App\Helpers\ImageManager::url($favIcon, 'business-settings') : null;
+            $favIconType = match (strtolower(pathinfo((string) $favIcon, PATHINFO_EXTENSION))) {
+                'svg' => 'image/svg+xml', 'ico' => 'image/x-icon', 'webp' => 'image/webp', 'jpg', 'jpeg' => 'image/jpeg', default => 'image/png',
+            };
             $googleAnalyticsId = $businessSettings['google_analytics_id'] ?? null;
             $facebookPixelId = $businessSettings['facebook_pixel_id'] ?? null;
             $googleSiteVerification = $businessSettings['google_site_verification'] ?? null;
@@ -85,10 +91,16 @@
             <meta name="twitter:image" content="{{ \App\Helpers\ImageManager::url($seoImage, 'seo') }}">
         @endif
 
-        {{-- Static brand icons (public/). Legible at 16px, unlike the full logo. --}}
-        <link rel="icon" href="/favicon.ico" sizes="48x48">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        @if($favIconUrl)
+            {{-- Uploaded favicon wins; a single icon link so Chrome cannot pick the static one. --}}
+            <link rel="icon" href="{{ $favIconUrl }}" type="{{ $favIconType }}">
+            <link rel="apple-touch-icon" href="{{ $favIconUrl }}">
+        @else
+            {{-- Static brand icons (public/). --}}
+            <link rel="icon" href="/favicon.ico" sizes="48x48">
+            <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+            <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        @endif
 
         <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
         <link href="https://fonts.bunny.net/css?family=barlow:400,500,600,700|barlow-condensed:600,700|kantumruy-pro:400,500,600,700&display=swap" rel="stylesheet" />
