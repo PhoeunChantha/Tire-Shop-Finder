@@ -12,7 +12,22 @@ import i18n from './lib/i18n';
 import { setUploadsBaseUrl } from './lib/imageHelper';
 import { registerServiceWorker } from './lib/push';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+// Tab title suffix: the business name from Business settings, in the current language.
+let settingsName: { en?: string; km?: string; fallback?: string } = {};
+function siteName(): string {
+    const lang = i18n.language?.startsWith('km') ? 'km' : 'en';
+    return settingsName[lang] || settingsName.en || settingsName.fallback || import.meta.env.VITE_APP_NAME || 'Tire Shop Finder';
+}
+function readSettingsName(props: Record<string, unknown> | undefined) {
+    const s = (props?.businessSettings ?? {}) as Record<string, string | null | undefined>;
+    let tr: { en?: string; km?: string } = {};
+    try {
+        tr = s.name_translations ? JSON.parse(s.name_translations) : {};
+    } catch {
+        /* plain string */
+    }
+    settingsName = { en: tr.en?.trim(), km: tr.km?.trim(), fallback: s.name?.trim() || undefined };
+}
 
 // Make toast available globally
 window.toast = toast;
@@ -41,10 +56,15 @@ function LocalizedToaster() {
 }
 
 createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    title: (title) => {
+        const name = siteName();
+        return title && title !== name ? `${title} - ${name}` : name;
+    },
     resolve: (name) => resolvePageComponent(`./pages/${name}.tsx`, import.meta.glob('./pages/**/*.tsx')),
     setup({ el, App, props }) {
         const root = createRoot(el);
+        readSettingsName(props.initialPage.props as Record<string, unknown>);
+        router.on('navigate', (e) => readSettingsName(e.detail.page.props as Record<string, unknown>));
 
         // Image URLs: local /uploads in dev, Neon Object Storage in production
         setUploadsBaseUrl(props.initialPage.props?.uploadsUrl);

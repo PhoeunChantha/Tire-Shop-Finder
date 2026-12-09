@@ -46,7 +46,8 @@ export function SEOHead({
             ? keywords.map(k => safeString(k)).filter(k => k.length > 0)
             : [];
         
-        const fullTitle = safeTitle && safeSiteName && safeTitle.includes(safeSiteName) ? safeTitle : `${safeTitle} - ${safeSiteName}`;
+        // The business-name suffix is added once, by the Inertia title callback in app.tsx.
+        const fullTitle = safeTitle;
         const canonicalUrl = safeString(url) || (typeof window !== 'undefined' ? window.location.href : '');
     
         // Create safe meta tags with explicit string conversion
