@@ -6,12 +6,13 @@ export function formatDistance(km: number | null | undefined): string | null {
     return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
 }
 
-/** Price as a dollar string; returns null when empty. */
-export function formatPrice(value: string | number | null | undefined): string | null {
+/** Price in its currency: "$12" / "$12.50" or "40,000៛"; null when empty. */
+export function formatPrice(value: string | number | null | undefined, currency: string | null = 'USD'): string | null {
     if (value === null || value === undefined || value === '') return null;
     const n = Number(value);
     if (Number.isNaN(n)) return null;
-    return `$${n % 1 === 0 ? n.toFixed(0) : n.toFixed(2)}`;
+    if (currency === 'KHR') return `${Math.round(n).toLocaleString('en-US')}៛`;
+    return `$${n % 1 === 0 ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 /** BCP-47 locale for dates/numbers in the current UI language. */

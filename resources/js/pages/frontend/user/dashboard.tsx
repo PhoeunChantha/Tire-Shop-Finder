@@ -5,7 +5,7 @@ import { RatingStars } from '@/components/site/rating-stars';
 import { ShopImage } from '@/components/site/shop-image';
 import { Button } from '@/components/ui/button';
 import WebsiteLayout from '@/layouts/website-layout';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatPrice } from '@/lib/format';
 import { getImageUrl } from '@/lib/imageHelper';
 import { cn } from '@/lib/utils';
 import { Head, Link, router } from '@inertiajs/react';
@@ -17,6 +17,7 @@ interface Service {
     id: number;
     name: string;
     price: string | number | null;
+    currency?: string;
     descriptions: string | null;
     status: boolean;
 }
@@ -260,7 +261,7 @@ function ServiceRow({ service, slug }: { service: Service; slug: string }) {
     const { t } = useTranslation();
     const [confirm, setConfirm] = useState(false);
     const [busy, setBusy] = useState(false);
-    const price = service.price !== null && service.price !== '' ? `$${Number(service.price).toFixed(2)}` : '—';
+    const price = formatPrice(service.price, service.currency) ?? '—';
 
     return (
         <li className="flex items-center gap-3 py-3">

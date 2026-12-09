@@ -26,6 +26,7 @@ export interface ShopService {
     id: number;
     name: string;
     price: string | number | null;
+    currency?: string;
     descriptions: string | null;
 }
 

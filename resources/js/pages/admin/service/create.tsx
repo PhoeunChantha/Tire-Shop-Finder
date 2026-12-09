@@ -1,3 +1,4 @@
+import { PriceInput, type Currency } from '@/components/business/price-input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { IconInput } from '@/components/ui/icon-input';
@@ -21,6 +22,7 @@ interface AdminServiceCreateProps {
 interface ServiceFormData {
     name: string;
     price: string;
+    currency: Currency;
     descriptions: string;
     name_translations: {
         en: string;
@@ -42,6 +44,7 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
         {
             name: '',
             price: '',
+            currency: 'USD' as Currency,
             descriptions: '',
             name_translations: { en: '', km: '' },
             descriptions_translations: { en: '', km: '' },
@@ -56,6 +59,7 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
             {
                 name: '',
                 price: '',
+                currency: 'USD' as Currency,
                 descriptions: '',
                 name_translations: { en: '', km: '' },
                 descriptions_translations: { en: '', km: '' },
@@ -86,6 +90,7 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
             {
                 name: '',
                 price: '',
+                currency: 'USD' as Currency,
                 descriptions: '',
                 name_translations: { en: '', km: '' },
                 descriptions_translations: { en: '', km: '' },
@@ -207,17 +212,15 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
 
                                                     <div className="space-y-2">
                                                         <Label htmlFor={`service-price-${index}`}>
-                                                            {t('as_price_usd')} <span className="text-red-500">*</span>
+                                                            {t('sv_price')} <span className="text-red-500">*</span>
                                                         </Label>
-                                                        <Input
+                                                        <PriceInput
                                                             id={`service-price-${index}`}
-                                                            type="number"
-                                                            step="0.01"
-                                                            min="0"
                                                             value={service.price}
-                                                            onChange={(e) => handleServiceChange(index, 'price', e.target.value)}
-                                                            placeholder="0.00"
-                                                            className={errors[`services.${index}.price`] ? 'border-red-500' : ''}
+                                                            currency={service.currency}
+                                                            onValueChange={(v) => handleServiceChange(index, 'price', v)}
+                                                            onCurrencyChange={(c) => handleServiceChange(index, 'currency', c)}
+                                                            invalid={Boolean(errors[`services.${index}.price`])}
                                                         />
                                                         {errors[`services.${index}.price`] && (
                                                             <p className="text-sm text-red-500">{errors[`services.${index}.price`]}</p>

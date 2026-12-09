@@ -55,6 +55,7 @@ class BusinessController extends Controller
                     'id' => $s->id,
                     'name' => $s->name,
                     'price' => $s->price,
+                    'currency' => $s->currency ?? 'USD',
                     'descriptions' => $s->descriptions,
                     'status' => (bool) $s->status,
                 ])->values(),

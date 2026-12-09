@@ -48,6 +48,7 @@ class BusinessDetailResource extends JsonResource
                 'id' => $service->id,
                 'name' => $service->name,
                 'price' => $service->price,
+                'currency' => $service->currency ?? 'USD',
                 'descriptions' => $service->descriptions,
             ])->values(),
             'reviews' => $this->reviews->map(fn ($review) => [

@@ -218,6 +218,7 @@ export interface Service {
     id: number;
     name: string;
     price: number;
+    currency?: 'USD' | 'KHR';
     descriptions?: string;
     name_translations?: {
         en: string;

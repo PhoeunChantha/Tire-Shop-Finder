@@ -1,3 +1,4 @@
+import { PriceInput, type Currency } from '@/components/business/price-input';
 import InputError from '@/components/input-error';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
@@ -12,6 +13,7 @@ export type Lang = 'en' | 'km';
 export interface ServiceDraft {
     name: string;
     price: string;
+    currency: Currency;
     descriptions: string;
     name_translations: Record<Lang, string>;
     descriptions_translations: Record<Lang, string>;
@@ -21,6 +23,7 @@ export interface ServiceDraft {
 export const emptyService = (): ServiceDraft => ({
     name: '',
     price: '',
+    currency: 'USD',
     descriptions: '',
     name_translations: { en: '', km: '' },
     descriptions_translations: { en: '', km: '' },
@@ -30,11 +33,12 @@ export const emptyService = (): ServiceDraft => ({
 /** Apply an edit, keeping the plain English fields in sync with the translations. */
 export function patchService(
     s: ServiceDraft,
-    field: 'name' | 'descriptions' | 'price' | 'status',
+    field: 'name' | 'descriptions' | 'price' | 'currency' | 'status',
     lang: Lang,
     value: string | boolean,
 ): ServiceDraft {
     if (field === 'price') return { ...s, price: String(value) };
+    if (field === 'currency') return { ...s, currency: value === 'KHR' ? 'KHR' : 'USD' };
     if (field === 'status') return { ...s, status: Boolean(value) };
     const key = `${field}_translations` as const;
     const translations = { ...s[key], [lang]: String(value) };
@@ -103,7 +107,7 @@ export function ServiceCard({
                 )}
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_160px]">
+            <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(15rem,17rem)]">
                 <label className="block space-y-1.5" htmlFor={id('name')}>
                     <span className="text-sm font-semibold text-ink">
                         {t('sv_name')} ({lang === 'en' ? 'English' : 'ខ្មែរ'}){lang === 'en' && <span className="text-red-600"> *</span>}
@@ -120,21 +124,15 @@ export function ServiceCard({
                     <span className="text-sm font-semibold text-ink">
                         {t('sv_price')} <span className="text-red-600">*</span>
                     </span>
-                    <div className="relative">
-                        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ink-soft">$</span>
-                        <Input
-                            id={id('price')}
-                            type="number"
-                            inputMode="decimal"
-                            step="0.01"
-                            min="0"
-                            value={value.price}
-                            onChange={(ev) => onChange(patchService(value, 'price', lang, ev.target.value))}
-                            placeholder="0.00"
-                            className="pl-7"
-                        />
-                    </div>
-                    <InputError message={e('price')} />
+                    <PriceInput
+                        id={id('price')}
+                        value={value.price}
+                        currency={value.currency}
+                        onValueChange={(v) => onChange(patchService(value, 'price', lang, v))}
+                        onCurrencyChange={(c) => onChange(patchService(value, 'currency', lang, c))}
+                        invalid={Boolean(e('price'))}
+                    />
+                    <InputError message={e('price') || e('currency')} />
                 </label>
             </div>
 

@@ -29,7 +29,8 @@ class ServiceController extends Controller
         $validated = $request->validate([
             'services' => 'required|array|min:1',
             'services.*.name' => 'required|string|max:255',
-            'services.*.price' => 'required|numeric|min:0',
+            'services.*.price' => 'required|numeric|min:0|max:999999999',
+            'services.*.currency' => 'nullable|in:'.implode(',', Service::CURRENCIES),
             'services.*.descriptions' => 'nullable|string',
             'services.*.name_translations' => 'nullable|array',
             'services.*.name_translations.en' => 'required|string|max:255',
@@ -47,7 +48,8 @@ class ServiceController extends Controller
             
             Service::create([
                 'name' => json_encode($nameTranslations),
-                'price' => $serviceData['price'],
+                'price' => Service::normalizePrice($serviceData['price'], $serviceData['currency'] ?? 'USD'),
+                'currency' => $serviceData['currency'] ?? 'USD',
                 'descriptions' => json_encode($descriptionsTranslations),
                 'status' => $serviceData['status'] ?? true,
                 'bussiness_id' => $business->id
@@ -90,7 +92,8 @@ class ServiceController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'price' => 'required|numeric|min:0',
+            'price' => 'required|numeric|min:0|max:999999999',
+            'currency' => 'nullable|in:'.implode(',', Service::CURRENCIES),
             'descriptions' => 'nullable|string',
             'name_translations' => 'nullable|array',
             'name_translations.en' => 'required|string|max:255',
@@ -107,7 +110,8 @@ class ServiceController extends Controller
         
         $service->update([
             'name' => json_encode($nameTranslations),
-            'price' => $validated['price'],
+            'price' => Service::normalizePrice($validated['price'], $validated['currency'] ?? $service->currency ?? 'USD'),
+            'currency' => $validated['currency'] ?? $service->currency ?? 'USD',
             'descriptions' => json_encode($descriptionsTranslations),
             'status' => $validated['status'] ?? true,
         ]);

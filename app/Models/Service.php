@@ -13,6 +13,7 @@ class Service extends Model
     protected $fillable = [
         'name',
         'price',
+        'currency',
         'descriptions',
         'status',
         'image',
@@ -115,5 +116,13 @@ class Service extends Model
     {
         json_decode($string);
         return (json_last_error() == JSON_ERROR_NONE);
+    }
+
+    public const CURRENCIES = ['USD', 'KHR'];
+
+    /** Riel has no cents in practice: store whole riel. */
+    public static function normalizePrice(mixed $price, string $currency): float
+    {
+        return $currency === 'KHR' ? round((float) $price) : round((float) $price, 2);
     }
 }

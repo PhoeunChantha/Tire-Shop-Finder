@@ -158,8 +158,10 @@ export default function ShopShow({ business: shop, nearbyBusinesses }: ShowProps
                                                 <p className="font-semibold text-ink">{s.name}</p>
                                                 {s.descriptions && <p className="mt-0.5 text-sm text-ink-soft">{s.descriptions}</p>}
                                             </div>
-                                            {formatPrice(s.price) && (
-                                                <span className="shrink-0 font-display text-xl font-bold text-ink">{formatPrice(s.price)}</span>
+                                            {formatPrice(s.price, s.currency) && (
+                                                <span className="shrink-0 font-display text-xl font-bold text-ink">
+                                                    {formatPrice(s.price, s.currency)}
+                                                </span>
                                             )}
                                         </li>
                                     ))}

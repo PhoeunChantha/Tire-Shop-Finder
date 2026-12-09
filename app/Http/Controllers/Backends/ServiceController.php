@@ -31,7 +31,8 @@ class ServiceController extends Controller
         $validated = $request->validate([
             'services' => 'required|array|min:1',
             'services.*.name' => 'required|string|max:255',
-            'services.*.price' => 'required|numeric|min:0',
+            'services.*.price' => 'required|numeric|min:0|max:999999999',
+            'services.*.currency' => 'nullable|in:'.implode(',', Service::CURRENCIES),
             'services.*.descriptions' => 'nullable|string',
             'services.*.name_translations' => 'nullable|array',
             'services.*.name_translations.en' => 'required|string|max:255',
@@ -48,7 +49,8 @@ class ServiceController extends Controller
         foreach ($validated['services'] as $serviceData) {
             $createData = [
                 'bussiness_id' => $business->id, // Note: matches existing typo in model
-                'price' => $serviceData['price'],
+                'price' => Service::normalizePrice($serviceData['price'], $serviceData['currency'] ?? 'USD'),
+                'currency' => $serviceData['currency'] ?? 'USD',
                 'status' => $serviceData['status'],
             ];
 
@@ -137,7 +139,8 @@ class ServiceController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'price' => 'required|numeric|min:0',
+            'price' => 'required|numeric|min:0|max:999999999',
+            'currency' => 'nullable|in:'.implode(',', Service::CURRENCIES),
             'descriptions' => 'nullable|string',
             'name_translations' => 'nullable|array',
             'name_translations.en' => 'required|string|max:255',
@@ -152,7 +155,8 @@ class ServiceController extends Controller
 
         // Update the service with both translation and main fields
         $updateData = [
-            'price' => $validated['price'],
+            'price' => Service::normalizePrice($validated['price'], $validated['currency'] ?? $service->currency ?? 'USD'),
+            'currency' => $validated['currency'] ?? $service->currency ?? 'USD',
             'status' => $validated['status'],
         ];
 

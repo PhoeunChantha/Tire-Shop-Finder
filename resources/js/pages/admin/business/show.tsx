@@ -46,7 +46,7 @@ interface Props {
         created_at: string | null;
         updated_at: string | null;
         owner: { id: number; name: string; email: string; phone: string | null; profile: string | null } | null;
-        services: { id: number; name: string; price: string | number | null; descriptions: string | null; status: boolean }[];
+        services: { id: number; name: string; price: string | number | null; currency?: string; descriptions: string | null; status: boolean }[];
         reviews: { id: number; rate: number; comment: string | null; author: string; created_at: string | null }[];
     };
 }
@@ -162,7 +162,9 @@ export default function BusinessShow({ business: b }: Props) {
                                                 </p>
                                                 {s.descriptions && <p className="truncate text-xs text-muted-foreground">{s.descriptions}</p>}
                                             </div>
-                                            <span className="font-display text-lg font-bold tabular-nums">{formatPrice(s.price) ?? '—'}</span>
+                                            <span className="font-display text-lg font-bold tabular-nums">
+                                                {formatPrice(s.price, s.currency) ?? '—'}
+                                            </span>
                                             <Link
                                                 href={route('admin.services.edit', s.id)}
                                                 aria-label={t('as_edit_name', { name: s.name })}

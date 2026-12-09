@@ -13,6 +13,7 @@ interface Props {
         id: number;
         name: string;
         price: string | number | null;
+        currency?: string | null;
         descriptions: string | null;
         name_translations?: Partial<Record<Lang, string>>;
         descriptions_translations?: Partial<Record<Lang, string>>;
@@ -25,7 +26,8 @@ export default function ServiceEdit({ business, service }: Props) {
     const [lang, setLang] = useState<Lang>('en');
     const { data, setData, put, processing, errors } = useForm<ServiceDraft>({
         name: service.name_translations?.en ?? service.name ?? '',
-        price: service.price === null ? '' : String(service.price),
+        price: service.price === null ? '' : service.currency === 'KHR' ? String(Math.round(Number(service.price))) : String(service.price),
+        currency: service.currency === 'KHR' ? 'KHR' : 'USD',
         descriptions: service.descriptions_translations?.en ?? service.descriptions ?? '',
         name_translations: { en: service.name_translations?.en ?? service.name ?? '', km: service.name_translations?.km ?? '' },
         descriptions_translations: {

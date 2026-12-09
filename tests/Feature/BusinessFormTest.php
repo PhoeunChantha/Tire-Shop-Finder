@@ -166,4 +166,32 @@ class BusinessFormTest extends TestCase
         $shop->update(['status' => true, 'is_vierify' => true]);
         $this->get('/tire-shops/'.$shop->slug)->assertInertia(fn ($p) => $p->where('business.phone', '+855 12 345 678'));
     }
+
+    public function test_owner_prices_services_in_dollars_or_riel(): void
+    {
+        $owner = User::factory()->create();
+        $owner->assignRole(Role::findOrCreate('business', 'web'));
+        $this->actingAs($owner)->post('/create-business', $this->payload())->assertSessionHasNoErrors();
+        $shop = \App\Models\Business::where('created_by', $owner->id)->firstOrFail();
+        $shop->update(['status' => true, 'is_vierify' => true]);
+
+        $svc = fn (string $name, $price, ?string $currency) => array_filter([
+            'name' => $name, 'price' => $price, 'currency' => $currency, 'status' => true,
+            'name_translations' => ['en' => $name, 'km' => ''],
+        ], fn ($v) => $v !== null);
+
+        $this->actingAs($owner)->post("/businesses/{$shop->slug}/services", ['services' => [$svc('Bad', 5, 'EUR')]])
+            ->assertSessionHasErrors('services.0.currency');
+
+        $this->actingAs($owner)->post("/businesses/{$shop->slug}/services", ['services' => [
+            $svc('Balance', 4.5, 'USD'),
+            $svc('Tire set', 1600000.4, 'KHR'),
+            $svc('Old client', 3, null),
+        ]])->assertSessionHasNoErrors();
+
+        $rows = \App\Models\Service::where('bussiness_id', $shop->id)->orderBy('id')->get(['price', 'currency']);
+        $this->assertSame([['4.50', 'USD'], ['1600000.00', 'KHR'], ['3.00', 'USD']], $rows->map(fn ($r) => [$r->price, $r->currency])->all());
+
+        $this->get('/tire-shops/'.$shop->slug)->assertInertia(fn ($p) => $p->where('business.services.1.currency', 'KHR'));
+    }
 }

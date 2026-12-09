@@ -1,3 +1,4 @@
+import { PriceInput, type Currency } from '@/components/business/price-input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { IconInput } from '@/components/ui/icon-input';
@@ -26,6 +27,7 @@ export default function AdminServiceEdit({ service, business }: AdminServiceEdit
     const { data, setData, put, processing, errors } = useForm({
         name: service.name || '',
         price: service.price || '',
+        currency: (service.currency === 'KHR' ? 'KHR' : 'USD') as Currency,
         descriptions: service.descriptions || '',
         name_translations: service.name_translations || { en: service.name || '', km: '' },
         descriptions_translations: service.descriptions_translations || { en: service.descriptions || '', km: '' },
@@ -103,17 +105,15 @@ export default function AdminServiceEdit({ service, business }: AdminServiceEdit
 
                                             <div className="space-y-2">
                                                 <Label htmlFor="price">
-                                                    {t('as_price_usd')} <span className="text-red-500">*</span>
+                                                    {t('sv_price')} <span className="text-red-500">*</span>
                                                 </Label>
-                                                <Input
+                                                <PriceInput
                                                     id="price"
-                                                    type="number"
-                                                    step="0.01"
-                                                    min="0"
-                                                    value={data.price}
-                                                    onChange={(e) => setData('price', e.target.value)}
-                                                    placeholder="0.00"
-                                                    className={errors.price ? 'border-red-500' : ''}
+                                                    value={String(data.price)}
+                                                    currency={data.currency}
+                                                    onValueChange={(v) => setData('price', v)}
+                                                    onCurrencyChange={(c) => setData('currency', c)}
+                                                    invalid={Boolean(errors.price)}
                                                 />
                                                 {errors.price && <p className="text-sm text-red-500">{errors.price}</p>}
                                             </div>
