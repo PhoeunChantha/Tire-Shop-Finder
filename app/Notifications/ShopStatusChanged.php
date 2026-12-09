@@ -4,16 +4,33 @@ namespace App\Notifications;
 
 use App\Models\Business;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
 
 /** To the owner: their shop was verified (now public) or taken off the site. */
-class ShopStatusChanged extends Notification
+class ShopStatusChanged extends AppAlert
 {
     public function __construct(public Business $business, public bool $verified) {}
 
-    public function via(object $notifiable): array
+    public function alert(): array
     {
-        return ['mail'];
+        $b = $this->business;
+
+        return $this->verified ? [
+            'kind' => 'shop_verified',
+            'title' => ['en' => 'Your shop is live ✓', 'km' => 'ហាងរបស់អ្នកបានផ្ទៀងផ្ទាត់ ✓'],
+            'body' => [
+                'en' => "{$b->name} was verified and customers can now find it.",
+                'km' => "{$b->name} ត្រូវបានផ្ទៀងផ្ទាត់ ហើយអតិថិជនអាចស្វែងរកឃើញហើយ។",
+            ],
+            'url' => '/user-dashboard',
+        ] : [
+            'kind' => 'shop_rejected',
+            'title' => ['en' => 'Your shop needs changes', 'km' => 'ហាងរបស់អ្នកត្រូវការកែប្រែ'],
+            'body' => [
+                'en' => "{$b->name} is not public right now. Please check its details.",
+                'km' => "{$b->name} មិនទាន់បង្ហាញជាសាធារណៈទេ។ សូមពិនិត្យព័ត៌មានឡើងវិញ។",
+            ],
+            'url' => '/businesses/'.$b->slug.'/edit',
+        ];
     }
 
     public function toMail(object $notifiable): MailMessage

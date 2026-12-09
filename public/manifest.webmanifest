@@ -1,0 +1,13 @@
+{
+    "name": "Tire Shop Finder",
+    "short_name": "Tire Shops",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#faf9f6",
+    "theme_color": "#16181d",
+    "icons": [
+        { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+        { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    ]
+}

@@ -1,3 +1,4 @@
+import { NotificationBell } from '@/components/notification-bell';
 import { LanguageSwitcher } from '@/components/ui/language-switcher';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import UserProfileDropdown from '@/components/user-profile-dropdown';
@@ -50,6 +51,7 @@ export function SiteHeader({ name, logo }: SiteHeaderProps) {
 
                 <div className="hidden items-center gap-3 md:flex">
                     <LanguageSwitcher />
+                    {user && <NotificationBell tone="site" />}
                     {user ? (
                         <UserProfileDropdown user={user} />
                     ) : (
@@ -70,6 +72,7 @@ export function SiteHeader({ name, logo }: SiteHeaderProps) {
 
                 <div className="flex items-center gap-2 md:hidden">
                     <LanguageSwitcher />
+                    {user && <NotificationBell tone="site" />}
                     <Sheet open={open} onOpenChange={setOpen}>
                         <SheetTrigger asChild>
                             <button

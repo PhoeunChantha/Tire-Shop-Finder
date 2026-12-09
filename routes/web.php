@@ -48,6 +48,8 @@ Route::get('/language/{locale}', function ($locale) {
         session(['locale' => $locale]);
         // Remember the visitor's own choice past the session (overrides the site default).
         cookie()->queue(cookie('locale', $locale, 60 * 24 * 365));
+        // Signed-in users get push/email alerts in this language.
+        auth()->user()?->forceFill(['locale' => $locale])->saveQuietly();
     }
 
     return redirect()->back();
@@ -153,3 +155,12 @@ Route::prefix('admin')->middleware(['auth', 'verified', 'admin'])->group(functio
 
 require __DIR__ . '/settings.php';
 require __DIR__ . '/auth.php';
+
+// Alerts: the bell (database notifications) and phone/computer push devices.
+Route::middleware('auth')->group(function () {
+    Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [\App\Http\Controllers\NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'read'])->name('notifications.read');
+    Route::post('/push-subscriptions', [\App\Http\Controllers\PushSubscriptionController::class, 'store'])->name('push.subscribe');
+    Route::delete('/push-subscriptions', [\App\Http\Controllers\PushSubscriptionController::class, 'destroy'])->name('push.unsubscribe');
+});

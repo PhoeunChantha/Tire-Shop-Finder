@@ -102,6 +102,10 @@
             <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         @endif
 
+        {{-- Installable app (needed for push alerts on iPhone: Add to Home Screen). --}}
+        <link rel="manifest" href="/manifest.webmanifest">
+        <meta name="theme-color" content="#16181d">
+
         <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
         <link href="https://fonts.bunny.net/css?family=barlow:400,500,600,700|barlow-condensed:600,700|kantumruy-pro:400,500,600,700&display=swap" rel="stylesheet" />
 

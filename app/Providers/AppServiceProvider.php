@@ -32,5 +32,11 @@ class AppServiceProvider extends ServiceProvider
         Role::observe(RoleObserver::class);
         Permission::observe(PermissionObserver::class);
         Business::observe(BusinessObserver::class);
+        \App\Models\Review::observe(\App\Http\Observers\ReviewObserver::class);
+
+        // Windows PHP (local dev) needs an OpenSSL config for the EC keys Web Push uses.
+        if (PHP_OS_FAMILY === 'Windows' && ! getenv('OPENSSL_CONF') && is_file($cnf = dirname(PHP_BINARY).'/extras/ssl/openssl.cnf')) {
+            putenv('OPENSSL_CONF='.$cnf);
+        }
     }
 }

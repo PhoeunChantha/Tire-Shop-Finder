@@ -12,7 +12,7 @@ use App\Models\District;
 use App\Models\Commune;
 use App\Models\Village;
 
-class User extends Authenticatable
+class User extends Authenticatable implements \Illuminate\Contracts\Translation\HasLocalePreference
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, HasRoles;
@@ -33,6 +33,7 @@ class User extends Authenticatable
         'address',
         'profile',
         'status',
+        'locale',
         'provider',
         'provider_id',
         'avatar',
@@ -82,5 +83,17 @@ class User extends Authenticatable
     public function villages()
     {
         return $this->belongsToMany(Village::class, 'user_villages');
+    }
+
+    /** Devices (phone/computer browsers) this user turned alerts on for. */
+    public function pushSubscriptions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
+    }
+
+    /** Language for emails and push text (last language picked on the site). */
+    public function preferredLocale(): ?string
+    {
+        return $this->locale;
     }
 }

@@ -10,6 +10,7 @@ import { Toaster } from './components/ui/sonner';
 import { initializeTheme } from './hooks/use-appearance';
 import i18n from './lib/i18n';
 import { setUploadsBaseUrl } from './lib/imageHelper';
+import { registerServiceWorker } from './lib/push';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -56,6 +57,8 @@ createInertiaApp({
         if (initialLocale && ['en', 'km'].includes(initialLocale) && initialLocale !== i18n.language) {
             i18n.changeLanguage(initialLocale);
         }
+
+        registerServiceWorker();
 
         root.render(
             <>

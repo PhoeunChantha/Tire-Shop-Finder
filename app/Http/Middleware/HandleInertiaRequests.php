@@ -90,6 +90,9 @@ class HandleInertiaRequests extends Middleware
             'availableLocales' => config('app.available_locales', ['en', 'km']),
             'businessSettings' => fn (): array => BusinessSetting::allCached(),
             'uploadsUrl' => ImageManager::baseUrl(),
+            // Alerts: bell badge + Web Push public key (safe to expose).
+            'unreadNotifications' => fn (): int => $request->user()?->unreadNotifications()->count() ?? 0,
+            'vapidPublicKey' => config('services.webpush.public_key'),
         ];
     }
 }

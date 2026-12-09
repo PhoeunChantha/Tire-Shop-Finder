@@ -1,0 +1,32 @@
+const dict = {
+    en: {
+        nt_bell: 'Notifications',
+        nt_bell_unread_one: '{{count}} unread notification',
+        nt_bell_unread_other: '{{count}} unread notifications',
+        nt_title: 'Notifications',
+        nt_mark_all: 'Mark all read',
+        nt_empty: 'No notifications yet.',
+        nt_push_off: 'Get these alerts on this phone or computer, even when the site is closed.',
+        nt_push_on: 'Alerts are on for this device.',
+        nt_turn_on: 'Turn on',
+        nt_turn_off: 'Turn off',
+        nt_denied: 'Alerts are blocked in this browser. Allow notifications for this site in the browser settings, then try again.',
+        nt_ios_1: 'On iPhone: tap Share',
+        nt_ios_2: 'then “Add to Home Screen”, open the app from there and turn alerts on.',
+    },
+    km: {
+        nt_bell: 'ការជូនដំណឹង',
+        nt_bell_unread_other: 'ការជូនដំណឹងមិនទាន់អាន {{count}}',
+        nt_title: 'ការជូនដំណឹង',
+        nt_mark_all: 'សម្គាល់ថាបានអានទាំងអស់',
+        nt_empty: 'មិនទាន់មានការជូនដំណឹងទេ។',
+        nt_push_off: 'ទទួលការជូនដំណឹងនៅលើទូរស័ព្ទ ឬកុំព្យូទ័រនេះ ទោះបីបិទគេហទំព័រក៏ដោយ។',
+        nt_push_on: 'ការជូនដំណឹងបានបើកសម្រាប់ឧបករណ៍នេះ។',
+        nt_turn_on: 'បើក',
+        nt_turn_off: 'បិទ',
+        nt_denied: 'កម្មវិធីរុករកនេះបានរារាំងការជូនដំណឹង។ សូមអនុញ្ញាតការជូនដំណឹងសម្រាប់គេហទំព័រនេះនៅក្នុងការកំណត់ រួចព្យាយាមម្តងទៀត។',
+        nt_ios_1: 'នៅលើ iPhone៖ ចុច Share',
+        nt_ios_2: 'បន្ទាប់មក “Add to Home Screen” បើកកម្មវិធីពីទីនោះ ហើយបើកការជូនដំណឹង។',
+    },
+};
+export default dict;
