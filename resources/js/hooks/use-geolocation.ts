@@ -37,7 +37,8 @@ export function useGeolocation() {
     const [locating, setLocating] = useState(false);
     const [error, setError] = useState<GeoError | null>(null);
 
-    const locate = useCallback(async (): Promise<Coords> => {
+    /** `precise`: device position only, never the IP guess (e.g. pinning a shop). */
+    const locate = useCallback(async ({ precise = false }: { precise?: boolean } = {}): Promise<Coords> => {
         setLocating(true);
         setError(null);
 
@@ -61,7 +62,7 @@ export function useGeolocation() {
                 }
             }
 
-            const approx = await ipLocation();
+            const approx = precise ? null : await ipLocation();
             if (approx) return approx;
 
             throw failure;

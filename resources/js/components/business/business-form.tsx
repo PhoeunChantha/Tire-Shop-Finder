@@ -408,8 +408,10 @@ function LocationFields({
     const applyMyLocation = async (silent = false) => {
         setProblem(null);
         try {
-            const c = await locate();
+            // Shop pin needs the real device position; an IP guess can be the wrong province.
+            const c = await locate({ precise: true });
             await applyCoords(c.lat, c.lng);
+            if ((c.accuracy ?? 0) > 3000) setProblem(t('bf_location_rough', { km: Math.round((c.accuracy ?? 0) / 1000) }));
         } catch {
             if (!silent) setProblem(t('bf_location_failed'));
         }
