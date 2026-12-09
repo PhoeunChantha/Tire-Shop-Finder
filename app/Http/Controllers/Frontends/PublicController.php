@@ -135,76 +135,15 @@ class PublicController extends Controller
             ->header('Cache-Control', 'private, no-store');
     }
 
-    public function reverseGeocode(Request $request)
+    /** GPS point → province/district/commune/village ids (see ReverseGeocoder). */
+    public function reverseGeocode(Request $request, \App\Services\ReverseGeocoder $geocoder): JsonResponse
     {
-        $request->validate([
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
+        $data = $request->validate([
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
         ]);
 
-        $lat = $request->latitude;
-        $lng = $request->longitude;
-
-        // For Cambodia, this is a simplified reverse geocoding
-        // In a real application, you would use a proper geocoding service like:
-        // - Google Maps Geocoding API
-        // - OpenStreetMap Nominatim
-        // - Here Geocoding API
-        
-        // For now, we'll return the closest location based on a simple proximity check
-        // This is a basic implementation - you should replace with a proper geocoding service
-        
-        try {
-            // Find the closest province/district/commune/village based on coordinates
-            // This is a simplified example - you'd need actual coordinate data for locations
-            
-            // For demonstration, let's assume we have coordinate data and find closest match
-            // In reality, you'd want to store lat/lng for each location in your database
-            // or use a proper geocoding service
-            
-            // Sample logic (replace with actual geocoding):
-            $business = Business::withDistanceFrom((float) $lat, (float) $lng)
-                ->orderBy('distance')
-                ->with(['province', 'district', 'commune', 'village'])
-                ->first();
-
-            if ($business) {
-                return response()->json([
-                    'province_id' => $business->province_id,
-                    'district_id' => $business->district_id,
-                    'commune_id' => $business->commune_id,
-                    'village_id' => $business->village_id,
-                    'location_name' => $business->province?->name . ', ' . $business->district?->name
-                ]);
-            }
-
-            // Fallback: return a default location (e.g., Phnom Penh)
-            $defaultProvince = Province::whereLike('name', '%Phnom Penh%')->first();
-            if ($defaultProvince) {
-                $defaultDistrict = District::where('province_id', $defaultProvince->id)->first();
-                
-                return response()->json([
-                    'province_id' => $defaultProvince->id,
-                    'district_id' => $defaultDistrict?->id,
-                    'commune_id' => null,
-                    'village_id' => null,
-                    'location_name' => 'Phnom Penh (estimated)'
-                ]);
-            }
-
-            return response()->json([
-                'province_id' => null,
-                'district_id' => null,
-                'commune_id' => null,
-                'village_id' => null,
-                'location_name' => 'Location not found'
-            ]);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'error' => 'Unable to determine location',
-            ], 500);
-        }
+        return response()->json($geocoder->locate((float) $data['latitude'], (float) $data['longitude']));
     }
 
     public function expandMapsUrl(Request $request)

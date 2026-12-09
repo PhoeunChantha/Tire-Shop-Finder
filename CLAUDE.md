@@ -182,7 +182,7 @@ route('businesses.verify', business.id)  // Laravel routes via Ziggy
   - `/api/public/districts/{province}` - Get districts for province
   - `/api/public/communes/{district}` - Get communes for district
   - `/api/public/villages/{commune}` - Get villages for commune
-  - `/api/public/reverse-geocode` - Convert GPS to location IDs
+  - `GET /api/public/reverse-geocode?latitude=&longitude=` - GPS → province/district/commune/village ids (`ReverseGeocoder`: OSM Nominatim names matched to our tables, cached 30 days; owner create form auto-fills with it)
   - `/api/public/expand-maps-url` - Expand shortened Google Maps URLs
 
 ## Code Style & Quality

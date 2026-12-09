@@ -12,7 +12,7 @@ import { parseGoogleMapsUrl } from '@/lib/maps-utils';
 import { cn } from '@/lib/utils';
 import { Link, useForm } from '@inertiajs/react';
 import { AlertCircle, Clock, Crosshair, Globe, Images, Loader2, MapPin, Search, ShieldCheck } from 'lucide-react';
-import { useState, type ComponentType, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentType, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 type Lang = 'en' | 'km';
@@ -187,6 +187,7 @@ export function BusinessForm({ business, provinces, users, submitUrl, method, ca
                     <LocationFields
                         provinces={provinces}
                         cascade={location}
+                        autoDetect={!isAdmin && !isEdit && !data.latitude && !location.value.province_id}
                         errors={err}
                         latitude={data.latitude}
                         longitude={data.longitude}
@@ -328,7 +329,9 @@ function LocationFields({
     latitude,
     longitude,
     onCoords,
+    autoDetect = false,
 }: {
+    autoDetect?: boolean;
     provinces: { id: number; name: string }[];
     cascade: ReturnType<typeof useLocationCascade>;
     errors: Record<string, string | undefined>;
@@ -362,28 +365,80 @@ function LocationFields({
         />
     );
 
+    const [detected, setDetected] = useState<string | null>(null);
+    const [detecting, setDetecting] = useState(false);
+
+    /** Pin + Province/District/Commune/Village from a point. */
+    const applyCoords = async (lat: number, lng: number) => {
+        onCoords(lat.toFixed(6), lng.toFixed(6));
+        setDetecting(true);
+        setDetected(null);
+        try {
+            const res = await fetch(`/api/public/reverse-geocode?latitude=${lat}&longitude=${lng}`, { headers: { Accept: 'application/json' } });
+            const place = res.ok ? ((await res.json()) as Record<string, number | string | null>) : null;
+            if (place?.province_id) {
+                const id = (k: string) => (place[k] ? String(place[k]) : '');
+                cascade.fill({
+                    province_id: id('province_id'),
+                    district_id: id('district_id'),
+                    commune_id: id('commune_id'),
+                    village_id: id('village_id'),
+                });
+                setDetected(String(place.location_name ?? ''));
+            } else {
+                setProblem(t('bf_area_not_found'));
+            }
+        } catch {
+            setProblem(t('bf_area_not_found'));
+        } finally {
+            setDetecting(false);
+        }
+    };
+
     const applyLink = async () => {
         if (!link.trim()) return;
         setLinkBusy(true);
         setProblem(null);
         const coords = await parseGoogleMapsUrl(link).catch(() => null);
         setLinkBusy(false);
-        if (coords) onCoords(coords.lat.toFixed(6), coords.lng.toFixed(6));
+        if (coords) await applyCoords(coords.lat, coords.lng);
         else setProblem(t('bf_link_failed'));
     };
 
-    const applyMyLocation = async () => {
+    const applyMyLocation = async (silent = false) => {
         setProblem(null);
         try {
             const c = await locate();
-            onCoords(c.lat.toFixed(6), c.lng.toFixed(6));
+            await applyCoords(c.lat, c.lng);
         } catch {
-            setProblem(t('bf_location_failed'));
+            if (!silent) setProblem(t('bf_location_failed'));
         }
     };
 
+    // New shop: try once on open (browser asks permission); a refusal stays quiet.
+    const autoTried = useRef(false);
+    useEffect(() => {
+        if (autoDetect && !autoTried.current) {
+            autoTried.current = true;
+            void applyMyLocation(true);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [autoDetect]);
+
     return (
         <>
+            {(detecting || locating) && (
+                <p className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
+                    <Loader2 className="size-4 animate-spin" />
+                    {t('bf_detecting')}
+                </p>
+            )}
+            {detected && !detecting && (
+                <p className="flex items-start gap-2 rounded-lg border border-go/30 bg-go/10 px-3 py-2 text-sm">
+                    <MapPin className="mt-0.5 size-4 shrink-0 text-go" />
+                    <span>{t('bf_detected', { place: detected })}</span>
+                </p>
+            )}
             <div className="grid gap-4 sm:grid-cols-2">
                 <Field label={t('province')} required error={errors.province_id}>
                     {select('province_id', toOptions(provinces), t('bf_select_province'))}
@@ -443,7 +498,13 @@ function LocationFields({
                             {linkBusy && <Loader2 className="size-4 animate-spin" />}
                             {t('bf_use_link')}
                         </Button>
-                        <Button type="button" variant="outline" onClick={applyMyLocation} disabled={locating} className="flex-1 sm:flex-none">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => void applyMyLocation()}
+                            disabled={locating || detecting}
+                            className="flex-1 sm:flex-none"
+                        >
                             {locating ? <Loader2 className="size-4 animate-spin" /> : <Crosshair className="size-4" />}
                             {t('bf_use_my_location')}
                         </Button>

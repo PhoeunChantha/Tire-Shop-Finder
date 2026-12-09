@@ -84,5 +84,14 @@ export function useLocationCascade(initial: Partial<CascadeValue>) {
 
     const reset = () => setValue({ province_id: '', district_id: '', commune_id: '', village_id: '' });
 
-    return { value, set, reset, districts, communes, villages };
+    /** Set every level in one go (e.g. from GPS); children then load for the new parents. */
+    const fill = (next: Partial<CascadeValue>) =>
+        setValue({
+            province_id: next.province_id ?? '',
+            district_id: next.district_id ?? '',
+            commune_id: next.commune_id ?? '',
+            village_id: next.village_id ?? '',
+        });
+
+    return { value, set, reset, fill, districts, communes, villages };
 }
