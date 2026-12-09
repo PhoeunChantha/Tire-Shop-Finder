@@ -142,6 +142,7 @@ class PublicSiteTest extends TestCase
         $response = $this->actingAs($user)->post('/create-business', [
             'name' => 'Owner Tires',
             'name_translations' => ['en' => 'Owner Tires', 'km' => ''],
+            'phone' => '012 345 678',
             'province_id' => $province->id,
             'district_id' => $district->id,
             'commune_id' => null,

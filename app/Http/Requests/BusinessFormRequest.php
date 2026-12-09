@@ -40,6 +40,8 @@ class BusinessFormRequest extends FormRequest
             'district_id' => ['required', 'exists:districts,id'],
             'commune_id' => ['nullable', 'exists:communes,id'],
             'village_id' => ['nullable', 'exists:villages,id'],
+            // Owners must give customers a number to call; admins may leave it for later.
+            'phone' => [$isAdmin ? 'nullable' : 'required', 'string', 'max:30', 'regex:/^\+?[0-9][0-9\s\-().]{7,28}$/'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'opening_time' => ['nullable', 'date_format:H:i'],
@@ -83,6 +85,8 @@ class BusinessFormRequest extends FormRequest
             'images.*.mimes' => 'Photos must be JPG, PNG or WebP.',
             'images.*.image' => 'Only image files can be uploaded.',
             'name_translations.en.required' => 'The shop name (English) is required.',
+            'phone.required' => 'Add a phone number so customers can call the shop.',
+            'phone.regex' => 'Use a phone number like 012 345 678 or +855 12 345 678.',
         ];
     }
 

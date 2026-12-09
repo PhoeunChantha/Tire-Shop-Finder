@@ -43,6 +43,7 @@ class BusinessFormTest extends TestCase
             'descriptions_translations' => ['en' => 'Fast repairs and new tires.', 'km' => ''],
             'province_id' => $this->province->id,
             'district_id' => $this->district->id,
+            'phone' => '012 345 678',
             'opening_time' => '08:00',
             'closing_time' => '18:00',
         ], $extra);
@@ -146,5 +147,23 @@ class BusinessFormTest extends TestCase
         $shop = Business::firstOrFail();
         $this->assertSame($owner->id, $shop->created_by);
         $this->assertFalse($shop->is_vierify);
+    }
+
+    public function test_owner_must_give_valid_phone_and_it_shows_publicly(): void
+    {
+        $owner = User::factory()->create(['phone' => null]);
+        $owner->assignRole(\Spatie\Permission\Models\Role::findOrCreate('business', 'web'));
+
+        $this->actingAs($owner)->from('/create-business')->post('/create-business', $this->payload(['phone' => '']))
+            ->assertSessionHasErrors('phone');
+        $this->actingAs($owner)->from('/create-business')->post('/create-business', $this->payload(['phone' => 'call me']))
+            ->assertSessionHasErrors('phone');
+
+        $this->actingAs($owner)->post('/create-business', $this->payload(['phone' => '+855 12 345 678']))->assertSessionHasNoErrors();
+        $shop = \App\Models\Business::where('created_by', $owner->id)->firstOrFail();
+        $this->assertSame('+855 12 345 678', $shop->phone);
+
+        $shop->update(['status' => true, 'is_vierify' => true]);
+        $this->get('/tire-shops/'.$shop->slug)->assertInertia(fn ($p) => $p->where('business.phone', '+855 12 345 678'));
     }
 }

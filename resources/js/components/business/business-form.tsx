@@ -11,7 +11,7 @@ import { getImageUrl } from '@/lib/imageHelper';
 import { parseGoogleMapsUrl } from '@/lib/maps-utils';
 import { cn } from '@/lib/utils';
 import { Link, useForm } from '@inertiajs/react';
-import { AlertCircle, Clock, Crosshair, Globe, Images, Loader2, MapPin, Search, ShieldCheck } from 'lucide-react';
+import { AlertCircle, Clock, Crosshair, Globe, Images, Loader2, MapPin, Phone, Search, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState, type ComponentType, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -23,6 +23,7 @@ export interface BusinessFormValues {
     slug?: string;
     name_translations?: Partial<Translations> | null;
     descriptions_translations?: Partial<Translations> | null;
+    phone?: string | null;
     province_id?: number | string | null;
     district_id?: number | string | null;
     commune_id?: number | string | null;
@@ -60,6 +61,7 @@ export function BusinessForm({ business, provinces, users, submitUrl, method, ca
     const form = useForm({
         name_translations: tr(business?.name_translations),
         descriptions_translations: tr(business?.descriptions_translations),
+        phone: str(business?.phone),
         latitude: str(business?.latitude),
         longitude: str(business?.longitude),
         opening_time: str(business?.opening_time),
@@ -168,6 +170,24 @@ export function BusinessForm({ business, provinces, users, submitUrl, method, ca
                             rows={5}
                             maxLength={5000}
                         />
+                    </Field>
+
+                    <Field label={t('bf_phone')} required={!isAdmin} error={err.phone}>
+                        <div className="relative">
+                            <Phone className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Input
+                                type="tel"
+                                inputMode="tel"
+                                autoComplete="tel"
+                                value={data.phone}
+                                onChange={(e) => setData('phone', e.target.value)}
+                                placeholder="012 345 678"
+                                maxLength={30}
+                                className="pl-9"
+                                aria-invalid={Boolean(err.phone)}
+                            />
+                        </div>
+                        <p className="text-xs text-muted-foreground">{t('bf_phone_hint')}</p>
                     </Field>
 
                     <SearchPreview

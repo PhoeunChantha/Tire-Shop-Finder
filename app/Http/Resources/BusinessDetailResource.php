@@ -40,7 +40,7 @@ class BusinessDetailResource extends JsonResource
                 $this->province?->name,
             ])->filter()->implode(', '),
             'district' => $this->district?->name,
-            'phone' => $owner?->phone,
+            'phone' => $this->phone ?: $owner?->phone,
             'owner_name' => $owner ? (trim("{$owner->first_name} {$owner->last_name}") ?: $owner->name) : null,
             'rating' => round((float) ($this->reviews_avg_rate ?? 0), 1),
             'reviews_count' => (int) ($this->reviews_count ?? 0),

@@ -16,6 +16,7 @@ class Business extends Model
     protected $fillable = [
         'name',
         'descriptions',
+        'phone',
         'image',
         'created_by',
         'latitude',
