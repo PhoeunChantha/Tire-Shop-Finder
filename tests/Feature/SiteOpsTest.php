@@ -55,6 +55,13 @@ class SiteOpsTest extends TestCase
             ->assertDontSee('/tire-shops/'.$pending->slug, false);
     }
 
+    public function test_robots_is_dynamic_and_points_to_sitemap(): void
+    {
+        // A static public/robots.txt would be served by Vercel before Laravel and hide this.
+        $this->assertFileDoesNotExist(public_path('robots.txt'));
+        $this->get('/robots.txt')->assertOk()->assertSee('Sitemap: '.url('/sitemap.xml'), false);
+    }
+
     public function test_admins_get_mail_when_owner_lists_shop(): void
     {
         Notification::fake();
