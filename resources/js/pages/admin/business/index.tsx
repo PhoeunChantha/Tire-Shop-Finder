@@ -11,47 +11,48 @@ import { type BreadcrumbItem, type Business, type BusinessIndexProps } from '@/t
 import { Head, Link, router } from '@inertiajs/react';
 import { Check, Eye, ImageIcon, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
-
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Dashboard', href: '/admin/dashboard' },
-    { title: 'Businesses', href: '/admin/businesses' },
-];
+import { useTranslation } from 'react-i18next';
 
 export default function BusinessIndex({ businesses, filters, provinces }: BusinessIndexProps) {
+    const { t } = useTranslation();
+    const breadcrumbs: BreadcrumbItem[] = [
+        { title: t('dashboard'), href: '/admin/dashboard' },
+        { title: t('businesses'), href: '/admin/businesses' },
+    ];
     const filterConfig = {
-        search: { enabled: true, placeholder: 'Search shops...', debounce: 300 },
+        search: { enabled: true, placeholder: t('as_search_shops'), debounce: 300 },
         perPage: { enabled: true, default: 10 },
         quickFilters: [
             {
                 type: 'select',
                 key: 'status',
-                placeholder: 'Filter by Status',
+                placeholder: t('as_filter_status'),
                 options: [
-                    { value: '', label: 'All statuses' },
-                    { value: 'verified', label: 'Verified' },
-                    { value: 'pending', label: 'Pending review' },
+                    { value: '', label: t('as_all_statuses') },
+                    { value: 'verified', label: t('as_verified') },
+                    { value: 'pending', label: t('as_pending_review') },
                 ],
             },
             {
                 type: 'select',
                 key: 'province_id',
-                placeholder: 'Filter by Province',
-                options: [{ value: '', label: 'All provinces' }, ...provinces.map((p) => ({ value: p.id.toString(), label: p.name }))],
+                placeholder: t('as_filter_province'),
+                options: [{ value: '', label: t('as_all_provinces') }, ...provinces.map((p) => ({ value: p.id.toString(), label: p.name }))],
             },
         ],
     };
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Businesses" />
+            <Head title={t('businesses')} />
             <AdminPage
-                title="Businesses"
-                description={`${businesses.total} tire shops · review, verify and edit listings`}
+                title={t('businesses')}
+                description={t('as_shops_desc', { count: businesses.total })}
                 action={
                     <Button asChild>
                         <Link href={route('businesses.create')}>
                             <Plus className="size-4" />
-                            Add shop
+                            {t('as_add_shop')}
                         </Link>
                     </Button>
                 }
@@ -63,17 +64,17 @@ export default function BusinessIndex({ businesses, filters, provinces }: Busine
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Shop</TableHead>
-                                <TableHead className="hidden lg:table-cell">Location</TableHead>
-                                <TableHead className="hidden xl:table-cell">Owner</TableHead>
-                                <TableHead className="hidden sm:table-cell">Status</TableHead>
-                                <TableHead className="hidden 2xl:table-cell">Created</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
+                                <TableHead>{t('as_shop')}</TableHead>
+                                <TableHead className="hidden lg:table-cell">{t('location')}</TableHead>
+                                <TableHead className="hidden xl:table-cell">{t('as_owner')}</TableHead>
+                                <TableHead className="hidden sm:table-cell">{t('as_status')}</TableHead>
+                                <TableHead className="hidden 2xl:table-cell">{t('as_created')}</TableHead>
+                                <TableHead className="text-right">{t('as_actions')}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {businesses.data.length === 0 ? (
-                                <TableEmpty colSpan={6} title="No shops found" hint="Try another search or filter." />
+                                <TableEmpty colSpan={6} title={t('as_no_shops_found')} hint={t('as_try_another_filter')} />
                             ) : (
                                 businesses.data.map((business) => <BusinessRow key={business.id} business={business} />)
                             )}
@@ -86,6 +87,7 @@ export default function BusinessIndex({ businesses, filters, provinces }: Busine
 }
 
 function BusinessRow({ business }: { business: Business }) {
+    const { t } = useTranslation();
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const location = [business.district?.name, business.province?.name].filter(Boolean).join(', ');
@@ -110,10 +112,16 @@ function BusinessRow({ business }: { business: Business }) {
                         <Link href={`/admin/businesses/${business.id}`} className="block truncate font-semibold hover:underline">
                             {business.name}
                         </Link>
-                        <p className="hidden max-w-72 truncate text-xs text-muted-foreground lg:block">{business.descriptions || 'No description'}</p>
+                        <p className="hidden max-w-72 truncate text-xs text-muted-foreground lg:block">
+                            {business.descriptions || t('as_no_description')}
+                        </p>
                         <p className="max-w-52 truncate text-xs text-muted-foreground lg:hidden">{location || '—'}</p>
                         <div className="mt-1 sm:hidden">
-                            {business.is_vierify ? <StatusPill tone="ok">Verified</StatusPill> : <StatusPill tone="warn">Pending</StatusPill>}
+                            {business.is_vierify ? (
+                                <StatusPill tone="ok">{t('as_verified')}</StatusPill>
+                            ) : (
+                                <StatusPill tone="warn">{t('as_pending')}</StatusPill>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -121,21 +129,21 @@ function BusinessRow({ business }: { business: Business }) {
             <TableCell className="hidden whitespace-nowrap text-muted-foreground lg:table-cell">{location || '—'}</TableCell>
             <TableCell className="hidden whitespace-nowrap xl:table-cell">{business.owner?.name ?? '—'}</TableCell>
             <TableCell className="hidden sm:table-cell">
-                {business.is_vierify ? <StatusPill tone="ok">Verified</StatusPill> : <StatusPill tone="warn">Pending</StatusPill>}
+                {business.is_vierify ? <StatusPill tone="ok">{t('as_verified')}</StatusPill> : <StatusPill tone="warn">{t('as_pending')}</StatusPill>}
             </TableCell>
             <TableCell className="hidden whitespace-nowrap text-muted-foreground 2xl:table-cell">{formatDate(business.created_at)}</TableCell>
             <TableCell>
                 <div className="flex items-center justify-end gap-1">
-                    <IconLink href={`/admin/businesses/${business.id}`} label="View">
+                    <IconLink href={`/admin/businesses/${business.id}`} label={t('view')}>
                         <Eye className="size-4" />
                     </IconLink>
-                    <IconLink href={`/admin/businesses/${business.id}/edit`} label="Edit">
+                    <IconLink href={`/admin/businesses/${business.id}/edit`} label={t('edit')}>
                         <Pencil className="size-4" />
                     </IconLink>
                     <button
                         type="button"
-                        title="Delete"
-                        aria-label="Delete"
+                        title={t('delete')}
+                        aria-label={t('delete')}
                         onClick={() => setConfirmDelete(true)}
                         className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                     >
@@ -154,32 +162,32 @@ function BusinessRow({ business }: { business: Business }) {
                                 },
                             });
                         }}
-                        title="Delete shop"
-                        description="This permanently removes the shop, its photos, services and reviews. This cannot be undone."
+                        title={t('as_delete_shop')}
+                        description={t('as_delete_shop_full_desc')}
                         itemName={business.name}
-                        confirmText="Delete shop"
+                        confirmText={t('as_delete_shop')}
                         processing={deleting}
                     />
                     {business.is_vierify ? (
                         <Button
                             size="sm"
                             variant="outline"
-                            aria-label="Revoke"
+                            aria-label={t('as_revoke')}
                             className="ml-1 text-destructive hover:bg-destructive/10 hover:text-destructive"
                             onClick={() => router.patch(route('businesses.reject', business.id), {}, { preserveScroll: true })}
                         >
                             <X className="size-4" />
-                            <span className="hidden sm:inline">Revoke</span>
+                            <span className="hidden sm:inline">{t('as_revoke')}</span>
                         </Button>
                     ) : (
                         <Button
                             size="sm"
-                            aria-label="Verify"
+                            aria-label={t('as_verify')}
                             className="ml-1 bg-brand text-ink hover:bg-brand-strong"
                             onClick={() => router.patch(route('businesses.verify', business.id), {}, { preserveScroll: true })}
                         >
                             <Check className="size-4" />
-                            <span className="hidden sm:inline">Verify</span>
+                            <span className="hidden sm:inline">{t('as_verify')}</span>
                         </Button>
                     )}
                 </div>

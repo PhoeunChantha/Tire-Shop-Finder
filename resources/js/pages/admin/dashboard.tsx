@@ -6,6 +6,7 @@ import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowRight, BadgeCheck, Building2, Check, Clock, Loader2, MapPin, MessageSquareText, Star, Users } from 'lucide-react';
 import { useState, type ComponentType, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface Stats {
     shops: number;
@@ -43,63 +44,64 @@ interface DashboardProps {
     byProvince: { name: string; total: number }[];
 }
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Dashboard', href: '/admin/dashboard' }];
-
 export default function Dashboard({ stats, pendingShops, recentReviews, byProvince }: DashboardProps) {
+    const { t } = useTranslation();
+    const breadcrumbs: BreadcrumbItem[] = [{ title: t('dashboard'), href: '/admin/dashboard' }];
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Dashboard" />
+            <Head title={t('dashboard')} />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <header className="flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <p className="text-xs font-semibold tracking-[0.2em] text-brand-strong uppercase dark:text-brand">Overview</p>
-                        <h1 className="font-display text-3xl font-bold uppercase md:text-4xl">Dashboard</h1>
+                        <p className="text-xs font-semibold tracking-[0.2em] text-brand-strong uppercase dark:text-brand">{t('as_overview')}</p>
+                        <h1 className="font-display text-3xl font-bold uppercase md:text-4xl">{t('dashboard')}</h1>
                     </div>
                     <Link
                         href="/admin/businesses"
                         className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                     >
                         <Building2 aria-hidden className="size-4" />
-                        Manage shops
+                        {t('as_manage_shops')}
                     </Link>
                 </header>
 
                 {/* ---------- KPIs ---------- */}
                 <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    <Kpi icon={Building2} label="Total shops" value={stats.shops} hint={`${stats.live} live on the site`} />
+                    <Kpi icon={Building2} label={t('as_total_shops')} value={stats.shops} hint={t('as_live_on_site', { count: stats.live })} />
                     <Kpi
                         icon={Clock}
-                        label="Waiting for approval"
+                        label={t('as_waiting_approval')}
                         value={stats.pending}
-                        hint={stats.pending ? 'Needs your review' : 'All caught up'}
+                        hint={stats.pending ? t('as_needs_review') : t('as_all_caught_up')}
                         tone={stats.pending ? 'warn' : 'ok'}
                     />
-                    <Kpi icon={Users} label="Users" value={stats.users} hint={`+${stats.newUsers} this month`} />
+                    <Kpi icon={Users} label={t('users')} value={stats.users} hint={t('as_new_this_month', { count: stats.newUsers })} />
                     <Kpi
                         icon={Star}
-                        label="Reviews"
+                        label={t('reviews')}
                         value={stats.reviews}
-                        hint={stats.reviews ? `${stats.avgRating.toFixed(1)} average rating` : 'No reviews yet'}
+                        hint={stats.reviews ? t('as_avg_rating', { value: stats.avgRating.toFixed(1) }) : t('as_no_reviews_yet')}
                     />
                 </section>
 
                 <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
                     {/* ---------- Approval queue ---------- */}
                     <Panel
-                        title="Approval queue"
+                        title={t('as_approval_queue')}
                         icon={BadgeCheck}
                         action={
                             <Link
                                 href="/admin/businesses"
                                 className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
                             >
-                                View all <ArrowRight aria-hidden className="size-3.5" />
+                                {t('as_view_all')} <ArrowRight aria-hidden className="size-3.5" />
                             </Link>
                         }
                     >
                         {pendingShops.length === 0 ? (
-                            <Empty icon={Check} text="No shops waiting for approval." />
+                            <Empty icon={Check} text={t('as_no_pending_shops')} />
                         ) : (
                             <ul className="divide-y divide-border">
                                 {pendingShops.map((shop) => (
@@ -110,15 +112,15 @@ export default function Dashboard({ stats, pendingShops, recentReviews, byProvin
                     </Panel>
 
                     {/* ---------- Shops by province ---------- */}
-                    <Panel title="Live shops by province" icon={MapPin}>
-                        {byProvince.length === 0 ? <Empty icon={MapPin} text="No live shops yet." /> : <ProvinceBars rows={byProvince} />}
+                    <Panel title={t('as_live_by_province')} icon={MapPin}>
+                        {byProvince.length === 0 ? <Empty icon={MapPin} text={t('as_no_live_shops')} /> : <ProvinceBars rows={byProvince} />}
                     </Panel>
                 </div>
 
                 {/* ---------- Recent reviews ---------- */}
-                <Panel title="Recent reviews" icon={MessageSquareText}>
+                <Panel title={t('as_recent_reviews')} icon={MessageSquareText}>
                     {recentReviews.length === 0 ? (
-                        <Empty icon={MessageSquareText} text="No reviews yet." />
+                        <Empty icon={MessageSquareText} text={t('as_no_reviews_yet')} />
                     ) : (
                         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                             {recentReviews.map((review) => (
@@ -199,6 +201,7 @@ function Empty({ icon: Icon, text }: { icon: ComponentType<{ className?: string 
 }
 
 function PendingRow({ shop }: { shop: PendingShop }) {
+    const { t } = useTranslation();
     const [busy, setBusy] = useState(false);
 
     const verify = () =>
@@ -222,7 +225,7 @@ function PendingRow({ shop }: { shop: PendingShop }) {
                     href={`/admin/businesses/${shop.id}`}
                     className="hidden h-9 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted sm:inline-flex"
                 >
-                    Review
+                    {t('as_review_btn')}
                 </Link>
                 <button
                     type="button"
@@ -231,7 +234,7 @@ function PendingRow({ shop }: { shop: PendingShop }) {
                     className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-semibold text-ink transition-colors hover:bg-brand-strong disabled:opacity-70"
                 >
                     {busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Check aria-hidden className="size-4" />}
-                    Verify
+                    {t('as_verify')}
                 </button>
             </div>
         </li>
@@ -259,6 +262,7 @@ function ProvinceBars({ rows }: { rows: { name: string; total: number }[] }) {
 }
 
 function ReviewCard({ review }: { review: RecentReview }) {
+    const { t } = useTranslation();
     return (
         <li className="flex flex-col gap-3 rounded-xl border border-border p-4">
             <div className="flex items-center justify-between gap-3">
@@ -273,7 +277,7 @@ function ReviewCard({ review }: { review: RecentReview }) {
                 </div>
                 <RatingStars value={review.rate} />
             </div>
-            <p className="line-clamp-3 text-sm text-muted-foreground">{review.comment || 'No comment.'}</p>
+            <p className="line-clamp-3 text-sm text-muted-foreground">{review.comment || t('as_no_comment_dot')}</p>
             {review.shop && (
                 <a
                     href={review.shop_slug ? `/tire-shops/${review.shop_slug}` : '#'}

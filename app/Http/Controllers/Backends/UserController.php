@@ -105,7 +105,7 @@ class UserController extends Controller
             }
 
             return to_route('users.index')
-                ->with('success', 'User created successfully.');
+                ->with('success', __('User created successfully.'));
         } catch (\Exception $e) {
             return redirect()->back()
                 ->with('error', $e->getMessage());
@@ -211,10 +211,10 @@ class UserController extends Controller
             cache()->forget('users');
 
             return to_route('users.index')
-                ->with('success', 'User updated successfully.');
+                ->with('success', __('User updated successfully.'));
         } catch (\Exception $e) {
             return to_route('users.index')
-                ->with('error', 'Failed to update user.');
+                ->with('error', __('Failed to update user.'));
         }
     }
 
@@ -228,10 +228,10 @@ class UserController extends Controller
         try {
             $user->delete();
             return to_route('users.index')
-                ->with('success', 'User deleted successfully.');
+                ->with('success', __('User deleted successfully.'));
         } catch (\Exception $e) {
             return to_route('users.index')
-                ->with('error', 'Failed to delete user.');
+                ->with('error', __('Failed to delete user.'));
         }
     }
 }

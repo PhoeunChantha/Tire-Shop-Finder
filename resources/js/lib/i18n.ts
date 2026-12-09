@@ -1156,6 +1156,22 @@ const resources = {
   },
 };
 
+/**
+ * Extra dictionaries, one file per area: resources/js/lib/i18n/<area>.ts exporting
+ * `default { en: {...}, km: {...} }`. Merged into `common`; keys must be unique across files.
+ */
+type Dict = { en: Record<string, string>; km: Record<string, string> };
+const modules = import.meta.glob<{ default: Dict }>('./i18n/*.ts', { eager: true });
+for (const mod of Object.values(modules)) {
+  Object.assign(resources.en.common, mod.default.en);
+  Object.assign(resources.km.common, mod.default.km);
+}
+
+// Keep <html lang> in step with the UI language (fonts + :lang(km) CSS depend on it).
+if (typeof document !== 'undefined') {
+  i18n.on('languageChanged', (lng) => document.documentElement.setAttribute('lang', lng));
+}
+
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)

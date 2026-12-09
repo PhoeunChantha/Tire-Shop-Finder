@@ -11,6 +11,7 @@ import { type BreadcrumbItem, type PaginatedData } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { Eye, EyeOff, Star, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface ReviewRow {
     id: number;
@@ -28,35 +29,35 @@ interface Props {
     counts: { all: number; hidden: number; low: number };
 }
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Dashboard', href: '/admin/dashboard' },
-    { title: 'Reviews', href: '/admin/reviews' },
-];
-
 export default function ReviewIndex({ reviews, filters, counts }: Props) {
+    const { t } = useTranslation();
+    const breadcrumbs: BreadcrumbItem[] = [
+        { title: t('dashboard'), href: '/admin/dashboard' },
+        { title: t('reviews'), href: '/admin/reviews' },
+    ];
     const [toDelete, setToDelete] = useState<ReviewRow | null>(null);
 
     const filterConfig = {
-        search: { enabled: true, placeholder: 'Search comment, user or shop…', debounce: 300 },
+        search: { enabled: true, placeholder: t('as_search_reviews'), debounce: 300 },
         perPage: { enabled: true, default: 10 },
         quickFilters: [
             {
                 type: 'select',
                 key: 'status',
-                placeholder: 'Visibility',
+                placeholder: t('as_visibility'),
                 options: [
-                    { value: '', label: 'All reviews' },
-                    { value: 'visible', label: 'Visible' },
-                    { value: 'hidden', label: 'Hidden' },
+                    { value: '', label: t('as_all_reviews') },
+                    { value: 'visible', label: t('as_visible') },
+                    { value: 'hidden', label: t('as_hidden') },
                 ],
             },
             {
                 type: 'select',
                 key: 'rate',
-                placeholder: 'Rating',
+                placeholder: t('rating'),
                 options: [
-                    { value: '', label: 'All ratings' },
-                    ...[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${n} star${n > 1 ? 's' : ''}` })),
+                    { value: '', label: t('as_all_ratings') },
+                    ...[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: t('as_n_stars', { count: n }) })),
                 ],
             },
         ],
@@ -64,8 +65,8 @@ export default function ReviewIndex({ reviews, filters, counts }: Props) {
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Reviews" />
-            <AdminPage title="Reviews" description={`${counts.all} reviews · ${counts.hidden} hidden · ${counts.low} visible with 1–2 stars`}>
+            <Head title={t('reviews')} />
+            <AdminPage title={t('reviews')} description={t('as_reviews_summary', { all: counts.all, hidden: counts.hidden, low: counts.low })}>
                 <TablePanel
                     toolbar={<DataTableFilter filters={filters} config={filterConfig} />}
                     footer={<PaginationWrapper paginatedData={reviews} />}
@@ -73,16 +74,16 @@ export default function ReviewIndex({ reviews, filters, counts }: Props) {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Review</TableHead>
-                                <TableHead className="hidden md:table-cell">Shop</TableHead>
-                                <TableHead className="hidden lg:table-cell">By</TableHead>
-                                <TableHead className="hidden sm:table-cell">Status</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
+                                <TableHead>{t('as_review')}</TableHead>
+                                <TableHead className="hidden md:table-cell">{t('as_shop')}</TableHead>
+                                <TableHead className="hidden lg:table-cell">{t('as_by')}</TableHead>
+                                <TableHead className="hidden sm:table-cell">{t('as_status')}</TableHead>
+                                <TableHead className="text-right">{t('as_actions')}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {reviews.data.length === 0 ? (
-                                <TableEmpty colSpan={5} title="No reviews found" hint="Try another search or filter." />
+                                <TableEmpty colSpan={5} title={t('as_no_reviews_found')} hint={t('as_try_another_filter')} />
                             ) : (
                                 reviews.data.map((r) => (
                                     <TableRow key={r.id} className={cn(r.is_hidden && 'bg-muted/40')}>
@@ -94,18 +95,18 @@ export default function ReviewIndex({ reviews, filters, counts }: Props) {
                                                     r.is_hidden && 'text-muted-foreground line-through',
                                                 )}
                                             >
-                                                {r.comment || <span className="text-muted-foreground italic">No comment</span>}
+                                                {r.comment || <span className="text-muted-foreground italic">{t('as_no_comment')}</span>}
                                             </p>
                                             <p className="mt-1 text-xs text-muted-foreground">
                                                 {formatDate(r.created_at ?? '')}
                                                 <span className="md:hidden"> · {r.business?.name ?? '—'}</span>
-                                                <span className="lg:hidden"> · {r.user?.name ?? 'Guest'}</span>
+                                                <span className="lg:hidden"> · {r.user?.name ?? t('as_guest')}</span>
                                             </p>
                                             <div className="mt-1 sm:hidden">
                                                 {r.is_hidden ? (
-                                                    <StatusPill tone="muted">Hidden</StatusPill>
+                                                    <StatusPill tone="muted">{t('as_hidden')}</StatusPill>
                                                 ) : (
-                                                    <StatusPill tone="ok">Visible</StatusPill>
+                                                    <StatusPill tone="ok">{t('as_visible')}</StatusPill>
                                                 )}
                                             </div>
                                         </TableCell>
@@ -125,11 +126,15 @@ export default function ReviewIndex({ reviews, filters, counts }: Props) {
                                                     <span className="block text-xs text-muted-foreground">{r.user.email}</span>
                                                 </Link>
                                             ) : (
-                                                <span className="text-muted-foreground">Guest</span>
+                                                <span className="text-muted-foreground">{t('as_guest')}</span>
                                             )}
                                         </TableCell>
                                         <TableCell className="hidden sm:table-cell">
-                                            {r.is_hidden ? <StatusPill tone="muted">Hidden</StatusPill> : <StatusPill tone="ok">Visible</StatusPill>}
+                                            {r.is_hidden ? (
+                                                <StatusPill tone="muted">{t('as_hidden')}</StatusPill>
+                                            ) : (
+                                                <StatusPill tone="ok">{t('as_visible')}</StatusPill>
+                                            )}
                                         </TableCell>
                                         <TableCell>
                                             <div className="flex items-center justify-end gap-1">
@@ -139,12 +144,12 @@ export default function ReviewIndex({ reviews, filters, counts }: Props) {
                                                     onClick={() => router.patch(route('admin.reviews.toggle', r.id), {}, { preserveScroll: true })}
                                                 >
                                                     {r.is_hidden ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
-                                                    <span className="hidden sm:inline">{r.is_hidden ? 'Show' : 'Hide'}</span>
+                                                    <span className="hidden sm:inline">{r.is_hidden ? t('as_show') : t('as_hide')}</span>
                                                 </Button>
                                                 <Button
                                                     size="icon"
                                                     variant="ghost"
-                                                    aria-label="Delete review"
+                                                    aria-label={t('as_delete_review')}
                                                     className="size-8 text-muted-foreground hover:text-destructive"
                                                     onClick={() => setToDelete(r)}
                                                 >
@@ -163,14 +168,12 @@ export default function ReviewIndex({ reviews, filters, counts }: Props) {
             <Dialog open={toDelete !== null} onOpenChange={(open) => !open && setToDelete(null)}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Delete this review?</DialogTitle>
-                        <DialogDescription>
-                            It is removed for good and the shop's rating is recalculated. To keep it but take it off the site, use Hide.
-                        </DialogDescription>
+                        <DialogTitle>{t('as_delete_review_q')}</DialogTitle>
+                        <DialogDescription>{t('as_delete_review_desc')}</DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setToDelete(null)}>
-                            Cancel
+                            {t('cancel')}
                         </Button>
                         <Button
                             variant="destructive"
@@ -182,7 +185,7 @@ export default function ReviewIndex({ reviews, filters, counts }: Props) {
                                 })
                             }
                         >
-                            Delete
+                            {t('delete')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -192,8 +195,10 @@ export default function ReviewIndex({ reviews, filters, counts }: Props) {
 }
 
 function Stars({ value }: { value: number }) {
+    const { t } = useTranslation();
+
     return (
-        <span className="inline-flex gap-0.5" aria-label={`${value} of 5 stars`}>
+        <span className="inline-flex gap-0.5" aria-label={t('as_stars_of_5', { value })}>
             {[1, 2, 3, 4, 5].map((n) => (
                 <Star key={n} className={cn('size-3.5', n <= value ? 'fill-brand text-brand' : 'text-muted-foreground/40')} />
             ))}

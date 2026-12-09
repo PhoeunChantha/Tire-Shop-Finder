@@ -82,7 +82,7 @@ class VillageController extends Controller
         ]);
 
         return to_route('villages.index')
-            ->with('success', 'Village created successfully.');
+            ->with('success', __('Village created successfully.'));
     }
 
     /**
@@ -136,7 +136,7 @@ class VillageController extends Controller
         ]);
 
         return to_route('villages.index')
-            ->with('success', 'Village updated successfully.');
+            ->with('success', __('Village updated successfully.'));
     }
 
     /**
@@ -147,7 +147,7 @@ class VillageController extends Controller
         $village->delete();
 
         return to_route('villages.index')
-            ->with('success', 'Village deleted successfully.');
+            ->with('success', __('Village deleted successfully.'));
     }
 
     /**

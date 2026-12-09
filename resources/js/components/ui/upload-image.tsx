@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import InputError from "@/components/input-error";
 import { X, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "react-i18next";
 
 interface UploadImageProps {
   id: string;
@@ -32,6 +33,7 @@ export default function UploadImage({
   maxSize = 5, // 5MB default
   required = false,
 }: UploadImageProps) {
+  const { t } = useTranslation();
   const [preview, setPreview] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState<boolean>(false);
 
@@ -47,13 +49,13 @@ export default function UploadImage({
 
     // Validate file size
     if (file.size > maxSize * 1024 * 1024) {
-      alert(`File size must be less than ${maxSize}MB`);
+      alert(t('ui_file_too_large', { mb: maxSize }));
       return;
     }
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      alert('Please select an image file');
+      alert(t('ui_select_image_file'));
       return;
     }
 
@@ -65,7 +67,7 @@ export default function UploadImage({
       setPreview(reader.result as string);
     };
     reader.readAsDataURL(file);
-  }, [onChange, maxSize]);
+  }, [onChange, maxSize, t]);
 
   /**
    * Handle input change
@@ -152,7 +154,7 @@ export default function UploadImage({
           <div className="relative">
             <img
               src={preview!}
-              alt={`${label} preview`}
+              alt={t('ui_preview_of', { label })}
               className={`mx-auto ${previewClassName}`}
             />
             <Button
@@ -165,7 +167,7 @@ export default function UploadImage({
               <X className="w-4 h-4" />
             </Button>
             <p className="text-sm text-gray-600 text-center mt-2">
-              {fileName ? `New: ${fileName}` : 'Current image'}
+              {fileName ? t('ui_new_file', { name: fileName }) : t('ui_current_image')}
             </p>
           </div>
         ) : (
@@ -174,12 +176,12 @@ export default function UploadImage({
             <div className="mt-4">
               <Label htmlFor={id} className="cursor-pointer">
                 <span className="text-sm font-medium text-blue-600 hover:text-blue-500">
-                  Click to upload
+                  {t('ui_click_to_upload')}
                 </span>
-                <span className="text-sm text-gray-500"> or drag and drop</span>
+                <span className="text-sm text-gray-500"> {t('ui_or_drag_drop')}</span>
               </Label>
               <p className="text-xs text-gray-500 mt-1">
-                PNG, JPG, GIF up to {maxSize}MB
+                {t('ui_image_types_limit', { mb: maxSize })}
               </p>
             </div>
           </div>
@@ -200,7 +202,7 @@ export default function UploadImage({
       {fileName && (
         <p className="text-sm text-green-600 flex items-center gap-1">
           <span className="inline-block w-2 h-2 bg-green-500 rounded-full"></span>
-          New file selected: {fileName}
+          {t('ui_new_file_selected', { name: fileName })}
         </p>
       )}
     </div>

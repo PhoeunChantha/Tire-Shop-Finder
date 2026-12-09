@@ -1,17 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { Head, useForm, Link } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { IconInput } from '@/components/ui/icon-input';
+import { ImageUpload } from '@/components/ui/image-upload';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ImageUpload } from '@/components/ui/image-upload';
-import { IconInput } from '@/components/ui/icon-input';
+import { Textarea } from '@/components/ui/textarea';
+import AppLayout from '@/layouts/app-layout';
 import { Business } from '@/types';
-import { Building, Plus, Trash2, Wrench, Globe, Image } from 'lucide-react';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { Building, Globe, Plus, Trash2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface AdminServiceCreateProps {
     business: Business;
@@ -35,31 +36,34 @@ interface ServiceFormData {
 }
 
 export default function AdminServiceCreate({ business }: AdminServiceCreateProps) {
+    const { t } = useTranslation();
     const [activeLanguage, setActiveLanguage] = useState<'en' | 'km'>('en');
     const [services, setServices] = useState<ServiceFormData[]>([
-        { 
-            name: '', 
-            price: '', 
-            descriptions: '', 
+        {
+            name: '',
+            price: '',
+            descriptions: '',
             name_translations: { en: '', km: '' },
             descriptions_translations: { en: '', km: '' },
             status: true,
             image: null,
-            icon: null
-        }
+            icon: null,
+        },
     ]);
 
     const { setData, post, processing, errors } = useForm({
-        services: [{ 
-            name: '', 
-            price: '', 
-            descriptions: '', 
-            name_translations: { en: '', km: '' },
-            descriptions_translations: { en: '', km: '' },
-            status: true,
-            image: null,
-            icon: null
-        }]
+        services: [
+            {
+                name: '',
+                price: '',
+                descriptions: '',
+                name_translations: { en: '', km: '' },
+                descriptions_translations: { en: '', km: '' },
+                status: true,
+                image: null,
+                icon: null,
+            },
+        ],
     });
 
     // Sync services state with form data on initial load
@@ -71,22 +75,25 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
         const newServices = [...services];
         newServices[index] = { ...newServices[index], [field]: value };
         setServices(newServices);
-        
+
         // Update the Inertia form data
         setData('services', newServices);
     };
 
     const addService = () => {
-        const newServices = [...services, { 
-            name: '', 
-            price: '', 
-            descriptions: '', 
-            name_translations: { en: '', km: '' },
-            descriptions_translations: { en: '', km: '' },
-            status: true,
-            image: null,
-            icon: null
-        }];
+        const newServices = [
+            ...services,
+            {
+                name: '',
+                price: '',
+                descriptions: '',
+                name_translations: { en: '', km: '' },
+                descriptions_translations: { en: '', km: '' },
+                status: true,
+                image: null,
+                icon: null,
+            },
+        ];
         setServices(newServices);
         setData('services', newServices);
     };
@@ -101,49 +108,45 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        
+
         // Filter out empty services
-        const validServices = services.filter(service => 
-            service.name.trim() !== '' && service.price.trim() !== ''
-        );
+        const validServices = services.filter((service) => service.name.trim() !== '' && service.price.trim() !== '');
 
         if (validServices.length === 0) {
             return;
         }
-        
+
         // Submit with filtered services
         post(route('admin.services.store', business.id), {
-            data: { services: validServices }
+            data: { services: validServices },
         });
     };
 
     return (
         <AppLayout>
-            <Head title={`Add Services - ${business.name}`} />
-            
-            <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4 overflow-x-auto">
+            <Head title={t('as_add_services_title', { business: business.name })} />
+
+            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
-                            <Building className="w-5 h-5" />
-                            Business: {business.name}
+                            <Building className="h-5 w-5" />
+                            {t('as_business_label', { name: business.name })}
                         </CardTitle>
-                        <div className="text-sm text-muted-foreground">
-                            Add services and pricing for this tire shop business.
-                        </div>
+                        <div className="text-sm text-muted-foreground">{t('as_add_services_desc')}</div>
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={handleSubmit} className="space-y-8">
                             {/* Services Section */}
                             <div className="space-y-4">
-                                <div className="flex items-center gap-2 pb-2 border-b">
-                                    <Globe className="w-5 h-5" />
-                                    <h3 className="text-lg font-medium">Services & Pricing</h3>
+                                <div className="flex items-center gap-2 border-b pb-2">
+                                    <Globe className="h-5 w-5" />
+                                    <h3 className="text-lg font-medium">{t('as_services_pricing')}</h3>
                                 </div>
-                                
+
                                 {/* Language Tabs */}
                                 <Tabs value={activeLanguage} onValueChange={(value) => setActiveLanguage(value as 'en' | 'km')}>
-                                    <TabsList className="grid w-full grid-cols-2 mb-6 max-w-md">
+                                    <TabsList className="mb-6 grid w-full max-w-md grid-cols-2">
                                         <TabsTrigger value="en" className="flex items-center gap-2">
                                             <span>🇺🇸</span>
                                             <span>English</span>
@@ -157,28 +160,21 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
                                     {/* English Tab */}
                                     <TabsContent value="en" className="space-y-6">
                                         {services.map((service, index) => (
-                                            <div key={index} className="border rounded-lg p-6 space-y-4 bg-gray-50">
+                                            <div key={index} className="space-y-4 rounded-lg border bg-gray-50 p-6">
                                                 <div className="flex items-center justify-between">
-                                                    <h4 className="text-lg font-medium text-gray-900">
-                                                        Service #{index + 1} (English)
-                                                    </h4>
+                                                    <h4 className="text-lg font-medium text-gray-900">{t('as_service_n_en', { n: index + 1 })}</h4>
                                                     {services.length > 1 && (
-                                                        <Button
-                                                            type="button"
-                                                            variant="destructive"
-                                                            size="sm"
-                                                            onClick={() => removeService(index)}
-                                                        >
-                                                            <Trash2 className="w-4 h-4 mr-1" />
-                                                            Remove
+                                                        <Button type="button" variant="destructive" size="sm" onClick={() => removeService(index)}>
+                                                            <Trash2 className="mr-1 h-4 w-4" />
+                                                            {t('remove')}
                                                         </Button>
                                                     )}
                                                 </div>
 
-                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                                                     <div className="space-y-2">
                                                         <Label htmlFor={`service-name-en-${index}`}>
-                                                            Service Name (English) <span className="text-red-500">*</span>
+                                                            {t('as_service_name_en')} <span className="text-red-500">*</span>
                                                         </Label>
                                                         <Input
                                                             id={`service-name-en-${index}`}
@@ -190,22 +186,28 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
                                                                 newServices[index] = {
                                                                     ...newServices[index],
                                                                     name_translations: { ...newServices[index].name_translations, en: value },
-                                                                    name: value // Also update main field
+                                                                    name: value, // Also update main field
                                                                 };
                                                                 setServices(newServices);
                                                                 setData('services', newServices);
                                                             }}
                                                             placeholder="e.g., Tire Installation, Wheel Balancing"
-                                                            className={errors[`services.${index}.name_translations.en`] || errors[`services.${index}.name`] ? 'border-red-500' : ''}
+                                                            className={
+                                                                errors[`services.${index}.name_translations.en`] || errors[`services.${index}.name`]
+                                                                    ? 'border-red-500'
+                                                                    : ''
+                                                            }
                                                         />
                                                         {(errors[`services.${index}.name_translations.en`] || errors[`services.${index}.name`]) && (
-                                                            <p className="text-sm text-red-500">{errors[`services.${index}.name_translations.en`] || errors[`services.${index}.name`]}</p>
+                                                            <p className="text-sm text-red-500">
+                                                                {errors[`services.${index}.name_translations.en`] || errors[`services.${index}.name`]}
+                                                            </p>
                                                         )}
                                                     </div>
 
                                                     <div className="space-y-2">
                                                         <Label htmlFor={`service-price-${index}`}>
-                                                            Price (USD) <span className="text-red-500">*</span>
+                                                            {t('as_price_usd')} <span className="text-red-500">*</span>
                                                         </Label>
                                                         <Input
                                                             id={`service-price-${index}`}
@@ -223,11 +225,11 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
                                                     </div>
                                                 </div>
 
-                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                                                     {/* Service Image */}
                                                     <div className="space-y-2">
                                                         <ImageUpload
-                                                            label="Service Image"
+                                                            label={t('as_service_image')}
                                                             value={service.image}
                                                             onChange={(file, url) => {
                                                                 const newServices = [...services];
@@ -242,14 +244,14 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
                                                                 setData('services', newServices);
                                                             }}
                                                             error={errors[`services.${index}.image`]}
-                                                            placeholder="Upload service image or enter URL"
+                                                            placeholder={t('as_service_image_placeholder')}
                                                         />
                                                     </div>
 
                                                     {/* Service Icon */}
                                                     <div className="space-y-2">
                                                         <IconInput
-                                                            label="Service Icon"
+                                                            label={t('as_service_icon')}
                                                             value={service.icon || ''}
                                                             onChange={(iconName) => {
                                                                 const newServices = [...services];
@@ -264,7 +266,7 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
                                                 </div>
 
                                                 <div className="space-y-2">
-                                                    <Label htmlFor={`service-desc-en-${index}`}>Service Description (English)</Label>
+                                                    <Label htmlFor={`service-desc-en-${index}`}>{t('as_service_desc_en')}</Label>
                                                     <Textarea
                                                         id={`service-desc-en-${index}`}
                                                         value={service.descriptions_translations.en}
@@ -273,27 +275,37 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
                                                             const newServices = [...services];
                                                             newServices[index] = {
                                                                 ...newServices[index],
-                                                                descriptions_translations: { ...newServices[index].descriptions_translations, en: value },
-                                                                descriptions: value // Also update main field
+                                                                descriptions_translations: {
+                                                                    ...newServices[index].descriptions_translations,
+                                                                    en: value,
+                                                                },
+                                                                descriptions: value, // Also update main field
                                                             };
                                                             setServices(newServices);
                                                             setData('services', newServices);
                                                         }}
-                                                        placeholder="Describe what this service includes..."
+                                                        placeholder={t('as_service_desc_placeholder')}
                                                         rows={3}
-                                                        className={errors[`services.${index}.descriptions_translations.en`] || errors[`services.${index}.descriptions`] ? 'border-red-500' : ''}
+                                                        className={
+                                                            errors[`services.${index}.descriptions_translations.en`] ||
+                                                            errors[`services.${index}.descriptions`]
+                                                                ? 'border-red-500'
+                                                                : ''
+                                                        }
                                                     />
-                                                    {(errors[`services.${index}.descriptions_translations.en`] || errors[`services.${index}.descriptions`]) && (
-                                                        <p className="text-sm text-red-500">{errors[`services.${index}.descriptions_translations.en`] || errors[`services.${index}.descriptions`]}</p>
+                                                    {(errors[`services.${index}.descriptions_translations.en`] ||
+                                                        errors[`services.${index}.descriptions`]) && (
+                                                        <p className="text-sm text-red-500">
+                                                            {errors[`services.${index}.descriptions_translations.en`] ||
+                                                                errors[`services.${index}.descriptions`]}
+                                                        </p>
                                                     )}
                                                 </div>
 
                                                 <div className="flex items-center justify-between">
                                                     <div className="space-y-0.5">
-                                                        <Label className="text-base">Active Status</Label>
-                                                        <div className="text-sm text-muted-foreground">
-                                                            Enable or disable this service
-                                                        </div>
+                                                        <Label className="text-base">{t('as_active_status')}</Label>
+                                                        <div className="text-sm text-muted-foreground">{t('as_active_status_hint')}</div>
                                                     </div>
                                                     <Switch
                                                         checked={service.status}
@@ -307,29 +319,20 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
                                     {/* Khmer Tab */}
                                     <TabsContent value="km" className="space-y-6">
                                         {services.map((service, index) => (
-                                            <div key={index} className="border rounded-lg p-6 space-y-4 bg-gray-50">
+                                            <div key={index} className="space-y-4 rounded-lg border bg-gray-50 p-6">
                                                 <div className="flex items-center justify-between">
-                                                    <h4 className="text-lg font-medium text-gray-900">
-                                                        សេវាកម្ម #{index + 1} (ខ្មែរ)
-                                                    </h4>
+                                                    <h4 className="text-lg font-medium text-gray-900">{t('as_service_n_km', { n: index + 1 })}</h4>
                                                     {services.length > 1 && (
-                                                        <Button
-                                                            type="button"
-                                                            variant="destructive"
-                                                            size="sm"
-                                                            onClick={() => removeService(index)}
-                                                        >
-                                                            <Trash2 className="w-4 h-4 mr-1" />
-                                                            លុបចេញ
+                                                        <Button type="button" variant="destructive" size="sm" onClick={() => removeService(index)}>
+                                                            <Trash2 className="mr-1 h-4 w-4" />
+                                                            {t('remove')}
                                                         </Button>
                                                     )}
                                                 </div>
 
                                                 <div className="space-y-4">
                                                     <div className="space-y-2">
-                                                        <Label htmlFor={`service-name-km-${index}`}>
-                                                            ឈ្មោះសេវាកម្ម (ខ្មែរ)
-                                                        </Label>
+                                                        <Label htmlFor={`service-name-km-${index}`}>{t('as_service_name_km')}</Label>
                                                         <Input
                                                             id={`service-name-km-${index}`}
                                                             type="text"
@@ -339,7 +342,7 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
                                                                 const newServices = [...services];
                                                                 newServices[index] = {
                                                                     ...newServices[index],
-                                                                    name_translations: { ...newServices[index].name_translations, km: value }
+                                                                    name_translations: { ...newServices[index].name_translations, km: value },
                                                                 };
                                                                 setServices(newServices);
                                                                 setData('services', newServices);
@@ -353,7 +356,7 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
                                                     </div>
 
                                                     <div className="space-y-2">
-                                                        <Label htmlFor={`service-desc-km-${index}`}>ការពិពណ៌នាសេវាកម្ម (ខ្មែរ)</Label>
+                                                        <Label htmlFor={`service-desc-km-${index}`}>{t('as_service_desc_km')}</Label>
                                                         <Textarea
                                                             id={`service-desc-km-${index}`}
                                                             value={service.descriptions_translations.km}
@@ -362,17 +365,24 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
                                                                 const newServices = [...services];
                                                                 newServices[index] = {
                                                                     ...newServices[index],
-                                                                    descriptions_translations: { ...newServices[index].descriptions_translations, km: value }
+                                                                    descriptions_translations: {
+                                                                        ...newServices[index].descriptions_translations,
+                                                                        km: value,
+                                                                    },
                                                                 };
                                                                 setServices(newServices);
                                                                 setData('services', newServices);
                                                             }}
                                                             placeholder="ពិពណ៌នាអំពីអ្វីដែលសេវាកម្មនេះរួមបញ្ចូល..."
                                                             rows={3}
-                                                            className={errors[`services.${index}.descriptions_translations.km`] ? 'border-red-500' : ''}
+                                                            className={
+                                                                errors[`services.${index}.descriptions_translations.km`] ? 'border-red-500' : ''
+                                                            }
                                                         />
                                                         {errors[`services.${index}.descriptions_translations.km`] && (
-                                                            <p className="text-sm text-red-500">{errors[`services.${index}.descriptions_translations.km`]}</p>
+                                                            <p className="text-sm text-red-500">
+                                                                {errors[`services.${index}.descriptions_translations.km`]}
+                                                            </p>
                                                         )}
                                                     </div>
                                                 </div>
@@ -382,26 +392,21 @@ export default function AdminServiceCreate({ business }: AdminServiceCreateProps
                                 </Tabs>
 
                                 <div className="flex justify-center">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={addService}
-                                        className="flex items-center gap-2"
-                                    >
-                                        <Plus className="w-4 h-4" />
-                                        Add Another Service
+                                    <Button type="button" variant="outline" onClick={addService} className="flex items-center gap-2">
+                                        <Plus className="h-4 w-4" />
+                                        {t('as_add_another_service')}
                                     </Button>
                                 </div>
                             </div>
 
-                            <div className="flex justify-end space-x-4 pt-6 border-t">
+                            <div className="flex justify-end space-x-4 border-t pt-6">
                                 <Link href={route('businesses.index')}>
                                     <Button type="button" variant="outline">
-                                        Skip for Now
+                                        {t('as_skip_for_now')}
                                     </Button>
                                 </Link>
                                 <Button type="submit" disabled={processing} size="lg">
-                                    {processing ? 'Adding Services...' : 'Add Services'}
+                                    {processing ? t('as_adding_services') : t('as_add_services')}
                                 </Button>
                             </div>
                         </form>

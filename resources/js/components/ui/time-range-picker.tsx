@@ -2,6 +2,7 @@ import React from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface TimeRangePickerProps {
   startTime: string;
@@ -24,12 +25,13 @@ export function TimeRangePicker({
   startError,
   endError
 }: TimeRangePickerProps) {
+  const { t } = useTranslation();
   return (
     <div className={cn("space-y-2", className)}>
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="start-time" className="text-sm font-medium">
-            Opening Time
+            {t('ui_opening_time')}
           </Label>
           <Input
             id="start-time"
@@ -46,7 +48,7 @@ export function TimeRangePicker({
         
         <div className="space-y-2">
           <Label htmlFor="end-time" className="text-sm font-medium">
-            Closing Time
+            {t('ui_closing_time')}
           </Label>
           <Input
             id="end-time"
@@ -64,7 +66,7 @@ export function TimeRangePicker({
       
       {(startTime && endTime) && (
         <div className="text-sm text-gray-600 mt-2">
-          Business hours: {formatTime(startTime)} - {formatTime(endTime)}
+          {t('ui_business_hours_range', { start: formatTime(startTime), end: formatTime(endTime) })}
         </div>
       )}
     </div>

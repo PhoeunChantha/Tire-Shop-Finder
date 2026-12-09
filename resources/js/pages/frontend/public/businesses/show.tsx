@@ -58,7 +58,7 @@ export default function ShopShow({ business: shop, nearbyBusinesses }: ShowProps
 
             <div className="site-container pt-6 pb-28 md:pt-8 lg:pb-20">
                 {/* Breadcrumb */}
-                <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1.5 text-sm text-ink-muted">
+                <nav aria-label={t('au_breadcrumb')} className="mb-6 flex items-center gap-1.5 text-sm text-ink-muted">
                     <Link href="/tire-shops" className="hover:text-ink">
                         {t('find_tire_shops')}
                     </Link>

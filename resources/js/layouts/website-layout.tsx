@@ -6,6 +6,7 @@ import useBusinessSettings, { type BusinessSettings } from '@/hooks/use-business
 import { useTranslation as useLaravelTranslation } from '@/hooks/useTranslation';
 import { Head } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface WebsiteLayoutProps {
     children: ReactNode;
@@ -15,6 +16,7 @@ interface WebsiteLayoutProps {
 
 export default function WebsiteLayout({ children, title, businessSettings }: WebsiteLayoutProps) {
     useLightOnlyTheme();
+    const { t } = useTranslation();
     const { locale } = useLaravelTranslation();
     const { businessData, getBusinessName, getWebsiteDescription } = useBusinessSettings(businessSettings);
     const name = getBusinessName(locale);
@@ -23,7 +25,7 @@ export default function WebsiteLayout({ children, title, businessSettings }: Web
         <div className="site flex min-h-screen flex-col bg-paper text-ink">
             {title && <Head title={title} />}
             <a href="#main" className="sr-only z-50 rounded-md bg-ink px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
-                Skip to content
+                {t('au_skip_to_content')}
             </a>
 
             <SiteHeader name={name} logo={businessData.systemLogo} />

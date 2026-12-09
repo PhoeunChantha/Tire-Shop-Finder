@@ -11,6 +11,7 @@ import { type PaginatedData } from '@/types';
 import { Link, router } from '@inertiajs/react';
 import { ArrowDown, ArrowUp, ImageIcon, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface Banner {
     id: number;
@@ -45,6 +46,7 @@ interface BannersTableProps {
 }
 
 export default function BannersTable({ banners, filters }: BannersTableProps) {
+    const { t } = useTranslation();
     const [deleteModal, setDeleteModal] = useState({
         open: false,
         banner: null as Banner | null,
@@ -79,23 +81,23 @@ export default function BannersTable({ banners, filters }: BannersTableProps) {
     const getBannerActions = (banner: Banner) => [
         {
             key: 'view',
-            label: 'View',
+            label: t('ap_view'),
             href: route('banners.show', banner.id),
         },
         {
             key: 'edit',
-            label: 'Edit',
+            label: t('ap_edit'),
             href: route('banners.edit', banner.id),
         },
         {
             key: banner.is_active ? 'deactivate' : 'activate',
-            label: banner.is_active ? 'Deactivate' : 'Activate',
+            label: banner.is_active ? t('ap_deactivate') : t('ap_activate'),
             onClick: () => toggleStatus(banner.id, banner.is_active),
             className: banner.is_active ? 'text-orange-600' : 'text-green-600',
         },
         {
             key: 'delete',
-            label: 'Delete',
+            label: t('ap_delete'),
             onClick: () => handleDeleteClick(banner),
             className: 'text-red-600',
         },
@@ -104,7 +106,7 @@ export default function BannersTable({ banners, filters }: BannersTableProps) {
     const filterConfig = {
         search: {
             enabled: true,
-            placeholder: 'Search banners...',
+            placeholder: t('ap_search_banners'),
             debounce: 300,
         },
         perPage: {
@@ -115,11 +117,11 @@ export default function BannersTable({ banners, filters }: BannersTableProps) {
             {
                 type: 'select',
                 key: 'status',
-                placeholder: 'Filter by Status',
+                placeholder: t('ap_filter_by_status'),
                 options: [
-                    { value: '', label: 'All Banners' },
-                    { value: 'active', label: 'Active' },
-                    { value: 'inactive', label: 'Inactive' },
+                    { value: '', label: t('ap_all_banners') },
+                    { value: 'active', label: t('ap_active') },
+                    { value: 'inactive', label: t('ap_inactive') },
                 ],
             },
         ],
@@ -155,13 +157,13 @@ export default function BannersTable({ banners, filters }: BannersTableProps) {
     return (
         <>
             <AdminPage
-                title="Banners"
-                description="Hero slides shown on the public homepage"
+                title={t('ap_banners')}
+                description={t('ap_banners_description')}
                 action={
                     <Button asChild>
                         <Link href={route('banners.create')}>
                             <Plus className="size-4" />
-                            Add banner
+                            {t('ap_add_banner')}
                         </Link>
                     </Button>
                 }
@@ -173,16 +175,16 @@ export default function BannersTable({ banners, filters }: BannersTableProps) {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Banner</TableHead>
-                                <TableHead className="hidden lg:table-cell">Status</TableHead>
-                                <TableHead className="hidden sm:table-cell">Order</TableHead>
-                                <TableHead className="hidden xl:table-cell">Created</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
+                                <TableHead>{t('ap_banner')}</TableHead>
+                                <TableHead className="hidden lg:table-cell">{t('ap_status')}</TableHead>
+                                <TableHead className="hidden sm:table-cell">{t('ap_order')}</TableHead>
+                                <TableHead className="hidden xl:table-cell">{t('ap_created')}</TableHead>
+                                <TableHead className="text-right">{t('ap_actions')}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {banners.data.length === 0 ? (
-                                <TableEmpty colSpan={5} title="No banners" hint="Add a banner to show it on the homepage." />
+                                <TableEmpty colSpan={5} title={t('ap_no_banners')} hint={t('ap_no_banners_hint')} />
                             ) : (
                                 banners.data.map((banner) => (
                                     <TableRow key={banner.id}>
@@ -205,20 +207,24 @@ export default function BannersTable({ banners, filters }: BannersTableProps) {
                                                     <p className="max-w-80 truncate text-xs text-muted-foreground">{banner.descriptions}</p>
                                                     <div className="mt-1 lg:hidden">
                                                         {banner.is_active ? (
-                                                            <StatusPill tone="ok">Active</StatusPill>
+                                                            <StatusPill tone="ok">{t('ap_active')}</StatusPill>
                                                         ) : (
-                                                            <StatusPill tone="muted">Inactive</StatusPill>
+                                                            <StatusPill tone="muted">{t('ap_inactive')}</StatusPill>
                                                         )}
                                                     </div>
                                                 </div>
                                             </div>
                                         </TableCell>
                                         <TableCell className="hidden lg:table-cell">
-                                            <button type="button" onClick={() => toggleStatus(banner.id, banner.is_active)} title="Toggle status">
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleStatus(banner.id, banner.is_active)}
+                                                title={t('ap_toggle_status')}
+                                            >
                                                 {banner.is_active ? (
-                                                    <StatusPill tone="ok">Active</StatusPill>
+                                                    <StatusPill tone="ok">{t('ap_active')}</StatusPill>
                                                 ) : (
-                                                    <StatusPill tone="muted">Inactive</StatusPill>
+                                                    <StatusPill tone="muted">{t('ap_inactive')}</StatusPill>
                                                 )}
                                             </button>
                                         </TableCell>
@@ -230,7 +236,7 @@ export default function BannersTable({ banners, filters }: BannersTableProps) {
                                                     size="icon"
                                                     className="size-7"
                                                     onClick={() => handleSortOrderChange(banner.id, 'up')}
-                                                    aria-label="Move up"
+                                                    aria-label={t('ap_move_up')}
                                                 >
                                                     <ArrowUp className="size-3.5" />
                                                 </Button>
@@ -239,7 +245,7 @@ export default function BannersTable({ banners, filters }: BannersTableProps) {
                                                     size="icon"
                                                     className="size-7"
                                                     onClick={() => handleSortOrderChange(banner.id, 'down')}
-                                                    aria-label="Move down"
+                                                    aria-label={t('ap_move_down')}
                                                 >
                                                     <ArrowDown className="size-3.5" />
                                                 </Button>
@@ -266,10 +272,10 @@ export default function BannersTable({ banners, filters }: BannersTableProps) {
                 open={deleteModal.open}
                 setOpen={(open) => setDeleteModal((prev) => ({ ...prev, open }))}
                 onConfirm={handleDeleteConfirm}
-                title="Delete Banner"
-                description="Are you sure you want to delete this banner? This action cannot be undone and will remove the banner from your website."
+                title={t('ap_delete_banner')}
+                description={t('ap_delete_banner_confirm')}
                 itemName={deleteModal.banner?.title || ''}
-                confirmText="Delete Banner"
+                confirmText={t('ap_delete_banner')}
                 processing={deleteModal.processing}
             />
         </>

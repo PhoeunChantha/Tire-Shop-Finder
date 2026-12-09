@@ -24,6 +24,7 @@ import {
     type LucideIcon,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
     business: {
@@ -51,6 +52,7 @@ interface Props {
 }
 
 export default function BusinessShow({ business: b }: Props) {
+    const { t } = useTranslation();
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const hasCoords = Boolean(b.latitude && b.longitude);
@@ -63,13 +65,13 @@ export default function BusinessShow({ business: b }: Props) {
     return (
         <AppLayout
             breadcrumbs={[
-                { title: 'Businesses', href: '/admin/businesses' },
+                { title: t('businesses'), href: '/admin/businesses' },
                 { title: b.name, href: `/admin/businesses/${b.id}` },
             ]}
         >
             <Head title={b.name} />
             <AdminPage
-                eyebrow="Shop"
+                eyebrow={t('as_shop')}
                 title={b.name}
                 action={
                     <>
@@ -80,7 +82,7 @@ export default function BusinessShow({ business: b }: Props) {
                                 onClick={() => router.patch(route('businesses.reject', b.id), {}, { preserveScroll: true })}
                             >
                                 <X className="size-4" />
-                                Revoke
+                                {t('as_revoke')}
                             </Button>
                         ) : (
                             <Button
@@ -88,21 +90,25 @@ export default function BusinessShow({ business: b }: Props) {
                                 onClick={() => router.patch(route('businesses.verify', b.id), {}, { preserveScroll: true })}
                             >
                                 <Check className="size-4" />
-                                Verify
+                                {t('as_verify')}
                             </Button>
                         )}
                         <Button asChild>
                             <Link href={`/admin/businesses/${b.id}/edit`}>
                                 <Pencil className="size-4" />
-                                Edit
+                                {t('edit')}
                             </Link>
                         </Button>
                     </>
                 }
             >
                 <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                    {b.is_vierify ? <StatusPill tone="ok">Verified</StatusPill> : <StatusPill tone="warn">Pending review</StatusPill>}
-                    {b.status ? <StatusPill tone="ok">Visible on site</StatusPill> : <StatusPill tone="muted">Hidden</StatusPill>}
+                    {b.is_vierify ? (
+                        <StatusPill tone="ok">{t('as_verified')}</StatusPill>
+                    ) : (
+                        <StatusPill tone="warn">{t('as_pending_review')}</StatusPill>
+                    )}
+                    {b.status ? <StatusPill tone="ok">{t('as_visible_on_site')}</StatusPill> : <StatusPill tone="muted">{t('as_hidden')}</StatusPill>}
                     {b.reviews_count > 0 && (
                         <span className="inline-flex items-center gap-1.5">
                             <RatingStars value={b.rating} />
@@ -116,7 +122,7 @@ export default function BusinessShow({ business: b }: Props) {
                             rel="noreferrer"
                             className="inline-flex items-center gap-1 font-medium hover:text-foreground"
                         >
-                            View on site <ExternalLink className="size-3.5" />
+                            {t('as_view_on_site')} <ExternalLink className="size-3.5" />
                         </a>
                     )}
                 </div>
@@ -125,26 +131,26 @@ export default function BusinessShow({ business: b }: Props) {
                     <div className="space-y-6">
                         <ShopGallery images={b.images.length ? b.images : [null]} name={b.name} />
 
-                        <Panel icon={MessageSquareText} title="About">
+                        <Panel icon={MessageSquareText} title={t('as_about')}>
                             <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
-                                {b.descriptions || 'No description yet.'}
+                                {b.descriptions || t('as_no_description_yet')}
                             </p>
                         </Panel>
 
                         <Panel
                             icon={Wrench}
-                            title={`Services (${b.services.length})`}
+                            title={t('as_services_count', { count: b.services.length })}
                             action={
                                 <Button size="sm" variant="outline" asChild>
                                     <Link href={route('admin.services.create', b.id)}>
                                         <Plus className="size-4" />
-                                        Add
+                                        {t('as_add')}
                                     </Link>
                                 </Button>
                             }
                         >
                             {b.services.length === 0 ? (
-                                <Empty text="No services yet." />
+                                <Empty text={t('as_no_services_yet')} />
                             ) : (
                                 <ul className="divide-y divide-border">
                                     {b.services.map((s) => (
@@ -152,14 +158,14 @@ export default function BusinessShow({ business: b }: Props) {
                                             <div className="min-w-0 flex-1">
                                                 <p className="flex items-center gap-2 font-semibold">
                                                     <span className="truncate">{s.name}</span>
-                                                    {!s.status && <StatusPill tone="muted">Hidden</StatusPill>}
+                                                    {!s.status && <StatusPill tone="muted">{t('as_hidden')}</StatusPill>}
                                                 </p>
                                                 {s.descriptions && <p className="truncate text-xs text-muted-foreground">{s.descriptions}</p>}
                                             </div>
                                             <span className="font-display text-lg font-bold tabular-nums">{formatPrice(s.price) ?? '—'}</span>
                                             <Link
                                                 href={route('admin.services.edit', s.id)}
-                                                aria-label={`Edit ${s.name}`}
+                                                aria-label={t('as_edit_name', { name: s.name })}
                                                 className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
                                             >
                                                 <Pencil className="size-4" />
@@ -170,9 +176,9 @@ export default function BusinessShow({ business: b }: Props) {
                             )}
                         </Panel>
 
-                        <Panel icon={MessageSquareText} title={`Latest reviews (${b.reviews_count})`}>
+                        <Panel icon={MessageSquareText} title={t('as_latest_reviews', { count: b.reviews_count })}>
                             {b.reviews.length === 0 ? (
-                                <Empty text="No reviews yet." />
+                                <Empty text={t('as_no_reviews_yet')} />
                             ) : (
                                 <ul className="divide-y divide-border">
                                     {b.reviews.map((r) => (
@@ -185,7 +191,7 @@ export default function BusinessShow({ business: b }: Props) {
                                                     <p className="text-sm font-semibold">{r.author}</p>
                                                     <RatingStars value={r.rate} />
                                                 </div>
-                                                <p className="text-sm text-muted-foreground">{r.comment || 'No comment.'}</p>
+                                                <p className="text-sm text-muted-foreground">{r.comment || t('as_no_comment_dot')}</p>
                                                 {r.created_at && <p className="mt-0.5 text-xs text-muted-foreground">{formatDate(r.created_at)}</p>}
                                             </div>
                                         </li>
@@ -197,7 +203,7 @@ export default function BusinessShow({ business: b }: Props) {
 
                     {/* ---------- Sidebar ---------- */}
                     <aside className="space-y-6">
-                        <Panel icon={UserIcon} title="Owner">
+                        <Panel icon={UserIcon} title={t('as_owner')}>
                             {b.owner ? (
                                 <div className="space-y-3">
                                     <Link href={`/admin/users/${b.owner.id}`} className="flex items-center gap-3 hover:underline">
@@ -225,16 +231,16 @@ export default function BusinessShow({ business: b }: Props) {
                                     )}
                                 </div>
                             ) : (
-                                <Empty text="No owner." />
+                                <Empty text={t('as_no_owner')} />
                             )}
                         </Panel>
 
-                        <Panel icon={MapPin} title="Location & hours">
+                        <Panel icon={MapPin} title={t('as_location_hours')}>
                             <dl className="space-y-3 text-sm">
-                                <Info icon={MapPin} label="Address">
+                                <Info icon={MapPin} label={t('address')}>
                                     {b.address}
                                 </Info>
-                                <Info icon={Clock} label="Opening hours">
+                                <Info icon={Clock} label={t('as_opening_hours')}>
                                     {b.formatted_hours}
                                 </Info>
                             </dl>
@@ -242,22 +248,22 @@ export default function BusinessShow({ business: b }: Props) {
                                 <Button variant="outline" className="mt-4 w-full" asChild>
                                     <a href={mapsUrl.place(b.latitude!, b.longitude!)} target="_blank" rel="noreferrer">
                                         <MapPin className="size-4" />
-                                        Open in Google Maps
+                                        {t('as_open_google_maps')}
                                     </a>
                                 </Button>
                             )}
                         </Panel>
 
-                        <Panel icon={Search} title="Search preview">
+                        <Panel icon={Search} title={t('as_search_preview')}>
                             <p className="truncate text-xs text-muted-foreground">/tire-shops/{b.slug}</p>
                             <p className="truncate text-base text-[#1a0dab] dark:text-[#8ab4f8]">{b.seo_title}</p>
                             <p className="line-clamp-3 text-sm text-muted-foreground">{b.seo_description}</p>
-                            <p className="mt-2 text-xs text-muted-foreground">Generated from the name, description and cover photo.</p>
+                            <p className="mt-2 text-xs text-muted-foreground">{t('as_search_preview_hint')}</p>
                         </Panel>
 
                         <div className="space-y-1 px-1 text-xs text-muted-foreground">
-                            {b.created_at && <p>Created {formatDate(b.created_at)}</p>}
-                            {b.updated_at && <p>Last updated {formatDate(b.updated_at)}</p>}
+                            {b.created_at && <p>{t('as_created_on', { date: formatDate(b.created_at) })}</p>}
+                            {b.updated_at && <p>{t('as_last_updated', { date: formatDate(b.updated_at) })}</p>}
                         </div>
 
                         <Button
@@ -266,7 +272,7 @@ export default function BusinessShow({ business: b }: Props) {
                             onClick={() => setDeleteOpen(true)}
                         >
                             <Trash2 className="size-4" />
-                            Delete shop
+                            {t('as_delete_shop')}
                         </Button>
                     </aside>
                 </div>
@@ -276,10 +282,10 @@ export default function BusinessShow({ business: b }: Props) {
                 open={deleteOpen}
                 setOpen={setDeleteOpen}
                 onConfirm={destroy}
-                title="Delete shop"
-                description="This permanently removes the shop listing. This cannot be undone."
+                title={t('as_delete_shop')}
+                description={t('as_delete_shop_desc')}
                 itemName={b.name}
-                confirmText="Delete shop"
+                confirmText={t('as_delete_shop')}
                 processing={deleting}
             />
         </AppLayout>

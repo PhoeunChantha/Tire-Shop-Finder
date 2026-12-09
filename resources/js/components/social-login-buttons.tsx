@@ -1,18 +1,19 @@
-import React from 'react';
 import { Button } from '@/components/ui/button';
 import useBusinessSettings from '@/hooks/use-business-settings';
+import { useTranslation } from 'react-i18next';
 
 interface SocialLoginButtonsProps {
     className?: string;
 }
 
-export default function SocialLoginButtons({ className = "" }: SocialLoginButtonsProps) {
+export default function SocialLoginButtons({ className = '' }: SocialLoginButtonsProps) {
     const { businessData, getSetting } = useBusinessSettings();
-    
+    const { t } = useTranslation();
+
     // Check if social login providers are enabled
     const isGoogleEnabled = getSetting('google_login_status') === 'enabled';
     const isFacebookEnabled = getSetting('facebook_login_status') === 'enabled';
-    
+
     // If no social login providers are enabled, don't render anything
     if (!isGoogleEnabled && !isFacebookEnabled) {
         return null;
@@ -33,19 +34,14 @@ export default function SocialLoginButtons({ className = "" }: SocialLoginButton
                     <span className="w-full border-t" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-white px-2 text-muted-foreground">Or continue with</span>
+                    <span className="bg-white px-2 text-muted-foreground">{t('au_or_continue_with')}</span>
                 </div>
             </div>
-            
+
             <div className={`grid ${gridCols} gap-3`}>
                 {/* Google Login Button - Only show if enabled */}
                 {isGoogleEnabled && (
-                    <Button
-                        variant="outline"
-                        onClick={() => handleSocialLogin('google')}
-                        className="w-full"
-                        type="button"
-                    >
+                    <Button variant="outline" onClick={() => handleSocialLogin('google')} className="w-full" type="button">
                         <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
                             <path
                                 fill="currentColor"
@@ -70,12 +66,7 @@ export default function SocialLoginButtons({ className = "" }: SocialLoginButton
 
                 {/* Facebook Login Button - Only show if enabled */}
                 {isFacebookEnabled && (
-                    <Button
-                        variant="outline"
-                        onClick={() => handleSocialLogin('facebook')}
-                        className="w-full"
-                        type="button"
-                    >
+                    <Button variant="outline" onClick={() => handleSocialLogin('facebook')} className="w-full" type="button">
                         <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
                             <path
                                 fill="currentColor"

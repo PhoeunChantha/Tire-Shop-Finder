@@ -89,7 +89,7 @@ class BusinessController extends Controller
         );
 
         return to_route('admin.services.create', $business->id)
-            ->with('success', 'Business created successfully! Now add services for this business.');
+            ->with('success', __('Business created successfully! Now add services for this business.'));
     }
 
     // API endpoints for location dropdowns
@@ -184,7 +184,7 @@ class BusinessController extends Controller
 
         $this->businessService->save($business, $request->businessData(), $request->newImages(), $request->imageOrder());
 
-        return to_route('businesses.index')->with('success', 'Business updated successfully!');
+        return to_route('businesses.index')->with('success', __('Business updated successfully!'));
     }
 
     /** Shape the shared BusinessForm expects (also used by the owner's edit page). */
@@ -222,7 +222,7 @@ class BusinessController extends Controller
         $business->delete();
 
         return to_route('businesses.index')
-            ->with('success', 'Business deleted successfully!');
+            ->with('success', __('Business deleted successfully!'));
     }
 
     public function verify(Business $business): RedirectResponse
@@ -230,7 +230,7 @@ class BusinessController extends Controller
         $this->authorize('verify', $business);
         $this->businessService->verifyBusiness($business);
 
-        return back()->with('success', 'Business verified successfully!');
+        return back()->with('success', __('Business verified successfully!'));
     }
 
     public function reject(Business $business): RedirectResponse
@@ -238,7 +238,7 @@ class BusinessController extends Controller
         $this->authorize('reject', $business);
         $this->businessService->rejectBusiness($business);
 
-        return back()->with('success', 'Business rejected successfully!');
+        return back()->with('success', __('Business rejected successfully!'));
     }
 
     private function getFilters(Request $request): array

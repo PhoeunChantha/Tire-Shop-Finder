@@ -1,5 +1,4 @@
 import { AdminPage, TablePanel } from '@/components/admin/admin-page';
-import { Shield } from 'lucide-react';
 import DefaultDataTableFilter from '@/components/DefaultDataTableFilter';
 import DeleteModal from '@/components/DeleteModal';
 import PaginationWrapper from '@/components/PaginationWrapper';
@@ -12,9 +11,12 @@ import AppLayout from '@/layouts/app-layout';
 import CreatePermissionModal from '@/pages/admin/permission/create';
 import { PermissionIndexProps } from '@/types';
 import { Head } from '@inertiajs/react';
+import { Shield } from 'lucide-react';
 import React, { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export default function Index({ permissions, filters }: PermissionIndexProps) {
+    const { t } = useTranslation();
     const {
         editingPermission,
         editModalOpen,
@@ -68,15 +70,15 @@ export default function Index({ permissions, filters }: PermissionIndexProps) {
     return (
         <AppLayout
             breadcrumbs={[
-                { title: 'Dashboard', href: '/admin/dashboard' },
-                { title: 'Permissions', href: '/admin/permissions' },
+                { title: t('dashboard'), href: '/admin/dashboard' },
+                { title: t('permissions'), href: '/admin/permissions' },
             ]}
         >
-            <Head title="Permissions" />
+            <Head title={t('permissions')} />
             <AdminPage
-                title="Permissions"
-                description="Fine-grained abilities that roles are built from"
-                action={<CreatePermissionModal triggerText="Add Permission" />}
+                title={t('permissions')}
+                description={t('ap_permissions_description')}
+                action={<CreatePermissionModal triggerText={t('ap_add_permission')} />}
             >
                 <TablePanel
                     toolbar={<DefaultDataTableFilter filters={filters || {}} config={filterConfig} />}
@@ -90,10 +92,10 @@ export default function Index({ permissions, filters }: PermissionIndexProps) {
                 open={deleteModalOpen}
                 setOpen={setDeleteModalOpen}
                 onConfirm={handleDeleteConfirm}
-                title="Delete Permission"
-                description="Are you sure you want to delete this permission? This action cannot be undone."
+                title={t('ap_delete_permission')}
+                description={t('ap_delete_permission_confirm')}
                 itemName={deletingPermission?.name}
-                confirmText="Delete Permission"
+                confirmText={t('ap_delete_permission')}
                 processing={deleting}
             />
 
@@ -103,9 +105,9 @@ export default function Index({ permissions, filters }: PermissionIndexProps) {
                         <DialogHeader>
                             <DialogTitle className="flex items-center gap-2">
                                 <Shield className="h-5 w-5" />
-                                Edit Permission: {editingPermission.name}
+                                {t('ap_edit_permission_name', { name: editingPermission.name })}
                             </DialogTitle>
-                            <DialogDescription>Update the permission details to modify access controls.</DialogDescription>
+                            <DialogDescription>{t('ap_edit_permission_desc')}</DialogDescription>
                         </DialogHeader>
 
                         <PermissionForm
@@ -113,7 +115,7 @@ export default function Index({ permissions, filters }: PermissionIndexProps) {
                             errors={editErrors}
                             processing={editProcessing}
                             onSubmit={handleEditSubmit}
-                            submitText="Update Permission"
+                            submitText={t('ap_update_permission')}
                             isEdit={true}
                             nameErrors={editNameErrors}
                             handleNameChange={editHandleNameChange}

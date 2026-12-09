@@ -65,10 +65,10 @@ class PermissionController extends Controller
                 Permission::create(['name' => $name]);
             }
             return to_route('permissions.index')
-                ->with('success', 'Permission created successfully.');
+                ->with('success', __('Permission created successfully.'));
         } catch (\Exception $e) {
             return to_route('permissions.index')
-                ->with('error', 'Failed to create permission.');
+                ->with('error', __('Failed to create permission.'));
         }
     }
 
@@ -110,10 +110,10 @@ class PermissionController extends Controller
             $permission->update(['name' => $request->name]);
 
             return to_route('permissions.index')
-                ->with('success', 'Permission updated successfully.');
+                ->with('success', __('Permission updated successfully.'));
         } catch (\Exception $e) {
             return to_route('permissions.index')
-                ->with('error', 'Failed to update permission.');
+                ->with('error', __('Failed to update permission.'));
         }
     }
 
@@ -129,16 +129,16 @@ class PermissionController extends Controller
             // Prevent deletion of critical permissions
             if ($permission->name === 'super-admin') {
                 return to_route('permissions.index')
-                    ->with('error', 'Cannot delete the super-admin permission.');
+                    ->with('error', __('Cannot delete the super-admin permission.'));
             }
 
             $permission->delete();
 
             return to_route('permissions.index')
-                ->with('success', 'Permission deleted successfully.');
+                ->with('success', __('Permission deleted successfully.'));
         } catch (\Exception $e) {
             return to_route('permissions.index')
-                ->with('error', 'Failed to delete permission.');
+                ->with('error', __('Failed to delete permission.'));
         }
     }
 }

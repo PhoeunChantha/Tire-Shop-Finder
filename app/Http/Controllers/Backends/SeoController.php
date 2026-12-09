@@ -77,7 +77,7 @@ class SeoController extends Controller
             BusinessSetting::updateOrCreate(['type' => 'seo_image'], ['value' => $newPath]);
         }
 
-        return to_route('seo.index')->with('success', 'SEO settings saved.');
+        return to_route('seo.index')->with('success', __('SEO settings saved.'));
     }
 
     /**

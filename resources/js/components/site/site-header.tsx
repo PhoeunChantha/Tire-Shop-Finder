@@ -27,7 +27,7 @@ export function SiteHeader({ name, logo }: SiteHeaderProps) {
             <div className="site-container flex h-16 items-center justify-between gap-6">
                 <SiteLogo name={name} logo={logo} />
 
-                <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+                <nav aria-label={t('au_nav_main')} className="hidden items-center gap-1 md:flex">
                     {NAV_LINKS.map((link) => {
                         const active = isActivePath(url, link.href);
                         return (
@@ -85,7 +85,7 @@ export function SiteHeader({ name, logo }: SiteHeaderProps) {
                             <div className="border-b border-line px-5 py-4">
                                 <SiteLogo name={name} logo={logo} />
                             </div>
-                            <nav aria-label="Mobile" className="flex flex-col p-3">
+                            <nav aria-label={t('au_nav_mobile')} className="flex flex-col p-3">
                                 {NAV_LINKS.map((link) => {
                                     const active = isActivePath(url, link.href);
                                     return (

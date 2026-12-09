@@ -6,6 +6,7 @@ import { formatDate } from '@/lib/format';
 import { getImageUrl } from '@/lib/imageHelper';
 import { PaginatedData, User } from '@/types';
 import { Calendar, Mail, User as UserIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface UsersTableProps {
     users: PaginatedData<User>;
@@ -20,16 +21,17 @@ interface UsersTableProps {
 }
 
 export default function UsersTable({ users, getUserActions }: UsersTableProps) {
+    const { t } = useTranslation();
     return (
         <div>
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>User</TableHead>
-                        <TableHead className="hidden xl:table-cell">Email</TableHead>
-                        <TableHead className="hidden sm:table-cell">Status</TableHead>
-                        <TableHead className="hidden lg:table-cell">Created</TableHead>
-                        <TableHead className="w-[100px] text-right">Actions</TableHead>
+                        <TableHead>{t('ap_user')}</TableHead>
+                        <TableHead className="hidden xl:table-cell">{t('ap_email')}</TableHead>
+                        <TableHead className="hidden sm:table-cell">{t('ap_status')}</TableHead>
+                        <TableHead className="hidden lg:table-cell">{t('ap_created')}</TableHead>
+                        <TableHead className="w-[100px] text-right">{t('ap_actions')}</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -49,9 +51,9 @@ export default function UsersTable({ users, getUserActions }: UsersTableProps) {
                                             <div className="max-w-48 truncate text-xs text-muted-foreground xl:hidden">{user.email}</div>
                                             <div className="mt-1 sm:hidden">
                                                 {user.email_verified_at ? (
-                                                    <StatusPill tone="ok">Verified</StatusPill>
+                                                    <StatusPill tone="ok">{t('ap_verified')}</StatusPill>
                                                 ) : (
-                                                    <StatusPill tone="muted">Unverified</StatusPill>
+                                                    <StatusPill tone="muted">{t('ap_unverified')}</StatusPill>
                                                 )}
                                             </div>
                                             {user.first_name && user.last_name && (
@@ -70,9 +72,9 @@ export default function UsersTable({ users, getUserActions }: UsersTableProps) {
                                 </TableCell>
                                 <TableCell className="hidden sm:table-cell">
                                     {user.email_verified_at ? (
-                                        <StatusPill tone="ok">Verified</StatusPill>
+                                        <StatusPill tone="ok">{t('ap_verified')}</StatusPill>
                                     ) : (
-                                        <StatusPill tone="muted">Unverified</StatusPill>
+                                        <StatusPill tone="muted">{t('ap_unverified')}</StatusPill>
                                     )}
                                 </TableCell>
                                 <TableCell className="hidden whitespace-nowrap lg:table-cell">
@@ -91,7 +93,7 @@ export default function UsersTable({ users, getUserActions }: UsersTableProps) {
                     ) : (
                         <TableRow>
                             <TableCell colSpan={5} className="h-24 text-center">
-                                No users found.
+                                {t('ap_no_users_found')}
                             </TableCell>
                         </TableRow>
                     )}

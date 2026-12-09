@@ -60,10 +60,10 @@ class ProvinceController extends Controller
             ]);
             Province::create($request->all());
             return to_route('provinces.index')
-                ->with('success', 'Province created successfully.');
+                ->with('success', __('Province created successfully.'));
         } catch (\Exception $e) {
             return to_route('provinces.index')
-                ->with('error', 'Failed to create province.');
+                ->with('error', __('Failed to create province.'));
         }
     }
 
@@ -99,10 +99,10 @@ class ProvinceController extends Controller
             ]);
             $province->update($request->all());
             return to_route('provinces.index')
-                ->with('success', 'Province updated successfully.');
+                ->with('success', __('Province updated successfully.'));
         } catch (\Exception $e) {
             return to_route('provinces.index')
-                ->with('error', 'Failed to update province.');
+                ->with('error', __('Failed to update province.'));
         }
     }
 
@@ -114,10 +114,10 @@ class ProvinceController extends Controller
         try {
             $province->delete();
             return to_route('provinces.index')
-                ->with('success', 'Province deleted successfully.');
+                ->with('success', __('Province deleted successfully.'));
         } catch (\Exception $e) {
             return to_route('provinces.index')
-                ->with('error', 'Failed to delete province.');
+                ->with('error', __('Failed to delete province.'));
         }
     }
 }

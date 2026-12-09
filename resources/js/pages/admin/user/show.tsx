@@ -7,6 +7,7 @@ import { getImageUrl } from '@/lib/imageHelper';
 import { Head, Link } from '@inertiajs/react';
 import { Building2, Calendar, ImageIcon, Mail, MapPin, MessageSquareText, Pencil, Phone, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface UserDetail {
     id: number;
@@ -31,22 +32,23 @@ interface Props {
 }
 
 export default function UserShow({ user, businesses, reviews }: Props) {
+    const { t } = useTranslation();
     return (
         <AppLayout
             breadcrumbs={[
-                { title: 'Users', href: '/admin/users' },
+                { title: t('users'), href: '/admin/users' },
                 { title: user.name, href: `/admin/users/${user.id}` },
             ]}
         >
             <Head title={user.name} />
             <AdminPage
-                eyebrow="User"
+                eyebrow={t('ap_user')}
                 title={user.name}
                 action={
                     <Button asChild>
                         <Link href={`/admin/users/${user.id}/edit`}>
                             <Pencil className="size-4" />
-                            Edit user
+                            {t('ap_edit_user')}
                         </Link>
                     </Button>
                 }
@@ -76,39 +78,39 @@ export default function UserShow({ user, businesses, reviews }: Props) {
                                     </span>
                                 ))
                             ) : (
-                                <span className="text-xs text-muted-foreground">No role</span>
+                                <span className="text-xs text-muted-foreground">{t('ap_no_role')}</span>
                             )}
                             {user.email_verified_at ? (
-                                <StatusPill tone="ok">Email verified</StatusPill>
+                                <StatusPill tone="ok">{t('ap_email_verified')}</StatusPill>
                             ) : (
-                                <StatusPill tone="muted">Unverified</StatusPill>
+                                <StatusPill tone="muted">{t('ap_unverified')}</StatusPill>
                             )}
-                            {!user.status && <StatusPill tone="danger">Disabled</StatusPill>}
+                            {!user.status && <StatusPill tone="danger">{t('ap_disabled')}</StatusPill>}
                         </div>
 
                         <dl className="mt-5 space-y-3 border-t border-border pt-5 text-sm">
-                            <Info icon={Mail} label="Email">
+                            <Info icon={Mail} label={t('ap_email')}>
                                 <a href={`mailto:${user.email}`} className="break-all hover:underline">
                                     {user.email}
                                 </a>
                             </Info>
-                            <Info icon={Phone} label="Phone">
+                            <Info icon={Phone} label={t('ap_phone')}>
                                 {user.phone ? (
                                     <a href={`tel:${user.phone}`} className="hover:underline">
                                         {user.phone}
                                     </a>
                                 ) : null}
                             </Info>
-                            <Info icon={MapPin} label="Address">
+                            <Info icon={MapPin} label={t('ap_address')}>
                                 {user.address}
                             </Info>
-                            <Info icon={Calendar} label="Date of birth">
+                            <Info icon={Calendar} label={t('ap_date_of_birth')}>
                                 {user.dob && formatDate(user.dob)}
                             </Info>
-                            <Info icon={ShieldCheck} label="Sign-in">
-                                {user.provider ? <span className="capitalize">{user.provider}</span> : 'Email & password'}
+                            <Info icon={ShieldCheck} label={t('ap_sign_in')}>
+                                {user.provider ? <span className="capitalize">{user.provider}</span> : t('ap_email_password')}
                             </Info>
-                            <Info icon={Calendar} label="Joined">
+                            <Info icon={Calendar} label={t('ap_joined')}>
                                 {user.created_at && formatDate(user.created_at)}
                             </Info>
                         </dl>
@@ -116,9 +118,9 @@ export default function UserShow({ user, businesses, reviews }: Props) {
 
                     <div className="space-y-6">
                         {/* ---------- Shops ---------- */}
-                        <Panel icon={Building2} title={`Shops (${businesses.length})`}>
+                        <Panel icon={Building2} title={t('ap_shops_count', { count: businesses.length })}>
                             {businesses.length === 0 ? (
-                                <Empty text="This user has no shops." />
+                                <Empty text={t('ap_user_no_shops')} />
                             ) : (
                                 <ul className="divide-y divide-border">
                                     {businesses.map((b) => (
@@ -141,9 +143,9 @@ export default function UserShow({ user, businesses, reviews }: Props) {
                                                 <p className="text-xs text-muted-foreground">{b.created_at && formatDate(b.created_at)}</p>
                                             </div>
                                             {b.is_vierify ? (
-                                                <StatusPill tone="ok">Verified</StatusPill>
+                                                <StatusPill tone="ok">{t('ap_verified')}</StatusPill>
                                             ) : (
-                                                <StatusPill tone="warn">Pending</StatusPill>
+                                                <StatusPill tone="warn">{t('ap_pending')}</StatusPill>
                                             )}
                                         </li>
                                     ))}
@@ -152,9 +154,9 @@ export default function UserShow({ user, businesses, reviews }: Props) {
                         </Panel>
 
                         {/* ---------- Reviews ---------- */}
-                        <Panel icon={MessageSquareText} title="Latest reviews">
+                        <Panel icon={MessageSquareText} title={t('ap_latest_reviews')}>
                             {reviews.length === 0 ? (
-                                <Empty text="No reviews written." />
+                                <Empty text={t('ap_no_reviews_written')} />
                             ) : (
                                 <ul className="divide-y divide-border">
                                     {reviews.map((r) => (
@@ -174,7 +176,7 @@ export default function UserShow({ user, businesses, reviews }: Props) {
                                                 )}
                                                 <RatingStars value={r.rate} />
                                             </div>
-                                            <p className="text-sm text-muted-foreground">{r.comment || 'No comment.'}</p>
+                                            <p className="text-sm text-muted-foreground">{r.comment || t('ap_no_comment')}</p>
                                             {r.created_at && <p className="text-xs text-muted-foreground">{formatDate(r.created_at)}</p>}
                                         </li>
                                     ))}

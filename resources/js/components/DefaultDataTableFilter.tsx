@@ -5,13 +5,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { router } from '@inertiajs/react';
 import { Calendar, Filter, Search, Tag, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 // Individual Filter Components
-export function SearchFilter({ value, onChange, placeholder = 'Search...' }) {
+export function SearchFilter({ value, onChange, placeholder = undefined }) {
+    const { t } = useTranslation();
+
     return (
         <div className="relative w-full">
             <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
-            <Input placeholder={placeholder} value={value || ''} onChange={(e) => onChange(e.target.value)} className="pl-8" />
+            <Input placeholder={placeholder ?? t('ui_search_ph')} value={value || ''} onChange={(e) => onChange(e.target.value)} className="pl-8" />
             {value && (
                 <Button variant="ghost" size="sm" onClick={() => onChange('')} className="absolute top-1 right-1 h-6 w-6 p-0">
                     <X className="h-4 w-4" />
@@ -21,7 +24,8 @@ export function SearchFilter({ value, onChange, placeholder = 'Search...' }) {
     );
 }
 
-export function SelectFilter({ value, onChange, options, placeholder = 'Select...', icon = null }) {
+export function SelectFilter({ value, onChange, options, placeholder = undefined, icon = null }) {
+    const { t } = useTranslation();
     const Icon = icon || Tag;
 
     // Transform options to avoid empty string values which Radix UI doesn't allow
@@ -50,7 +54,7 @@ export function SelectFilter({ value, onChange, options, placeholder = 'Select..
             <Icon className="h-4 w-4 text-muted-foreground" />
             <Select value={selectValue} onValueChange={handleValueChange}>
                 <SelectTrigger>
-                    <SelectValue placeholder={placeholder} />
+                    <SelectValue placeholder={placeholder ?? t('ui_select_ph')} />
                 </SelectTrigger>
                 <SelectContent>
                     {transformedOptions.map((option) => (
@@ -65,6 +69,7 @@ export function SelectFilter({ value, onChange, options, placeholder = 'Select..
 }
 
 export function DateRangeFilter({ startDate, endDate, onStartChange, onEndChange }) {
+    const { t } = useTranslation();
     const handleStartChange = (e) => {
         const value = e.target.value;
         console.log('Start date changed:', value);
@@ -81,7 +86,7 @@ export function DateRangeFilter({ startDate, endDate, onStartChange, onEndChange
         <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4 text-muted-foreground" />
             <Input type="date" value={startDate || ''} onChange={handleStartChange} className="w-auto" />
-            <span className="text-muted-foreground">to</span>
+            <span className="text-muted-foreground">{t('ui_date_to')}</span>
             <Input type="date" value={endDate || ''} onChange={handleEndChange} className="w-auto" />
         </div>
     );
@@ -108,6 +113,7 @@ export function PerPageSelector({ value, onChange }) {
 
 // Main DataTableFilter Component
 export default function DataTableFilter({ filters = {}, config = {}, onFilterChange = undefined, showAdvanced = false }) {
+    const { t } = useTranslation();
     const [localFilters, setLocalFilters] = useState(() => {
         // Initialize with proper default values to ensure all fields are controlled
         const defaultFilters = {
@@ -127,7 +133,7 @@ export default function DataTableFilter({ filters = {}, config = {}, onFilterCha
     const defaultConfig = {
         search: {
             enabled: true,
-            placeholder: 'Search...',
+            placeholder: undefined,
             debounce: 300,
         },
         perPage: {
@@ -276,14 +282,14 @@ export default function DataTableFilter({ filters = {}, config = {}, onFilterCha
                         {config.advancedFilters && (
                             <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)} className="flex items-center gap-2">
                                 <Filter className="h-4 w-4" />
-                                Filters
+                                {t('filters')}
                             </Button>
                         )}
                         {/* Clear Filters */}
                         {hasActiveFilters && (
                             <Button variant="ghost" size="sm" onClick={clearAllFilters} className="flex items-center gap-2">
                                 <X className="h-4 w-4" />
-                                Clear
+                                {t('ui_clear')}
                             </Button>
                         )}
                     </div>

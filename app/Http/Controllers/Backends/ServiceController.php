@@ -187,7 +187,7 @@ class ServiceController extends Controller
         $service->update($updateData);
 
         return to_route('businesses.show', $service->business->id)
-            ->with('success', 'Service updated successfully!');
+            ->with('success', __('Service updated successfully!'));
     }
 
     public function destroy(Service $service): RedirectResponse

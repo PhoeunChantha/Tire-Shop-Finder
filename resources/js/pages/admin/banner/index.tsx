@@ -1,6 +1,7 @@
 import BannersTable from '@/components/banners/BannersTable';
 import AppLayout from '@/layouts/app-layout';
 import { Head } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 
 interface Banner {
     id: number;
@@ -37,14 +38,15 @@ interface BannerIndexProps {
 }
 
 export default function BannerIndex({ banners, filters }: BannerIndexProps) {
+    const { t } = useTranslation();
     return (
         <AppLayout
             breadcrumbs={[
-                { title: 'Dashboard', href: '/admin/dashboard' },
-                { title: 'Banners', href: '/admin/banners' },
+                { title: t('dashboard'), href: '/admin/dashboard' },
+                { title: t('ap_banners'), href: '/admin/banners' },
             ]}
         >
-            <Head title="Banner Management" />
+            <Head title={t('ap_banner_management')} />
             <BannersTable banners={banners} filters={filters} />
         </AppLayout>
     );

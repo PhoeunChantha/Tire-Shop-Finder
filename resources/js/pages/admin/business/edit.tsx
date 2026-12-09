@@ -2,6 +2,7 @@ import { AdminPage, StatusPill } from '@/components/admin/admin-page';
 import { BusinessForm, type BusinessFormValues } from '@/components/business/business-form';
 import AppLayout from '@/layouts/app-layout';
 import { Head } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
     business: BusinessFormValues & { id: number; name: string };
@@ -10,18 +11,26 @@ interface Props {
 }
 
 export default function AdminBusinessEdit({ business, provinces, users }: Props) {
+    const { t } = useTranslation();
+
     return (
         <AppLayout
             breadcrumbs={[
-                { title: 'Businesses', href: '/admin/businesses' },
+                { title: t('businesses'), href: '/admin/businesses' },
                 { title: business.name, href: `/admin/businesses/${business.id}/edit` },
             ]}
         >
-            <Head title={`Edit ${business.name}`} />
+            <Head title={t('as_edit_name', { name: business.name })} />
             <AdminPage
-                eyebrow="Edit shop"
+                eyebrow={t('as_edit_shop')}
                 title={business.name}
-                action={business.is_vierify ? <StatusPill tone="ok">Verified</StatusPill> : <StatusPill tone="warn">Pending review</StatusPill>}
+                action={
+                    business.is_vierify ? (
+                        <StatusPill tone="ok">{t('as_verified')}</StatusPill>
+                    ) : (
+                        <StatusPill tone="warn">{t('as_pending_review')}</StatusPill>
+                    )
+                }
             >
                 <BusinessForm
                     business={business}

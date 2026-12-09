@@ -26,31 +26,26 @@ import {
     type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 type Lang = 'en' | 'km';
 type SectionId = 'general' | 'branding' | 'banners' | 'contact' | 'social' | 'stats' | 'login';
 
-const SECTIONS: { id: SectionId; label: string; hint: string; icon: LucideIcon }[] = [
-    { id: 'general', label: 'General', hint: 'Name, descriptions, language', icon: Building2 },
-    { id: 'branding', label: 'Branding', hint: 'Logo, favicon, login image', icon: Palette },
-    { id: 'banners', label: 'Page banners', hint: 'About and Contact headers', icon: ImageIcon },
-    { id: 'contact', label: 'Contact', hint: 'Address, phone, email', icon: Phone },
-    { id: 'social', label: 'Social links', hint: 'Facebook, Telegram…', icon: Share2 },
-    { id: 'stats', label: 'Statistics', hint: 'Numbers on the homepage', icon: BarChart3 },
-    { id: 'login', label: 'Social login', hint: 'Google and Facebook sign-in', icon: KeyRound },
+const SECTIONS: { id: SectionId; labelKey: string; hintKey: string; icon: LucideIcon }[] = [
+    { id: 'general', labelKey: 'st_general', hintKey: 'st_general_hint', icon: Building2 },
+    { id: 'branding', labelKey: 'st_branding', hintKey: 'st_branding_hint', icon: Palette },
+    { id: 'banners', labelKey: 'st_page_banners', hintKey: 'st_page_banners_hint', icon: ImageIcon },
+    { id: 'contact', labelKey: 'st_contact', hintKey: 'st_contact_hint', icon: Phone },
+    { id: 'social', labelKey: 'st_social_links', hintKey: 'st_social_links_hint', icon: Share2 },
+    { id: 'stats', labelKey: 'st_statistics', hintKey: 'st_statistics_hint', icon: BarChart3 },
+    { id: 'login', labelKey: 'st_social_login', hintKey: 'st_social_login_hint', icon: KeyRound },
 ];
 
 type CustomLinks = Record<string, { name: string; url: string }>;
 
 /** Business settings: section menu on the left, one focused card at a time, sticky save bar. */
-export default function BusinessSettingForm({
-    data,
-    setData,
-    errors,
-    processing,
-    onSubmit,
-    submitText = 'Save settings',
-}: BusinessSettingFormProps): ReactElement {
+export default function BusinessSettingForm({ data, setData, errors, processing, onSubmit, submitText }: BusinessSettingFormProps): ReactElement {
+    const { t } = useTranslation();
     const [section, setSection] = useState<SectionId>('general');
     const [lang, setLang] = useState<Lang>('en');
     const err = (errors ?? {}) as Record<string, string | undefined>;
@@ -140,9 +135,9 @@ export default function BusinessSettingForm({
     return (
         <form onSubmit={onSubmit} className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
             {/* ---------- Section menu ---------- */}
-            <nav aria-label="Settings sections" className="min-w-0 lg:sticky lg:top-4">
+            <nav aria-label={t('st_settings_sections')} className="min-w-0 lg:sticky lg:top-4">
                 <ul className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
-                    {SECTIONS.map(({ id, label, hint, icon: Icon }) => (
+                    {SECTIONS.map(({ id, labelKey, hintKey, icon: Icon }) => (
                         <li key={id} className="shrink-0">
                             <button
                                 type="button"
@@ -165,10 +160,10 @@ export default function BusinessSettingForm({
                                 </span>
                                 <span className="min-w-0">
                                     <span className="flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap">
-                                        {label}
+                                        {t(labelKey)}
                                         {sectionErrors(id) && <span className="size-1.5 rounded-full bg-destructive" />}
                                     </span>
-                                    <span className="hidden truncate text-xs text-muted-foreground lg:block">{hint}</span>
+                                    <span className="hidden truncate text-xs text-muted-foreground lg:block">{t(hintKey)}</span>
                                 </span>
                             </button>
                         </li>
@@ -182,9 +177,9 @@ export default function BusinessSettingForm({
                         <div>
                             <h2 className="flex items-center gap-2 font-display text-lg font-bold tracking-wide uppercase">
                                 <active.icon className="size-4 text-brand-strong dark:text-brand" />
-                                {active.label}
+                                {t(active.labelKey)}
                             </h2>
-                            <p className="text-sm text-muted-foreground">{active.hint}</p>
+                            <p className="text-sm text-muted-foreground">{t(active.hintKey)}</p>
                         </div>
                         {section === 'general' && <LangSwitch value={lang} onChange={setLang} />}
                     </header>
@@ -192,21 +187,25 @@ export default function BusinessSettingForm({
                     <div className="space-y-5 p-5">
                         {section === 'general' && (
                             <>
-                                <Field label={`Business name (${lang === 'en' ? 'English' : 'ខ្មែរ'})`} error={err.name} required={lang === 'en'}>
+                                <Field
+                                    label={t('st_business_name', { lang: lang === 'en' ? 'English' : 'ខ្មែរ' })}
+                                    error={err.name}
+                                    required={lang === 'en'}
+                                >
                                     <Input
                                         value={translation('name', lang)}
                                         onChange={(e) => setTranslation('name', lang, e.target.value)}
                                         placeholder="Tire Shop Finder"
                                     />
                                 </Field>
-                                <Field label="Short description" hint="Shown in the footer and search results." error={err.descriptions}>
+                                <Field label={t('st_short_description')} hint={t('st_short_description_hint')} error={err.descriptions}>
                                     <Textarea
                                         rows={3}
                                         value={translation('descriptions', lang)}
                                         onChange={(e) => setTranslation('descriptions', lang, e.target.value)}
                                     />
                                 </Field>
-                                <Field label="Website description" hint="Longer text for the About page." error={err.website_description}>
+                                <Field label={t('st_website_description')} hint={t('st_website_description_hint')} error={err.website_description}>
                                     <Textarea
                                         rows={5}
                                         value={translation('website_description', lang)}
@@ -215,15 +214,13 @@ export default function BusinessSettingForm({
                                 </Field>
 
                                 <div className="space-y-2 border-t border-border pt-5">
-                                    <p className="text-sm font-semibold">Default website language</p>
-                                    <p className="text-xs text-muted-foreground">
-                                        What new visitors see first. Anyone who picks a language with the switcher keeps their choice.
-                                    </p>
-                                    <div role="radiogroup" aria-label="Default website language" className="grid gap-3 sm:grid-cols-2">
+                                    <p className="text-sm font-semibold">{t('st_default_language')}</p>
+                                    <p className="text-xs text-muted-foreground">{t('st_default_language_hint')}</p>
+                                    <div role="radiogroup" aria-label={t('st_default_language')} className="grid gap-3 sm:grid-cols-2">
                                         {(
                                             [
-                                                { code: 'en', label: 'English', sub: 'English first' },
-                                                { code: 'km', label: 'ខ្មែរ', sub: 'Khmer first' },
+                                                { code: 'en', label: 'English', subKey: 'st_english_first' },
+                                                { code: 'km', label: 'ខ្មែរ', subKey: 'st_khmer_first' },
                                             ] as const
                                         ).map((o) => {
                                             const selected = (value('default_language') || 'en') === o.code;
@@ -241,7 +238,7 @@ export default function BusinessSettingForm({
                                                 >
                                                     <span>
                                                         <span className="block font-semibold">{o.label}</span>
-                                                        <span className="block text-xs text-muted-foreground">{o.sub}</span>
+                                                        <span className="block text-xs text-muted-foreground">{t(o.subKey)}</span>
                                                     </span>
                                                     <span
                                                         className={cn(
@@ -262,17 +259,12 @@ export default function BusinessSettingForm({
 
                         {section === 'branding' && (
                             <div className="grid gap-6 md:grid-cols-3">
-                                {image(
-                                    'system_logo',
-                                    'Logo',
-                                    'Square or wide PNG/SVG, transparent background.',
-                                    'h-32 w-full rounded-lg border object-contain bg-muted',
-                                )}
-                                {image('system_fav_icon', 'Favicon', '64×64 px PNG or ICO.', 'size-20 rounded-lg border object-contain bg-muted')}
+                                {image('system_logo', t('st_logo'), t('st_logo_hint'), 'h-32 w-full rounded-lg border object-contain bg-muted')}
+                                {image('system_fav_icon', t('st_favicon'), t('st_favicon_hint'), 'size-20 rounded-lg border object-contain bg-muted')}
                                 {image(
                                     'login_bg_image',
-                                    'Login background',
-                                    '1920×1080 px recommended.',
+                                    t('st_login_background'),
+                                    t('st_recommended_1920x1080'),
                                     'h-32 w-full rounded-lg border object-cover',
                                 )}
                             </div>
@@ -282,14 +274,14 @@ export default function BusinessSettingForm({
                             <div className="grid gap-6 md:grid-cols-2">
                                 {image(
                                     'about_banner_image',
-                                    'About page banner',
-                                    '1920×600 px recommended.',
+                                    t('st_about_banner'),
+                                    t('st_recommended_1920x600'),
                                     'h-36 w-full rounded-lg border object-cover',
                                 )}
                                 {image(
                                     'contact_banner_image',
-                                    'Contact page banner',
-                                    '1920×600 px recommended.',
+                                    t('st_contact_banner'),
+                                    t('st_recommended_1920x600'),
                                     'h-36 w-full rounded-lg border object-cover',
                                 )}
                             </div>
@@ -297,16 +289,16 @@ export default function BusinessSettingForm({
 
                         {section === 'contact' && (
                             <>
-                                <Field label="Address" icon={MapPin} error={err.contact_address}>
+                                <Field label={t('st_address')} icon={MapPin} error={err.contact_address}>
                                     <Textarea
                                         rows={2}
                                         value={value('contact_address')}
                                         onChange={(e) => set('contact_address', e.target.value)}
-                                        placeholder="Street, district, city"
+                                        placeholder={t('st_address_placeholder')}
                                     />
                                 </Field>
                                 <div className="grid gap-5 sm:grid-cols-2">
-                                    <Field label="Phone" icon={Phone} error={err.contact_phone}>
+                                    <Field label={t('st_phone')} icon={Phone} error={err.contact_phone}>
                                         <Input
                                             type="tel"
                                             value={value('contact_phone')}
@@ -314,7 +306,7 @@ export default function BusinessSettingForm({
                                             placeholder="+855 12 345 678"
                                         />
                                     </Field>
-                                    <Field label="Email" icon={Mail} hint="Contact form messages are sent here." error={err.contact_email}>
+                                    <Field label={t('st_email')} icon={Mail} hint={t('st_email_hint')} error={err.contact_email}>
                                         <Input
                                             type="email"
                                             value={value('contact_email')}
@@ -358,12 +350,12 @@ export default function BusinessSettingForm({
                                 <div className="space-y-3 border-t border-border pt-5">
                                     <div className="flex items-center justify-between gap-3">
                                         <div>
-                                            <p className="text-sm font-semibold">Other links</p>
+                                            <p className="text-sm font-semibold">{t('st_other_links')}</p>
                                             <p className="text-xs text-muted-foreground">TikTok, YouTube, Instagram…</p>
                                         </div>
                                         <Button type="button" variant="outline" size="sm" onClick={addCustom}>
                                             <Plus className="size-4" />
-                                            Add link
+                                            {t('st_add_link')}
                                         </Button>
                                     </div>
                                     {Object.entries(custom).map(([id, link]) => (
@@ -371,8 +363,8 @@ export default function BusinessSettingForm({
                                             <Input
                                                 value={link.name}
                                                 onChange={(e) => updateCustom(id, 'name', e.target.value)}
-                                                placeholder="Platform"
-                                                aria-label="Platform name"
+                                                placeholder={t('st_platform')}
+                                                aria-label={t('st_platform_name')}
                                             />
                                             <Input
                                                 type="url"
@@ -386,7 +378,7 @@ export default function BusinessSettingForm({
                                                 variant="ghost"
                                                 size="icon"
                                                 onClick={() => removeCustom(id)}
-                                                aria-label="Remove link"
+                                                aria-label={t('st_remove_link')}
                                                 className="text-muted-foreground hover:text-destructive"
                                             >
                                                 <Trash2 className="size-4" />
@@ -400,7 +392,7 @@ export default function BusinessSettingForm({
                         {section === 'stats' && (
                             <>
                                 <div className="grid gap-5 sm:grid-cols-2">
-                                    <Field label="Verified tire shops" error={err.stats_tire_shops}>
+                                    <Field label={t('st_verified_tire_shops')} error={err.stats_tire_shops}>
                                         <Input
                                             type="number"
                                             min="0"
@@ -409,7 +401,7 @@ export default function BusinessSettingForm({
                                             placeholder="1000"
                                         />
                                     </Field>
-                                    <Field label="Happy customers" error={err.stats_happy_customers}>
+                                    <Field label={t('st_happy_customers')} error={err.stats_happy_customers}>
                                         <Input
                                             type="number"
                                             min="0"
@@ -418,7 +410,7 @@ export default function BusinessSettingForm({
                                             placeholder="50000"
                                         />
                                     </Field>
-                                    <Field label="Provinces covered" error={err.stats_provinces_covered}>
+                                    <Field label={t('st_provinces_covered')} error={err.stats_provinces_covered}>
                                         <Input
                                             type="number"
                                             min="0"
@@ -428,7 +420,7 @@ export default function BusinessSettingForm({
                                             placeholder="25"
                                         />
                                     </Field>
-                                    <Field label="Average rating" hint="0 – 5" error={err.stats_average_rating}>
+                                    <Field label={t('st_average_rating')} hint="0 – 5" error={err.stats_average_rating}>
                                         <Input
                                             type="number"
                                             step="0.1"
@@ -458,9 +450,11 @@ export default function BusinessSettingForm({
                                         <div key={provider} className="rounded-xl border border-border">
                                             <div className="flex items-center justify-between gap-3 px-4 py-3">
                                                 <div>
-                                                    <p className="font-semibold capitalize">{provider} sign-in</p>
+                                                    <p className="font-semibold capitalize">
+                                                        {t('st_provider_sign_in', { provider: provider === 'google' ? 'Google' : 'Facebook' })}
+                                                    </p>
                                                     <p className="text-xs text-muted-foreground">
-                                                        Let users log in with their {provider === 'google' ? 'Google' : 'Facebook'} account.
+                                                        {t('st_provider_sign_in_hint', { provider: provider === 'google' ? 'Google' : 'Facebook' })}
                                                     </p>
                                                 </div>
                                                 <Switch
@@ -477,7 +471,7 @@ export default function BusinessSettingForm({
                                                             className="font-mono text-sm"
                                                         />
                                                     </Field>
-                                                    <Field label="Client secret" error={err[`${provider}_client_secret`]}>
+                                                    <Field label={t('st_client_secret')} error={err[`${provider}_client_secret`]}>
                                                         <SecretInput
                                                             value={value(`${provider}_client_secret`)}
                                                             onChange={(v) => set(`${provider}_client_secret`, v)}
@@ -485,8 +479,8 @@ export default function BusinessSettingForm({
                                                     </Field>
                                                     <div className="sm:col-span-2">
                                                         <Field
-                                                            label="Redirect URI"
-                                                            hint="Add this exact URL in the provider console."
+                                                            label={t('st_redirect_uri')}
+                                                            hint={t('st_redirect_uri_hint')}
                                                             error={err[`${provider}_redirect_uri`]}
                                                         >
                                                             <Input
@@ -509,10 +503,10 @@ export default function BusinessSettingForm({
 
                 {/* ---------- Save bar ---------- */}
                 <div className="sticky bottom-3 z-10 flex items-center justify-end gap-3 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-lg backdrop-blur sm:justify-between">
-                    <p className="hidden text-sm text-muted-foreground sm:block">Changes apply to the whole website.</p>
+                    <p className="hidden text-sm text-muted-foreground sm:block">{t('st_changes_apply_site')}</p>
                     <Button type="submit" disabled={processing} className="min-w-36">
                         {processing && <Loader2 className="size-4 animate-spin" />}
-                        {processing ? 'Saving…' : submitText}
+                        {processing ? t('st_saving') : (submitText ?? t('st_save_settings'))}
                     </Button>
                 </div>
             </div>
@@ -577,6 +571,7 @@ function LangSwitch({ value, onChange }: { value: Lang; onChange: (l: Lang) => v
 }
 
 function SecretInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+    const { t } = useTranslation();
     const [shown, setShown] = useState(false);
     return (
         <div className="relative">
@@ -590,7 +585,7 @@ function SecretInput({ value, onChange }: { value: string; onChange: (v: string)
             <button
                 type="button"
                 onClick={() => setShown((s) => !s)}
-                aria-label={shown ? 'Hide secret' : 'Show secret'}
+                aria-label={shown ? t('st_hide_secret') : t('st_show_secret')}
                 className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
             >
                 {shown ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -600,15 +595,16 @@ function SecretInput({ value, onChange }: { value: string; onChange: (v: string)
 }
 
 function StatsPreview({ shops, customers, provinces, rating }: { shops: string; customers: string; provinces: string; rating: string }) {
+    const { t } = useTranslation();
     const items = [
-        { value: shops ? `${Number(shops).toLocaleString()}+` : '1000+', label: 'Verified tire shops' },
-        { value: customers ? `${Math.round(Number(customers) / 1000)}K+` : '50K+', label: 'Happy customers' },
-        { value: provinces || '25', label: 'Provinces covered' },
-        { value: rating ? `${Number(rating).toFixed(1)}★` : '4.8★', label: 'Average rating' },
+        { value: shops ? `${Number(shops).toLocaleString()}+` : '1000+', label: t('st_verified_tire_shops') },
+        { value: customers ? `${Math.round(Number(customers) / 1000)}K+` : '50K+', label: t('st_happy_customers') },
+        { value: provinces || '25', label: t('st_provinces_covered') },
+        { value: rating ? `${Number(rating).toFixed(1)}★` : '4.8★', label: t('st_average_rating') },
     ];
     return (
         <div className="rounded-xl bg-ink p-4 text-white">
-            <p className="mb-3 text-xs font-semibold tracking-[0.18em] text-brand uppercase">Homepage preview</p>
+            <p className="mb-3 text-xs font-semibold tracking-[0.18em] text-brand uppercase">{t('st_homepage_preview')}</p>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {items.map((i) => (
                     <div key={i.label} className="rounded-lg bg-white/5 p-3 text-center">

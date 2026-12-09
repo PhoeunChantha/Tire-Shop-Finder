@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PaginatedData, Permission } from '@/types';
 import { Shield } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface PermissionAction {
     key: string;
@@ -21,15 +22,16 @@ interface PermissionsTableProps {
 }
 
 export default function PermissionsTable({ permissions, getPermissionActions, visibleColumns = ['name', 'actions'] }: PermissionsTableProps) {
+    const { t } = useTranslation();
     return (
         <div>
             <Table>
                 <TableHeader>
                     <TableRow>
-                        {visibleColumns.includes('name') && <TableHead>Permission Name</TableHead>}
-                        {visibleColumns.includes('module') && <TableHead>Module</TableHead>}
-                        {visibleColumns.includes('roles') && <TableHead>Assigned Roles</TableHead>}
-                        {visibleColumns.includes('actions') && <TableHead className="w-[100px]">Actions</TableHead>}
+                        {visibleColumns.includes('name') && <TableHead>{t('ap_permission_name')}</TableHead>}
+                        {visibleColumns.includes('module') && <TableHead>{t('ap_module')}</TableHead>}
+                        {visibleColumns.includes('roles') && <TableHead>{t('ap_assigned_roles')}</TableHead>}
+                        {visibleColumns.includes('actions') && <TableHead className="w-[100px]">{t('ap_actions')}</TableHead>}
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -47,7 +49,7 @@ export default function PermissionsTable({ permissions, getPermissionActions, vi
                                 {visibleColumns.includes('module') && (
                                     <TableCell>
                                         <Badge variant="secondary" className="text-xs">
-                                            {permission.module || 'General'}
+                                            {permission.module || t('ap_general')}
                                         </Badge>
                                     </TableCell>
                                 )}
@@ -62,12 +64,12 @@ export default function PermissionsTable({ permissions, getPermissionActions, vi
                                                 ))
                                             ) : (
                                                 <Badge variant="outline" className="text-xs">
-                                                    No roles assigned
+                                                    {t('ap_no_roles_assigned')}
                                                 </Badge>
                                             )}
                                             {permission.roles && permission.roles.length > 3 && (
                                                 <Badge variant="outline" className="text-xs">
-                                                    +{permission.roles.length - 3} more
+                                                    {t('ap_more_count', { count: permission.roles.length - 3 })}
                                                 </Badge>
                                             )}
                                         </div>
@@ -83,7 +85,7 @@ export default function PermissionsTable({ permissions, getPermissionActions, vi
                     ) : (
                         <TableRow>
                             <TableCell colSpan={visibleColumns.length} className="h-24 text-center">
-                                No permissions found. Create your first permission to get started.
+                                {t('ap_no_permissions_found')}
                             </TableCell>
                         </TableRow>
                     )}

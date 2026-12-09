@@ -4,6 +4,7 @@ import { Button } from './button';
 import { Input } from './input';
 import { Label } from './label';
 import { Upload, X, Image as ImageIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface ImageUploadProps {
     label: string;
@@ -32,13 +33,14 @@ export function ImageUpload({
     allowUrl = false,
     uploadFolder = "banners",
 }: ImageUploadProps) {
+    const { t } = useTranslation();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [dragActive, setDragActive] = useState(false);
     // Removed URL-related state since allowUrl is now false by default
 
     const handleFileSelect = (file: File) => {
         if (file.size > maxSize * 1024 * 1024) {
-            alert(`File size must be less than ${maxSize}MB`);
+            alert(t('ui_file_too_large', { mb: maxSize }));
             return;
         }
 
@@ -150,11 +152,11 @@ export function ImageUpload({
                         <div className="space-y-2">
                             <Upload className="w-8 h-8 mx-auto text-gray-400" />
                             <div className="text-sm">
-                                <span className="font-medium text-blue-600">Click to upload</span>
-                                <span className="text-gray-600"> or drag and drop</span>
+                                <span className="font-medium text-blue-600">{t('ui_click_to_upload')}</span>
+                                <span className="text-gray-600"> {t('ui_or_drag_drop')}</span>
                             </div>
                             <div className="text-xs text-gray-500">
-                                PNG, JPG, GIF up to {maxSize}MB
+                                {t('ui_image_types_limit', { mb: maxSize })}
                             </div>
                         </div>
                     )}
@@ -164,7 +166,7 @@ export function ImageUpload({
                 <div className="relative">
                     <img
                         src={previewUrl}
-                        alt="Preview"
+                        alt={t('ui_preview')}
                         className="w-full max-w-md h-32 object-cover rounded-lg border"
                         onError={(e) => {
                             console.error('Image preview failed to load:', previewUrl);
@@ -194,7 +196,7 @@ export function ImageUpload({
                     onClick={handleClear}
                 >
                     <X className="w-4 h-4 mr-2" />
-                    Clear
+                    {t('ui_clear')}
                 </Button>
             )}
 
@@ -203,7 +205,7 @@ export function ImageUpload({
             )}
 
             <p className="text-sm text-muted-foreground">
-                Recommended: 1200x630 pixels for optimal social media display
+                {t('ui_social_image_hint')}
             </p>
         </div>
     );

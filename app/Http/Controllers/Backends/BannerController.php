@@ -100,7 +100,7 @@ class BannerController extends Controller
         ]);
 
         return to_route('banners.index')
-            ->with('success', 'Banner created successfully!');
+            ->with('success', __('Banner created successfully!'));
     }
 
     public function show(Banner $banner): Response
@@ -174,7 +174,7 @@ class BannerController extends Controller
             ]);
 
             return to_route('banners.index')
-                ->with('success', 'Banner updated successfully!');
+                ->with('success', __('Banner updated successfully!'));
         } catch (\Throwable $th) {
             return back()
                 ->with('error', 'Something went wrong' . $th->getMessage());
@@ -192,7 +192,7 @@ class BannerController extends Controller
         $banner->delete();
         
         return to_route('banners.index')
-            ->with('success', 'Banner deleted successfully!');
+            ->with('success', __('Banner deleted successfully!'));
     }
 
     public function toggleStatus(Banner $banner): RedirectResponse

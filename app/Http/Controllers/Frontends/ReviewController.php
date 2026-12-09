@@ -29,7 +29,7 @@ class ReviewController extends Controller
             ->exists();
 
         if ($alreadyReviewed) {
-            return back()->with('error', 'You have already reviewed this business.');
+            return back()->with('error', __('You have already reviewed this business.'));
         }
 
         Review::create([
@@ -39,7 +39,7 @@ class ReviewController extends Controller
             'user_id' => $userId,
         ]);
 
-        return back()->with('success', 'Review submitted successfully! Thank you for your feedback.');
+        return back()->with('success', __('Review submitted successfully! Thank you for your feedback.'));
     }
 
     /**

@@ -79,7 +79,7 @@ class BusinessController extends Controller
     public function create(): Response|RedirectResponse
     {
         if (Business::where('created_by', Auth::id())->exists() && ! Auth::user()->hasRole('admin')) {
-            return to_route('user.dashboard')->with('info', 'You already have a business listing.');
+            return to_route('user.dashboard')->with('info', __('You already have a business listing.'));
         }
 
         $this->authorize('create', Business::class);
@@ -109,7 +109,7 @@ class BusinessController extends Controller
         }
 
         return to_route('services.create', $business->slug)
-            ->with('success', 'Business created successfully! Now add your services.');
+            ->with('success', __('Business created successfully! Now add your services.'));
     }
 
     public function edit(Business $business): Response
@@ -128,7 +128,7 @@ class BusinessController extends Controller
 
         $service->save($business, $request->businessData(), $request->newImages(), $request->imageOrder());
 
-        return to_route('user.dashboard')->with('success', 'Business updated successfully!');
+        return to_route('user.dashboard')->with('success', __('Business updated successfully!'));
     }
 
     // API endpoints for location dropdowns

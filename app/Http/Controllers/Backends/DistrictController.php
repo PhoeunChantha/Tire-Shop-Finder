@@ -64,10 +64,10 @@ class DistrictController extends Controller
             ]);
             District::create($request->all());
             return to_route('districts.index')
-                ->with('success', 'District created successfully.');
+                ->with('success', __('District created successfully.'));
         } catch (\Exception $e) {
             return to_route('districts.index')
-                ->with('error', 'Failed to create district.');
+                ->with('error', __('Failed to create district.'));
         }
     }
 
@@ -105,10 +105,10 @@ class DistrictController extends Controller
             ]);
             $district->update($request->all());
             return to_route('districts.index')
-                ->with('success', 'District updated successfully.');
+                ->with('success', __('District updated successfully.'));
         } catch (\Exception $e) {
             return to_route('districts.index')
-                ->with('error', 'Failed to update district.');
+                ->with('error', __('Failed to update district.'));
         }
     }
 
@@ -120,10 +120,10 @@ class DistrictController extends Controller
         try {
             $district->delete();
             return to_route('districts.index')
-                ->with('success', 'District deleted successfully.');
+                ->with('success', __('District deleted successfully.'));
         } catch (\Exception $e) {
             return to_route('districts.index')
-                ->with('error', 'Failed to delete district.');
+                ->with('error', __('Failed to delete district.'));
         }
     }
 

@@ -27,9 +27,9 @@ class ContactController extends Controller
         } catch (\Throwable $e) {
             Log::error('Contact form mail failed', ['error' => $e->getMessage()]);
 
-            return back()->with('error', 'Message could not be sent. Please try again later.');
+            return back()->with('error', __('Message could not be sent. Please try again later.'));
         }
 
-        return back()->with('success', 'Message sent. We will get back to you soon.');
+        return back()->with('success', __('Message sent. We will get back to you soon.'));
     }
 }

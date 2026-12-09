@@ -67,10 +67,10 @@ class CommuneController extends Controller
             ]);
             Commune::create($request->all());
             return to_route('communes.index')
-                ->with('success', 'Commune created successfully.');
+                ->with('success', __('Commune created successfully.'));
         } catch (\Exception $e) {
             return to_route('communes.index')
-                ->with('error', 'Failed to create commune.');
+                ->with('error', __('Failed to create commune.'));
         }
     }
 
@@ -110,10 +110,10 @@ class CommuneController extends Controller
             ]);
             $commune->update($request->all());
             return to_route('communes.index')
-                ->with('success', 'Commune updated successfully.');
+                ->with('success', __('Commune updated successfully.'));
         } catch (\Exception $e) {
             return to_route('communes.index')
-                ->with('error', 'Failed to update commune.');
+                ->with('error', __('Failed to update commune.'));
         }
     }
 
@@ -125,10 +125,10 @@ class CommuneController extends Controller
         try {
             $commune->delete();
             return to_route('communes.index')
-                ->with('success', 'Commune deleted successfully.');
+                ->with('success', __('Commune deleted successfully.'));
         } catch (\Exception $e) {
             return to_route('communes.index')
-                ->with('error', 'Failed to delete commune.');
+                ->with('error', __('Failed to delete commune.'));
         }
     }
 

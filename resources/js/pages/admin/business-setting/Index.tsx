@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { FormEvent, useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { AdminPage } from '@/components/admin/admin-page';
 import BusinessSettingForm from '@/components/business-setting/BusinessSettingForm';
@@ -17,6 +18,7 @@ const IMAGE_SETTING_TYPES = ['login_bg_image', 'system_logo', 'system_fav_icon',
  * Handles both creation and editing of business settings in a unified form
  */
 export default function Index({ businessSettingsData }: BusinessSettingIndexProps) {
+    const { t } = useTranslation();
     const isEdit = businessSettingsData.length > 0;
 
     /**
@@ -71,12 +73,12 @@ export default function Index({ businessSettingsData }: BusinessSettingIndexProp
         [submit],
     );
 
-    const submitText = 'Save settings';
+    const submitText = t('st_save_settings');
 
     return (
-        <AppLayout breadcrumbs={[{ title: 'Settings', href: '/admin/business-settings' }]}>
-            <Head title="Business Settings" />
-            <AdminPage eyebrow="Settings" title="Business settings" description="Brand, contact details and site-wide content.">
+        <AppLayout breadcrumbs={[{ title: t('st_settings'), href: '/admin/business-settings' }]}>
+            <Head title={t('st_business_settings_head')} />
+            <AdminPage eyebrow={t('st_settings')} title={t('st_business_settings')} description={t('st_business_settings_desc')}>
                 <BusinessSettingForm
                     data={data}
                     setData={setData}

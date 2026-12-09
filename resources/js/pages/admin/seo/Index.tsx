@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { Head, useForm } from '@inertiajs/react';
 import { BarChart3, Bot, Globe, ImageIcon, Loader2, RotateCcw, Search, Trash2, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, type FormEvent, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 type SeoKey =
     | 'meta_title'
@@ -37,6 +38,7 @@ const TITLE_MAX = 60;
 const DESC_MAX = 160;
 
 export default function SeoIndex({ settings, seoImage, siteName, defaultRobots }: Props) {
+    const { t } = useTranslation();
     const { data, setData, post, processing, errors, recentlySuccessful } = useForm<SeoForm>({
         type: settings,
         seo_image: null,
@@ -50,7 +52,7 @@ export default function SeoIndex({ settings, seoImage, siteName, defaultRobots }
     useEffect(() => () => void (fileUrl && URL.revokeObjectURL(fileUrl)), [fileUrl]);
     const previewImage = fileUrl ?? currentImage;
     const title = data.type.meta_title || siteName;
-    const description = data.type.meta_description || 'Add a description so search engines and social apps show a summary of your site.';
+    const description = data.type.meta_description || t('st_seo_default_description');
     const host = typeof window !== 'undefined' ? window.location.host : 'example.com';
 
     const submit = (e: FormEvent) => {
@@ -60,16 +62,16 @@ export default function SeoIndex({ settings, seoImage, siteName, defaultRobots }
 
     return (
         <AppLayout breadcrumbs={[{ title: 'SEO', href: '/admin/seo' }]}>
-            <Head title="SEO Settings" />
-            <AdminPage eyebrow="Settings" title="SEO" description="How the site looks on Google and when shared on social apps.">
+            <Head title={t('st_seo_settings_head')} />
+            <AdminPage eyebrow={t('st_settings')} title="SEO" description={t('st_seo_desc')}>
                 <form onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
                     <div className="min-w-0 space-y-6">
-                        <Panel icon={Search} title="Search appearance" hint="Default title and description for pages without their own.">
-                            <Field label="Site title" error={err['type.meta_title']} counter={[data.type.meta_title.length, TITLE_MAX]}>
+                        <Panel icon={Search} title={t('st_search_appearance')} hint={t('st_search_appearance_hint')}>
+                            <Field label={t('st_site_title')} error={err['type.meta_title']} counter={[data.type.meta_title.length, TITLE_MAX]}>
                                 <Input value={data.type.meta_title} onChange={(e) => set('meta_title', e.target.value)} placeholder={siteName} />
                             </Field>
                             <Field
-                                label="Meta description"
+                                label={t('st_meta_description')}
                                 error={err['type.meta_description']}
                                 counter={[data.type.meta_description.length, DESC_MAX]}
                             >
@@ -77,27 +79,23 @@ export default function SeoIndex({ settings, seoImage, siteName, defaultRobots }
                                     rows={3}
                                     value={data.type.meta_description}
                                     onChange={(e) => set('meta_description', e.target.value)}
-                                    placeholder="Find trusted tire shops near you across Cambodia…"
+                                    placeholder={t('st_meta_description_placeholder')}
                                 />
                             </Field>
-                            <Field
-                                label="Keywords"
-                                hint="Comma separated. Google ignores these, but some other engines still read them."
-                                error={err['type.meta_keywords']}
-                            >
+                            <Field label={t('st_keywords')} hint={t('st_keywords_hint')} error={err['type.meta_keywords']}>
                                 <Input
                                     value={data.type.meta_keywords}
                                     onChange={(e) => set('meta_keywords', e.target.value)}
-                                    placeholder="tire shop, Phnom Penh, wheel alignment"
+                                    placeholder={t('st_keywords_placeholder')}
                                 />
                             </Field>
                         </Panel>
 
-                        <Panel icon={ImageIcon} title="Share image" hint="Shown when a link is shared on Facebook, Telegram or Messenger.">
+                        <Panel icon={ImageIcon} title={t('st_share_image')} hint={t('st_share_image_hint')}>
                             <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
                                 <UploadImage
                                     id="seo_image"
-                                    label="Image"
+                                    label={t('st_image')}
                                     value={data.seo_image}
                                     currentImage={currentImage}
                                     onChange={(file) => setData((d) => ({ ...d, seo_image: file, remove_seo_image: false }))}
@@ -114,14 +112,14 @@ export default function SeoIndex({ settings, seoImage, siteName, defaultRobots }
                                         className="text-destructive"
                                     >
                                         <Trash2 className="size-4" />
-                                        Remove
+                                        {t('st_remove')}
                                     </Button>
                                 )}
                             </div>
-                            <p className="text-xs text-muted-foreground">1200×630 px, JPG/PNG/WebP, under 4 MB.</p>
+                            <p className="text-xs text-muted-foreground">{t('st_share_image_size')}</p>
                         </Panel>
 
-                        <Panel icon={BarChart3} title="Tracking & verification" hint="Leave empty to turn off.">
+                        <Panel icon={BarChart3} title={t('st_tracking_verification')} hint={t('st_tracking_hint')}>
                             <div className="grid gap-5 sm:grid-cols-2">
                                 <Field label="Google Analytics ID" error={err['type.google_analytics_id']}>
                                     <Input
@@ -142,8 +140,8 @@ export default function SeoIndex({ settings, seoImage, siteName, defaultRobots }
                                 </Field>
                             </div>
                             <Field
-                                label="Google Search Console verification"
-                                hint="Only the content value from the meta tag Google gives you."
+                                label={t('st_search_console_verification')}
+                                hint={t('st_search_console_hint')}
                                 error={err['type.google_site_verification']}
                             >
                                 <Input
@@ -158,7 +156,7 @@ export default function SeoIndex({ settings, seoImage, siteName, defaultRobots }
                         <Panel
                             icon={Bot}
                             title="robots.txt"
-                            hint="Tells search engines what to crawl. Empty = safe default."
+                            hint={t('st_robots_hint')}
                             action={
                                 <Button
                                     type="button"
@@ -168,11 +166,11 @@ export default function SeoIndex({ settings, seoImage, siteName, defaultRobots }
                                     disabled={!data.type.robots_txt}
                                 >
                                     <RotateCcw className="size-4" />
-                                    Use default
+                                    {t('st_use_default')}
                                 </Button>
                             }
                         >
-                            <Field label="Rules" error={err['type.robots_txt']}>
+                            <Field label={t('st_rules')} error={err['type.robots_txt']}>
                                 <Textarea
                                     rows={7}
                                     value={data.type.robots_txt}
@@ -187,21 +185,21 @@ export default function SeoIndex({ settings, seoImage, siteName, defaultRobots }
                                 rel="noreferrer"
                                 className="text-xs font-semibold text-brand-strong hover:underline dark:text-brand"
                             >
-                                Open live /robots.txt ↗
+                                {t('st_open_live_robots')}
                             </a>
                         </Panel>
                     </div>
 
                     {/* ---------- Live previews ---------- */}
                     <aside className="min-w-0 space-y-6 xl:sticky xl:top-4">
-                        <Panel icon={Globe} title="Google preview">
+                        <Panel icon={Globe} title={t('st_google_preview')}>
                             <div className="rounded-xl border border-border bg-white p-4 text-left dark:bg-zinc-950">
                                 <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">{host}</p>
                                 <p className="mt-1 line-clamp-1 text-lg leading-snug text-[#1a0dab] dark:text-[#8ab4f8]">{title}</p>
                                 <p className="mt-1 line-clamp-2 text-sm text-zinc-700 dark:text-zinc-300">{description}</p>
                             </div>
                         </Panel>
-                        <Panel icon={ImageIcon} title="Share preview">
+                        <Panel icon={ImageIcon} title={t('st_share_preview')}>
                             <div className="overflow-hidden rounded-xl border border-border">
                                 <div className="flex aspect-[1200/630] items-center justify-center bg-muted">
                                     {previewImage ? (
@@ -222,11 +220,11 @@ export default function SeoIndex({ settings, seoImage, siteName, defaultRobots }
                     {/* ---------- Save bar ---------- */}
                     <div className="sticky bottom-3 z-10 flex items-center justify-end gap-3 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-lg backdrop-blur sm:justify-between xl:col-span-2">
                         <p className="hidden text-sm text-muted-foreground sm:block">
-                            {recentlySuccessful ? 'Saved.' : 'Applies to every public page.'}
+                            {recentlySuccessful ? t('st_saved_dot') : t('st_applies_every_page')}
                         </p>
                         <Button type="submit" disabled={processing} className="min-w-36">
                             {processing && <Loader2 className="size-4 animate-spin" />}
-                            {processing ? 'Saving…' : 'Save SEO'}
+                            {processing ? t('st_saving') : t('st_save_seo')}
                         </Button>
                     </div>
                 </form>

@@ -2,6 +2,7 @@ import React from 'react';
 import { Input } from './input';
 import { Label } from './label';
 import { DynamicLucideIcon } from './dynamic-lucide-icon';
+import { useTranslation } from 'react-i18next';
 
 interface IconInputProps {
     label: string;
@@ -18,8 +19,10 @@ export function IconInput({
     onChange,
     error,
     className = '',
-    placeholder = 'e.g., battery-charging, wrench, car'
+    placeholder
 }: IconInputProps) {
+    const { t } = useTranslation();
+
     return (
         <div className={`space-y-2 ${className}`}>
             <Label className="text-sm font-medium">{label}</Label>
@@ -30,7 +33,7 @@ export function IconInput({
                     {value ? (
                         <DynamicLucideIcon name={value} className="w-5 h-5" />
                     ) : (
-                        <span className="text-gray-400 text-xs">Icon</span>
+                        <span className="text-gray-400 text-xs">{t('ui_icon')}</span>
                     )}
                 </div>
                 
@@ -40,7 +43,7 @@ export function IconInput({
                         type="text"
                         value={value}
                         onChange={(e) => onChange(e.target.value)}
-                        placeholder={placeholder}
+                        placeholder={placeholder ?? t('ui_icon_ph')}
                         className={error ? 'border-red-500' : ''}
                     />
                 </div>
@@ -51,7 +54,7 @@ export function IconInput({
             )}
             
             <p className="text-xs text-muted-foreground">
-                Enter Lucide icon name from <a href="https://lucide.dev/icons/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">lucide.dev</a> (e.g., battery-charging)
+                {t('ui_icon_help')} <a href="https://lucide.dev/icons/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">lucide.dev</a> {t('ui_icon_help_example')}
             </p>
         </div>
     );

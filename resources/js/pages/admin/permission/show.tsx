@@ -1,29 +1,31 @@
-import AppLayout from "@/layouts/app-layout";
-import { Head, Link } from "@inertiajs/react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Shield, Edit, ArrowLeft } from "lucide-react";
-import { PermissionShowProps } from "@/types";
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/app-layout';
+import { PermissionShowProps } from '@/types';
+import { Head, Link } from '@inertiajs/react';
+import { ArrowLeft, Edit, Shield } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function Show({ auth, permission }: PermissionShowProps) {
+    const { t } = useTranslation();
     return (
         <AppLayout>
-            <Head title={`Permission: ${permission.name}`} />
-            <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4 overflow-x-auto">
+            <Head title={t('ap_permission_title', { name: permission.name })} />
+            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                        <Link href={route("permissions.index")}>
+                        <Link href={route('permissions.index')}>
                             <Button variant="outline" size="sm">
                                 <ArrowLeft className="h-4 w-4" />
-                                Back to Permissions
+                                {t('ap_back_to_permissions')}
                             </Button>
                         </Link>
                     </div>
-                    <Link href={route("permissions.edit", permission.id)}>
+                    <Link href={route('permissions.edit', permission.id)}>
                         <Button>
                             <Edit className="h-4 w-4" />
-                            Edit Permission
+                            {t('ap_edit_permission')}
                         </Button>
                     </Link>
                 </div>
@@ -37,36 +39,32 @@ export default function Show({ auth, permission }: PermissionShowProps) {
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div>
-                            <h3 className="text-lg font-semibold mb-3">Permission Information</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <h3 className="mb-3 text-lg font-semibold">{t('ap_permission_information')}</h3>
+                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                                 <div>
-                                    <label className="text-sm font-medium text-muted-foreground">Permission Name</label>
+                                    <label className="text-sm font-medium text-muted-foreground">{t('ap_permission_name')}</label>
                                     <p className="text-sm">{permission.name}</p>
                                 </div>
                                 <div>
-                                    <label className="text-sm font-medium text-muted-foreground">Display Name</label>
-                                    <p className="text-sm">{permission.display_name || 'N/A'}</p>
+                                    <label className="text-sm font-medium text-muted-foreground">{t('ap_display_name')}</label>
+                                    <p className="text-sm">{permission.display_name || t('ap_na')}</p>
                                 </div>
                                 <div>
-                                    <label className="text-sm font-medium text-muted-foreground">Module</label>
+                                    <label className="text-sm font-medium text-muted-foreground">{t('ap_module')}</label>
                                     <p className="text-sm">
-                                        {permission.module ? (
-                                            <Badge variant="secondary">{permission.module}</Badge>
-                                        ) : (
-                                            'General'
-                                        )}
+                                        {permission.module ? <Badge variant="secondary">{permission.module}</Badge> : t('ap_general')}
                                     </p>
                                 </div>
                                 <div>
-                                    <label className="text-sm font-medium text-muted-foreground">Guard</label>
+                                    <label className="text-sm font-medium text-muted-foreground">{t('ap_guard')}</label>
                                     <p className="text-sm">{permission.guard_name}</p>
                                 </div>
                                 <div>
-                                    <label className="text-sm font-medium text-muted-foreground">Created</label>
+                                    <label className="text-sm font-medium text-muted-foreground">{t('ap_created')}</label>
                                     <p className="text-sm">{new Date(permission.created_at).toLocaleDateString()}</p>
                                 </div>
                                 <div>
-                                    <label className="text-sm font-medium text-muted-foreground">Last Updated</label>
+                                    <label className="text-sm font-medium text-muted-foreground">{t('ap_last_updated')}</label>
                                     <p className="text-sm">{new Date(permission.updated_at).toLocaleDateString()}</p>
                                 </div>
                             </div>

@@ -21,7 +21,7 @@ export function AppSidebar() {
             icon: Building,
         },
         {
-            title: 'Reviews',
+            title: t('reviews'),
             href: '/admin/reviews',
             icon: Star,
         },
@@ -41,7 +41,7 @@ export function AppSidebar() {
             icon: Key,
         },
         {
-            title: 'Banners',
+            title: t('ui_banners'),
             href: '/admin/banners',
             icon: Image,
         },

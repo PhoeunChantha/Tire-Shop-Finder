@@ -9,26 +9,28 @@ import AppLayout from '@/layouts/app-layout';
 import { UserIndexProps } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 import { UserPlus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function Index({ users, filters }: UserIndexProps) {
+    const { t } = useTranslation();
     const { deletingUser, deleteModalOpen, setDeleteModalOpen, deleting, handleDeleteConfirm, getUserActions, filterConfig } = useUsersIndex();
 
     return (
         <AppLayout
             breadcrumbs={[
-                { title: 'Dashboard', href: '/admin/dashboard' },
-                { title: 'Users', href: '/admin/users' },
+                { title: t('dashboard'), href: '/admin/dashboard' },
+                { title: t('users'), href: '/admin/users' },
             ]}
         >
-            <Head title="Users" />
+            <Head title={t('users')} />
             <AdminPage
-                title="Users"
-                description={`${users.total} accounts · shop owners, customers and admins`}
+                title={t('users')}
+                description={t('ap_users_description', { count: users.total })}
                 action={
                     <Button asChild>
                         <Link href={route('users.create')}>
                             <UserPlus className="size-4" />
-                            Add user
+                            {t('ap_add_user')}
                         </Link>
                     </Button>
                 }
@@ -45,10 +47,10 @@ export default function Index({ users, filters }: UserIndexProps) {
                 open={deleteModalOpen}
                 setOpen={setDeleteModalOpen}
                 onConfirm={handleDeleteConfirm}
-                title="Delete User"
-                description="Are you sure you want to delete this user? This action cannot be undone and will remove all associated data."
+                title={t('ap_delete_user')}
+                description={t('ap_delete_user_confirm')}
                 itemName={deletingUser?.name}
-                confirmText="Delete User"
+                confirmText={t('ap_delete_user')}
                 processing={deleting}
             />
         </AppLayout>

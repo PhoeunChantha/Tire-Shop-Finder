@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface AdminPageProps {
     title: string;
@@ -9,12 +10,14 @@ interface AdminPageProps {
 }
 
 /** Shared admin page shell: amber eyebrow, condensed title, right-aligned primary action. */
-export function AdminPage({ title, description, eyebrow = 'Manage', action, children }: AdminPageProps) {
+export function AdminPage({ title, description, eyebrow, action, children }: AdminPageProps) {
+    const { t } = useTranslation();
+
     return (
         <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div className="min-w-0">
-                    <p className="text-xs font-semibold tracking-[0.2em] text-brand-strong uppercase dark:text-brand">{eyebrow}</p>
+                    <p className="text-xs font-semibold tracking-[0.2em] text-brand-strong uppercase dark:text-brand">{eyebrow ?? t('as_manage')}</p>
                     <h1 className="font-display text-3xl font-bold uppercase md:text-4xl">{title}</h1>
                     {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
                 </div>

@@ -25,11 +25,11 @@ class AdminMiddleware
 
         if (!$user->hasRole('admin')) {
             if ($user->hasRole('customer')) {
-                return to_route('home')->with('error', 'Access denied. Admin privileges required.');
+                return to_route('home')->with('error', __('Access denied. Admin privileges required.'));
             } elseif ($user->hasRole('business')) {
-                return to_route('user.dashboard')->with('error', 'Access denied. Admin privileges required.');
+                return to_route('user.dashboard')->with('error', __('Access denied. Admin privileges required.'));
             } else {
-                return to_route('home')->with('error', 'Access denied. Admin privileges required.');
+                return to_route('home')->with('error', __('Access denied. Admin privileges required.'));
             }
         }
 

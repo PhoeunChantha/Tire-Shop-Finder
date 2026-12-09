@@ -1,6 +1,7 @@
 import { cn } from '@/lib/utils';
 import { CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface DatePickerProps {
     id?: string;
@@ -15,8 +16,22 @@ interface DatePickerProps {
     invalid?: boolean;
 }
 
-const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** i18n keys; translated at render. */
+const WEEKDAYS = ['ui_wd_su', 'ui_wd_mo', 'ui_wd_tu', 'ui_wd_we', 'ui_wd_th', 'ui_wd_fr', 'ui_wd_sa'];
+const MONTHS = [
+    'ui_month_jan',
+    'ui_month_feb',
+    'ui_month_mar',
+    'ui_month_apr',
+    'ui_month_may',
+    'ui_month_jun',
+    'ui_month_jul',
+    'ui_month_aug',
+    'ui_month_sep',
+    'ui_month_oct',
+    'ui_month_nov',
+    'ui_month_dec',
+];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const toIso = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
@@ -30,7 +45,8 @@ function parse(iso: string): { y: number; m: number; d: number } | null {
 }
 
 /** Styled date field with a calendar popover (month/year jump, keyboard Escape to close). */
-export function DatePicker({ id, value, onChange, placeholder = 'Select a date', min = '1900-01-01', max, className, invalid }: DatePickerProps) {
+export function DatePicker({ id, value, onChange, placeholder, min = '1900-01-01', max, className, invalid }: DatePickerProps) {
+    const { t } = useTranslation();
     const autoId = useId();
     const fieldId = id ?? autoId;
     const selected = parse(value);
@@ -93,12 +109,12 @@ export function DatePicker({ id, value, onChange, placeholder = 'Select a date',
                 )}
             >
                 <CalendarDays className="size-4 shrink-0 text-muted-foreground" />
-                <span className={cn('flex-1 truncate', !label && 'text-muted-foreground')}>{label || placeholder}</span>
+                <span className={cn('flex-1 truncate', !label && 'text-muted-foreground')}>{label || placeholder || t('ui_select_date')}</span>
                 {value && (
                     <span
                         role="button"
                         tabIndex={-1}
-                        aria-label="Clear date"
+                        aria-label={t('ui_clear_date')}
                         onClick={(e) => {
                             e.stopPropagation();
                             onChange('');
@@ -111,25 +127,25 @@ export function DatePicker({ id, value, onChange, placeholder = 'Select a date',
             </button>
 
             {open && (
-                <div role="dialog" aria-label="Choose date" className="absolute top-full left-0 z-50 mt-2 w-72 rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-lg">
+                <div role="dialog" aria-label={t('ui_choose_date')} className="absolute top-full left-0 z-50 mt-2 w-72 rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-lg">
                     <div className="mb-2 flex items-center gap-1">
-                        <NavBtn label="Previous month" onClick={() => shift(-1)}>
+                        <NavBtn label={t('ui_prev_month')} onClick={() => shift(-1)}>
                             <ChevronLeft className="size-4" />
                         </NavBtn>
                         <select
-                            aria-label="Month"
+                            aria-label={t('ui_month')}
                             value={view.m}
                             onChange={(e) => setView((v) => ({ ...v, m: +e.target.value }))}
                             className="h-8 flex-1 rounded-md border border-input bg-transparent px-1.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                         >
                             {MONTHS.map((name, i) => (
                                 <option key={name} value={i}>
-                                    {name}
+                                    {t(name)}
                                 </option>
                             ))}
                         </select>
                         <select
-                            aria-label="Year"
+                            aria-label={t('ui_year')}
                             value={view.y}
                             onChange={(e) => setView((v) => ({ ...v, y: +e.target.value }))}
                             className="h-8 w-20 rounded-md border border-input bg-transparent px-1.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
@@ -140,7 +156,7 @@ export function DatePicker({ id, value, onChange, placeholder = 'Select a date',
                                 </option>
                             ))}
                         </select>
-                        <NavBtn label="Next month" onClick={() => shift(1)}>
+                        <NavBtn label={t('ui_next_month')} onClick={() => shift(1)}>
                             <ChevronRight className="size-4" />
                         </NavBtn>
                     </div>
@@ -148,7 +164,7 @@ export function DatePicker({ id, value, onChange, placeholder = 'Select a date',
                     <div className="grid grid-cols-7 gap-0.5 text-center">
                         {WEEKDAYS.map((d) => (
                             <span key={d} className="py-1 text-[11px] font-semibold text-muted-foreground uppercase">
-                                {d}
+                                {t(d)}
                             </span>
                         ))}
                         {cells.map((day, i) => {

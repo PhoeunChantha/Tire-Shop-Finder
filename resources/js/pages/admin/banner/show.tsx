@@ -1,11 +1,11 @@
-import React from 'react';
-import { Head, Link } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { ImageIcon, Globe, Link as LinkIcon, Edit, ArrowLeft, ToggleRight, ToggleLeft, ExternalLink } from 'lucide-react';
+import AppLayout from '@/layouts/app-layout';
 import { getImageUrl } from '@/lib/imageHelper';
+import { Head, Link } from '@inertiajs/react';
+import { ArrowLeft, Edit, ExternalLink, Globe, ImageIcon, ToggleLeft, ToggleRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Banner {
     id: number;
@@ -29,6 +29,7 @@ interface BannerShowProps {
 }
 
 export default function BannerShow({ auth, banner }: BannerShowProps) {
+    const { t } = useTranslation();
     const getBannerImageUrl = (banner: Banner) => {
         if (banner.image) {
             return getImageUrl(banner.image, 'banners');
@@ -38,66 +39,76 @@ export default function BannerShow({ auth, banner }: BannerShowProps) {
 
     const getStatusBadge = (banner: Banner) => {
         if (banner.is_active) {
-            return <Badge className="bg-green-100 text-green-800"><ToggleRight className="w-3 h-3 mr-1" />Active</Badge>;
+            return (
+                <Badge className="bg-green-100 text-green-800">
+                    <ToggleRight className="mr-1 h-3 w-3" />
+                    {t('ap_active')}
+                </Badge>
+            );
         } else {
-            return <Badge className="bg-gray-100 text-gray-800"><ToggleLeft className="w-3 h-3 mr-1" />Inactive</Badge>;
+            return (
+                <Badge className="bg-gray-100 text-gray-800">
+                    <ToggleLeft className="mr-1 h-3 w-3" />
+                    {t('ap_inactive')}
+                </Badge>
+            );
         }
     };
 
     return (
         <AppLayout>
-            <Head title={`Banner - ${banner.title}`} />
+            <Head title={t('ap_banner_title', { title: banner.title })} />
             <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
                         <Link href={route('banners.index')}>
                             <Button variant="outline" size="sm">
-                                <ArrowLeft className="w-4 h-4 mr-2" />
-                                Back to Banners
+                                <ArrowLeft className="mr-2 h-4 w-4" />
+                                {t('ap_back_to_banners')}
                             </Button>
                         </Link>
                         <div>
                             <h1 className="text-3xl font-bold text-gray-900">{banner.title}</h1>
-                            <p className="text-gray-600">Banner details and information</p>
+                            <p className="text-gray-600">{t('ap_banner_details_desc')}</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
                         <Link href={route('banners.edit', banner.id)}>
                             <Button>
-                                <Edit className="w-4 h-4 mr-2" />
-                                Edit Banner
+                                <Edit className="mr-2 h-4 w-4" />
+                                {t('ap_edit_banner')}
                             </Button>
                         </Link>
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                     {/* Banner Image */}
                     <div className="lg:col-span-2">
                         <Card>
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2">
-                                    <ImageIcon className="w-5 h-5" />
-                                    Banner Image
+                                    <ImageIcon className="h-5 w-5" />
+                                    {t('ap_banner_image')}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
                                 {getBannerImageUrl(banner) ? (
                                     <div className="space-y-4">
-                                        <img 
-                                            src={getBannerImageUrl(banner)!} 
+                                        <img
+                                            src={getBannerImageUrl(banner)!}
                                             alt={banner.title}
-                                            className="w-full h-64 object-cover rounded-lg border border-gray-200"
+                                            className="h-64 w-full rounded-lg border border-gray-200 object-cover"
                                         />
                                         <div className="text-sm text-gray-600">
-                                            <p>Image path: {banner.image}</p>
+                                            <p>{t('ap_image_path', { path: banner.image })}</p>
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className="w-full h-64 bg-gray-100 rounded-lg border border-gray-200 flex items-center justify-center">
+                                    <div className="flex h-64 w-full items-center justify-center rounded-lg border border-gray-200 bg-gray-100">
                                         <div className="text-center">
-                                            <ImageIcon className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                                            <p className="text-gray-500">No image uploaded</p>
+                                            <ImageIcon className="mx-auto mb-4 h-16 w-16 text-gray-400" />
+                                            <p className="text-gray-500">{t('ap_no_image_uploaded')}</p>
                                         </div>
                                     </div>
                                 )}
@@ -110,29 +121,29 @@ export default function BannerShow({ auth, banner }: BannerShowProps) {
                         <Card>
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2">
-                                    <Globe className="w-5 h-5" />
-                                    Banner Status
+                                    <Globe className="h-5 w-5" />
+                                    {t('ap_banner_status')}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm font-medium">Status:</span>
+                                    <span className="text-sm font-medium">{t('ap_status_label')}</span>
                                     {getStatusBadge(banner)}
                                 </div>
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm font-medium">Sort Order:</span>
+                                    <span className="text-sm font-medium">{t('ap_sort_order_label')}</span>
                                     <Badge variant="outline">{banner.sort_order}</Badge>
                                 </div>
                                 {banner.url && (
                                     <div className="space-y-2">
-                                        <span className="text-sm font-medium">Link URL:</span>
-                                        <a 
-                                            href={banner.url} 
-                                            target="_blank" 
+                                        <span className="text-sm font-medium">{t('ap_link_url_label')}</span>
+                                        <a
+                                            href={banner.url}
+                                            target="_blank"
                                             rel="noopener noreferrer"
-                                            className="text-blue-600 hover:text-blue-800 text-sm break-all flex items-center gap-1"
+                                            className="flex items-center gap-1 text-sm break-all text-blue-600 hover:text-blue-800"
                                         >
-                                            <ExternalLink className="w-3 h-3" />
+                                            <ExternalLink className="h-3 w-3" />
                                             {banner.url}
                                         </a>
                                     </div>
@@ -142,24 +153,30 @@ export default function BannerShow({ auth, banner }: BannerShowProps) {
 
                         <Card>
                             <CardHeader>
-                                <CardTitle>Meta Information</CardTitle>
+                                <CardTitle>{t('ap_meta_information')}</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 <div>
-                                    <span className="text-sm font-medium">Created by:</span>
+                                    <span className="text-sm font-medium">{t('ap_created_by_label')}</span>
                                     <p className="text-sm text-gray-600">{banner.creator.name}</p>
                                     <p className="text-sm text-gray-500">{banner.creator.email}</p>
                                 </div>
                                 <div>
-                                    <span className="text-sm font-medium">Created:</span>
+                                    <span className="text-sm font-medium">{t('ap_created_label')}</span>
                                     <p className="text-sm text-gray-600">
-                                        {new Date(banner.created_at).toLocaleDateString()} at {new Date(banner.created_at).toLocaleTimeString()}
+                                        {t('ap_date_at_time', {
+                                            date: new Date(banner.created_at).toLocaleDateString(),
+                                            time: new Date(banner.created_at).toLocaleTimeString(),
+                                        })}
                                     </p>
                                 </div>
                                 <div>
-                                    <span className="text-sm font-medium">Last Updated:</span>
+                                    <span className="text-sm font-medium">{t('ap_last_updated_label')}</span>
                                     <p className="text-sm text-gray-600">
-                                        {new Date(banner.updated_at).toLocaleDateString()} at {new Date(banner.updated_at).toLocaleTimeString()}
+                                        {t('ap_date_at_time', {
+                                            date: new Date(banner.updated_at).toLocaleDateString(),
+                                            time: new Date(banner.updated_at).toLocaleTimeString(),
+                                        })}
                                     </p>
                                 </div>
                             </CardContent>
@@ -171,17 +188,15 @@ export default function BannerShow({ auth, banner }: BannerShowProps) {
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
-                            <Globe className="w-5 h-5" />
-                            Banner Content
+                            <Globe className="h-5 w-5" />
+                            {t('ap_banner_content')}
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-6">
                             <div>
-                                <h3 className="text-lg font-semibold mb-2">{banner.title}</h3>
-                                {banner.descriptions && (
-                                    <p className="text-gray-600">{banner.descriptions}</p>
-                                )}
+                                <h3 className="mb-2 text-lg font-semibold">{banner.title}</h3>
+                                {banner.descriptions && <p className="text-gray-600">{banner.descriptions}</p>}
                             </div>
                         </div>
                     </CardContent>

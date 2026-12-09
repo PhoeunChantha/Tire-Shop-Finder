@@ -37,7 +37,7 @@ class BusinessMiddleware
                 return $next($request);
             }
 
-            return to_route('business.create')->with('info', 'List your tire shop to get your dashboard.');
+            return to_route('business.create')->with('info', __('List your tire shop to get your dashboard.'));
         }
 
         return $next($request);

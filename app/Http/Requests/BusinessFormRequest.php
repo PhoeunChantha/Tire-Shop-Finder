@@ -84,9 +84,9 @@ class BusinessFormRequest extends FormRequest
             'images.*.dimensions' => 'Each photo must be at least 400×300 px and at most 8000 px wide or tall.',
             'images.*.mimes' => 'Photos must be JPG, PNG or WebP.',
             'images.*.image' => 'Only image files can be uploaded.',
-            'name_translations.en.required' => 'The shop name (English) is required.',
-            'phone.required' => 'Add a phone number so customers can call the shop.',
-            'phone.regex' => 'Use a phone number like 012 345 678 or +855 12 345 678.',
+            'name_translations.en.required' => __('The shop name (English) is required.'),
+            'phone.required' => __('Add a phone number so customers can call the shop.'),
+            'phone.regex' => __('Use a phone number like 012 345 678 or +855 12 345 678.'),
         ];
     }
 

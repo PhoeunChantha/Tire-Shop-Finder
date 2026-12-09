@@ -55,7 +55,7 @@ class ServiceController extends Controller
         }
 
         return to_route('user.dashboard')
-            ->with('success', 'Services created successfully!');
+            ->with('success', __('Services created successfully!'));
     }
 
     public function edit(Business $business, Service $service): Response
@@ -113,7 +113,7 @@ class ServiceController extends Controller
         ]);
 
         return to_route('user.dashboard')
-            ->with('success', 'Service updated successfully!');
+            ->with('success', __('Service updated successfully!'));
     }
 
     public function destroy(Business $business, Service $service): RedirectResponse
@@ -122,7 +122,7 @@ class ServiceController extends Controller
 
         $service->delete();
 
-        return back()->with('success', 'Service deleted successfully!');
+        return back()->with('success', __('Service deleted successfully!'));
     }
 
     /**

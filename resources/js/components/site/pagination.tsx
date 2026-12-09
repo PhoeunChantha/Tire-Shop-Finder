@@ -2,22 +2,24 @@ import { cn } from '@/lib/utils';
 import type { PageLink } from '@/types/site';
 import { Link } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Renders Laravel paginator links safely (labels are parsed, never injected as HTML).
  */
 export function Pagination({ links }: { links: PageLink[] }) {
+    const { t } = useTranslation();
     if (links.length <= 3) return null;
 
     return (
-        <nav aria-label="Pagination" className="flex flex-wrap items-center justify-center gap-1.5">
+        <nav aria-label={t('au_pagination')} className="flex flex-wrap items-center justify-center gap-1.5">
             {links.map((link, i) => {
                 const isPrev = i === 0;
                 const isNext = i === links.length - 1;
                 const label = isPrev ? (
-                    <ChevronLeft className="size-4" aria-label="Previous" />
+                    <ChevronLeft className="size-4" aria-label={t('au_previous')} />
                 ) : isNext ? (
-                    <ChevronRight className="size-4" aria-label="Next" />
+                    <ChevronRight className="size-4" aria-label={t('au_next')} />
                 ) : (
                     link.label.replace(/&[a-z]+;/g, '').trim()
                 );

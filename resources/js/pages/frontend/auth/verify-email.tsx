@@ -1,20 +1,21 @@
 // Components
 import { Form, Head } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import AuthLayout from '@/layouts/auth-layout';
 
 export default function VerifyEmail({ status }: { status?: string }) {
+    const { t } = useTranslation();
+
     return (
-        <AuthLayout title="Verify email" description="Please verify your email address by clicking on the link we just emailed to you.">
-            <Head title="Email verification" />
+        <AuthLayout title={t('au_verify_email')} description={t('au_verify_desc')}>
+            <Head title={t('au_email_verification')} />
 
             {status === 'verification-link-sent' && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    A new verification link has been sent to the email address you provided during registration.
-                </div>
+                <div className="mb-4 text-center text-sm font-medium text-green-600">{t('au_verification_sent')}</div>
             )}
 
             <Form method="post" action={route('verification.send')} className="space-y-6 text-center">
@@ -22,11 +23,11 @@ export default function VerifyEmail({ status }: { status?: string }) {
                     <>
                         <Button disabled={processing} variant="secondary">
                             {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
-                            Resend verification email
+                            {t('au_resend_verification')}
                         </Button>
 
                         <TextLink href={route('logout')} method="post" className="mx-auto block text-sm">
-                            Log out
+                            {t('au_log_out')}
                         </TextLink>
                     </>
                 )}

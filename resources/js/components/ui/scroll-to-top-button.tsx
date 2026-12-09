@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ChevronUp } from 'lucide-react';
 import { Button } from './button';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 
 interface ScrollToTopButtonProps {
   className?: string;
@@ -12,6 +13,7 @@ export default function ScrollToTopButton({
   className,
   threshold = 300
 }: ScrollToTopButtonProps) {
+  const { t } = useTranslation();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -50,7 +52,7 @@ export default function ScrollToTopButton({
         "rounded-full w-12 h-12",
         className
       )}
-      aria-label="Scroll to top"
+      aria-label={t('ui_scroll_to_top')}
     >
       <ChevronUp className="h-6 w-6" />
     </Button>

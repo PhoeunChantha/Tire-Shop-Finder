@@ -43,11 +43,11 @@ class BusinessSettingController extends Controller
             $this->businessSettingService->updateSettings($validated);
 
             return redirect()->route('business-settings.index')
-                ->with('success', 'Business settings saved successfully.');
+                ->with('success', __('Business settings saved successfully.'));
 
         } catch (\Exception $e) {
             return redirect()->back()
-                ->with('error', 'Failed to save business settings. Please try again.')
+                ->with('error', __('Failed to save business settings. Please try again.'))
                 ->withInput();
         }
     }

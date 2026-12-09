@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useTranslation } from "react-i18next";
 
 interface Option {
   value: string;
@@ -31,13 +32,14 @@ export function SearchableSelect({
   options,
   value,
   onValueChange,
-  placeholder = "Select option...",
-  searchPlaceholder = "Search...",
-  emptyMessage = "No options found.",
+  placeholder,
+  searchPlaceholder,
+  emptyMessage,
   disabled = false,
   className,
   loading = false
 }: SearchableSelectProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
 
@@ -67,7 +69,7 @@ export function SearchableSelect({
           disabled={disabled}
         >
           <span className="truncate">
-            {selectedOption ? selectedOption.label : placeholder}
+            {selectedOption ? selectedOption.label : placeholder ?? t('ui_select_option')}
           </span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
@@ -76,7 +78,7 @@ export function SearchableSelect({
         <div className="flex items-center border-b px-3 py-2">
           <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
           <Input
-            placeholder={searchPlaceholder}
+            placeholder={searchPlaceholder ?? t('ui_search_ph')}
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
             className="border-0 shadow-none focus-visible:ring-0 p-0 h-auto"
@@ -85,11 +87,11 @@ export function SearchableSelect({
         <div className="max-h-64 overflow-auto">
           {loading ? (
             <div className="py-6 text-center text-sm text-muted-foreground">
-              Loading options...
+              {t('ui_loading_options')}
             </div>
           ) : filteredOptions.length === 0 ? (
             <div className="py-6 text-center text-sm text-muted-foreground">
-              {emptyMessage}
+              {emptyMessage ?? t('ui_no_options')}
             </div>
           ) : (
             filteredOptions.map((option) => (

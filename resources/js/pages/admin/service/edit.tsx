@@ -1,17 +1,18 @@
-import React, { useState } from 'react';
-import { Head, useForm, Link, router } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { IconInput } from '@/components/ui/icon-input';
+import { ImageUpload } from '@/components/ui/image-upload';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ImageUpload } from '@/components/ui/image-upload';
-import { IconInput } from '@/components/ui/icon-input';
+import { Textarea } from '@/components/ui/textarea';
+import AppLayout from '@/layouts/app-layout';
 import { Business, Service } from '@/types';
-import { Wrench, ArrowLeft, Globe, Image } from 'lucide-react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { ArrowLeft, Globe } from 'lucide-react';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface AdminServiceEditProps {
     service: Service;
@@ -19,8 +20,9 @@ interface AdminServiceEditProps {
 }
 
 export default function AdminServiceEdit({ service, business }: AdminServiceEditProps) {
+    const { t } = useTranslation();
     const [activeLanguage, setActiveLanguage] = useState<'en' | 'km'>('en');
-    
+
     const { data, setData, put, processing, errors } = useForm({
         name: service.name || '',
         price: service.price || '',
@@ -28,7 +30,7 @@ export default function AdminServiceEdit({ service, business }: AdminServiceEdit
         name_translations: service.name_translations || { en: service.name || '', km: '' },
         descriptions_translations: service.descriptions_translations || { en: service.descriptions || '', km: '' },
         status: service.status ?? true,
-        image: service.image || null as File | string | null,
+        image: service.image || (null as File | string | null),
         icon: service.icon || null,
     });
 
@@ -39,31 +41,29 @@ export default function AdminServiceEdit({ service, business }: AdminServiceEdit
 
     return (
         <AppLayout>
-            <Head title={`Edit Service - ${service.name} - ${business.name}`} />
-            
-            <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4 overflow-x-auto">
+            <Head title={t('as_edit_service_title', { service: service.name, business: business.name })} />
+
+            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
                 <div className="space-y-6">
                     {/* Header */}
                     <div>
-                        <h1 className="text-3xl font-bold text-gray-900">Edit Service</h1>
+                        <h1 className="text-3xl font-bold text-gray-900">{t('as_edit_service')}</h1>
                         <p className="text-gray-600">{business.name}</p>
                     </div>
 
                     <Card>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
-                                <Globe className="w-5 h-5" />
-                                Service Details
+                                <Globe className="h-5 w-5" />
+                                {t('as_service_details')}
                             </CardTitle>
-                            <div className="text-sm text-muted-foreground">
-                                Update service information and pricing.
-                            </div>
+                            <div className="text-sm text-muted-foreground">{t('as_update_service_desc')}</div>
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={handleSubmit} className="space-y-6">
                                 {/* Language Tabs */}
                                 <Tabs value={activeLanguage} onValueChange={(value) => setActiveLanguage(value as 'en' | 'km')}>
-                                    <TabsList className="grid w-full grid-cols-2 mb-6 max-w-md">
+                                    <TabsList className="mb-6 grid w-full max-w-md grid-cols-2">
                                         <TabsTrigger value="en" className="flex items-center gap-2">
                                             <span>🇺🇸</span>
                                             <span>English</span>
@@ -76,10 +76,10 @@ export default function AdminServiceEdit({ service, business }: AdminServiceEdit
 
                                     {/* English Tab */}
                                     <TabsContent value="en" className="space-y-6">
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                                             <div className="space-y-2">
                                                 <Label htmlFor="name_en">
-                                                    Service Name (English) <span className="text-red-500">*</span>
+                                                    {t('as_service_name_en')} <span className="text-red-500">*</span>
                                                 </Label>
                                                 <Input
                                                     id="name_en"
@@ -89,7 +89,7 @@ export default function AdminServiceEdit({ service, business }: AdminServiceEdit
                                                         const value = e.target.value;
                                                         setData('name_translations', {
                                                             ...data.name_translations,
-                                                            en: value
+                                                            en: value,
                                                         });
                                                         setData('name', value);
                                                     }}
@@ -103,7 +103,7 @@ export default function AdminServiceEdit({ service, business }: AdminServiceEdit
 
                                             <div className="space-y-2">
                                                 <Label htmlFor="price">
-                                                    Price (USD) <span className="text-red-500">*</span>
+                                                    {t('as_price_usd')} <span className="text-red-500">*</span>
                                                 </Label>
                                                 <Input
                                                     id="price"
@@ -115,17 +115,15 @@ export default function AdminServiceEdit({ service, business }: AdminServiceEdit
                                                     placeholder="0.00"
                                                     className={errors.price ? 'border-red-500' : ''}
                                                 />
-                                                {errors.price && (
-                                                    <p className="text-sm text-red-500">{errors.price}</p>
-                                                )}
+                                                {errors.price && <p className="text-sm text-red-500">{errors.price}</p>}
                                             </div>
                                         </div>
 
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                                             {/* Service Image */}
                                             <div className="space-y-2">
                                                 <ImageUpload
-                                                    label="Service Image"
+                                                    label={t('as_service_image')}
                                                     value={data.image}
                                                     onChange={(file, url) => {
                                                         if (file) {
@@ -137,14 +135,14 @@ export default function AdminServiceEdit({ service, business }: AdminServiceEdit
                                                         }
                                                     }}
                                                     error={errors.image}
-                                                    placeholder="Upload service image or enter URL"
+                                                    placeholder={t('as_service_image_placeholder')}
                                                 />
                                             </div>
 
                                             {/* Service Icon */}
                                             <div className="space-y-2">
                                                 <IconInput
-                                                    label="Service Icon"
+                                                    label={t('as_service_icon')}
                                                     value={data.icon || ''}
                                                     onChange={(iconName) => {
                                                         setData('icon', iconName);
@@ -156,7 +154,7 @@ export default function AdminServiceEdit({ service, business }: AdminServiceEdit
                                         </div>
 
                                         <div className="space-y-2">
-                                            <Label htmlFor="descriptions_en">Service Description (English)</Label>
+                                            <Label htmlFor="descriptions_en">{t('as_service_desc_en')}</Label>
                                             <Textarea
                                                 id="descriptions_en"
                                                 value={data.descriptions_translations.en}
@@ -164,16 +162,18 @@ export default function AdminServiceEdit({ service, business }: AdminServiceEdit
                                                     const value = e.target.value;
                                                     setData('descriptions_translations', {
                                                         ...data.descriptions_translations,
-                                                        en: value
+                                                        en: value,
                                                     });
                                                     setData('descriptions', value);
                                                 }}
-                                                placeholder="Describe what this service includes..."
+                                                placeholder={t('as_service_desc_placeholder')}
                                                 rows={4}
                                                 className={errors['descriptions_translations.en'] || errors.descriptions ? 'border-red-500' : ''}
                                             />
                                             {(errors['descriptions_translations.en'] || errors.descriptions) && (
-                                                <p className="text-sm text-red-500">{errors['descriptions_translations.en'] || errors.descriptions}</p>
+                                                <p className="text-sm text-red-500">
+                                                    {errors['descriptions_translations.en'] || errors.descriptions}
+                                                </p>
                                             )}
                                         </div>
                                     </TabsContent>
@@ -181,9 +181,7 @@ export default function AdminServiceEdit({ service, business }: AdminServiceEdit
                                     {/* Khmer Tab */}
                                     <TabsContent value="km" className="space-y-6">
                                         <div className="space-y-2">
-                                            <Label htmlFor="name_km">
-                                                ឈ្មោះសេវាកម្ម (ខ្មែរ)
-                                            </Label>
+                                            <Label htmlFor="name_km">{t('as_service_name_km')}</Label>
                                             <Input
                                                 id="name_km"
                                                 type="text"
@@ -191,7 +189,7 @@ export default function AdminServiceEdit({ service, business }: AdminServiceEdit
                                                 onChange={(e) => {
                                                     setData('name_translations', {
                                                         ...data.name_translations,
-                                                        km: e.target.value
+                                                        km: e.target.value,
                                                     });
                                                 }}
                                                 placeholder="ឧ. ការដំឡើងកង់ ការធ្វើតុល្យភាពកង់"
@@ -203,14 +201,14 @@ export default function AdminServiceEdit({ service, business }: AdminServiceEdit
                                         </div>
 
                                         <div className="space-y-2">
-                                            <Label htmlFor="descriptions_km">ការពិពណ៌នាសេវាកម្ម (ខ្មែរ)</Label>
+                                            <Label htmlFor="descriptions_km">{t('as_service_desc_km')}</Label>
                                             <Textarea
                                                 id="descriptions_km"
                                                 value={data.descriptions_translations.km}
                                                 onChange={(e) => {
                                                     setData('descriptions_translations', {
                                                         ...data.descriptions_translations,
-                                                        km: e.target.value
+                                                        km: e.target.value,
                                                     });
                                                 }}
                                                 placeholder="ពិពណ៌នាអំពីអ្វីដែលសេវាកម្មនេះរួមបញ្ចូល..."
@@ -226,30 +224,25 @@ export default function AdminServiceEdit({ service, business }: AdminServiceEdit
 
                                 <div className="flex items-center justify-between">
                                     <div className="space-y-0.5">
-                                        <Label className="text-base">Active Status</Label>
-                                        <div className="text-sm text-muted-foreground">
-                                            Enable or disable this service
-                                        </div>
+                                        <Label className="text-base">{t('as_active_status')}</Label>
+                                        <div className="text-sm text-muted-foreground">{t('as_active_status_hint')}</div>
                                     </div>
-                                    <Switch
-                                        checked={data.status}
-                                        onCheckedChange={(checked) => setData('status', checked)}
-                                    />
+                                    <Switch checked={data.status} onCheckedChange={(checked) => setData('status', checked)} />
                                 </div>
 
-                                <div className="flex justify-between pt-6 border-t">
+                                <div className="flex justify-between border-t pt-6">
                                     <Link href={route('businesses.show', business.id)}>
                                         <Button type="button" variant="outline">
-                                            <ArrowLeft className="w-4 h-4 mr-1" />
-                                            Back to Business
+                                            <ArrowLeft className="mr-1 h-4 w-4" />
+                                            {t('as_back_to_business')}
                                         </Button>
                                     </Link>
                                     <div className="flex space-x-4">
                                         <Button type="button" variant="outline" onClick={() => router.get(route('businesses.show', business.id))}>
-                                            Cancel
+                                            {t('cancel')}
                                         </Button>
                                         <Button type="submit" disabled={processing}>
-                                            {processing ? 'Updating...' : 'Update Service'}
+                                            {processing ? t('as_updating') : t('as_update_service')}
                                         </Button>
                                     </div>
                                 </div>

@@ -225,3 +225,8 @@
         font-size: 0.68rem;
     }
 }
+
+/* Khmer script breaks apart with letter-spacing (combining vowels/subscripts detach). */
+:lang(km) [class*='tracking-'] {
+    letter-spacing: 0 !important;
+}

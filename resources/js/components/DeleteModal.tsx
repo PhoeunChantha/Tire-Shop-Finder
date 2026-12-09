@@ -1,12 +1,7 @@
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
-import { AlertTriangle } from "lucide-react"
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { AlertTriangle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface DeleteModalProps {
     open: boolean;
@@ -19,25 +14,28 @@ interface DeleteModalProps {
     processing?: boolean;
 }
 
-export default function DeleteModal({ 
-    open, 
-    setOpen, 
-    onConfirm, 
-    title = "Delete Item", 
-    description = "Are you sure you want to delete this item? This action cannot be undone.",
-    itemName = "",
-    confirmText = "Delete",
-    processing = false 
+export default function DeleteModal({
+    open,
+    setOpen,
+    onConfirm,
+    title,
+    description,
+    itemName = '',
+    confirmText,
+    processing = false,
 }: DeleteModalProps) {
+    const { t } = useTranslation();
+    const confirmLabel = confirmText ?? t('delete');
+
     const handleConfirm = () => {
         if (onConfirm) {
-            onConfirm()
+            onConfirm();
         }
-    }
+    };
 
     const handleClose = () => {
-        setOpen(false)
-    }
+        setOpen(false);
+    };
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -45,45 +43,30 @@ export default function DeleteModal({
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         <AlertTriangle className="h-5 w-5 text-red-600" />
-                        {title}
+                        {title ?? t('ui_delete_item')}
                     </DialogTitle>
-                    <DialogDescription>
-                        {description}
-                    </DialogDescription>
+                    <DialogDescription>{description ?? t('ui_delete_item_desc')}</DialogDescription>
                 </DialogHeader>
 
                 {itemName && (
-                    <div className="bg-red-50 border border-red-200 rounded-md p-4">
+                    <div className="rounded-md border border-red-200 bg-red-50 p-4">
                         <div className="flex items-center gap-2">
                             <AlertTriangle className="h-4 w-4 text-red-600" />
-                            <span className="font-medium text-red-800">
-                                {itemName}
-                            </span>
+                            <span className="font-medium text-red-800">{itemName}</span>
                         </div>
-                        <p className="text-sm text-red-600 mt-1">
-                            This will be permanently removed from the system.
-                        </p>
+                        <p className="mt-1 text-sm text-red-600">{t('ui_delete_permanent')}</p>
                     </div>
                 )}
 
                 <div className="flex justify-end gap-3">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={handleClose}
-                        disabled={processing}
-                    >
-                        Cancel
+                    <Button type="button" variant="outline" onClick={handleClose} disabled={processing}>
+                        {t('cancel')}
                     </Button>
-                    <Button
-                        onClick={handleConfirm}
-                        variant="destructive"
-                        disabled={processing}
-                    >
-                        {processing ? `${confirmText}...` : confirmText}
+                    <Button onClick={handleConfirm} variant="destructive" disabled={processing}>
+                        {processing ? `${confirmLabel}...` : confirmLabel}
                     </Button>
                 </div>
             </DialogContent>
         </Dialog>
-    )
+    );
 }

@@ -6,6 +6,7 @@ import { ScrollArea } from './scroll-area';
 import { Card, CardContent } from './card';
 import { DynamicLucideIcon } from './dynamic-lucide-icon';
 import { Search, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 // Common service-related icon names (as they appear on lucide.dev)
 const COMMON_SERVICE_ICONS = [
@@ -72,8 +73,9 @@ export function LucideIconPicker({
     onChange,
     error,
     className = '',
-    placeholder = 'Search icons...'
+    placeholder
 }: LucideIconPickerProps) {
+    const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [customIconInput, setCustomIconInput] = useState('');
@@ -127,7 +129,7 @@ export function LucideIconPicker({
                     ) : (
                         <>
                             <Search className="w-4 h-4" />
-                            <span className="text-sm text-muted-foreground">Select Icon</span>
+                            <span className="text-sm text-muted-foreground">{t('ui_select_icon')}</span>
                         </>
                     )}
                 </Button>
@@ -155,7 +157,7 @@ export function LucideIconPicker({
                     <Card className="w-full max-w-md max-h-[80vh] mx-4" onClick={(e) => e.stopPropagation()}>
                         <CardContent className="p-4">
                             <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-lg font-medium">Select Icon</h3>
+                                <h3 className="text-lg font-medium">{t('ui_select_icon')}</h3>
                                 <Button
                                     variant="ghost"
                                     size="sm"
@@ -170,7 +172,7 @@ export function LucideIconPicker({
                                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                                 <Input
                                     type="text"
-                                    placeholder={placeholder}
+                                    placeholder={placeholder ?? t('ui_search_icons')}
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     className="pl-10"
@@ -201,7 +203,7 @@ export function LucideIconPicker({
                                 {filteredIcons.length === 0 && (
                                     <div className="text-center py-8 text-muted-foreground">
                                         <Search className="w-8 h-8 mx-auto mb-2" />
-                                        <p>No icons found</p>
+                                        <p>{t('ui_no_icons')}</p>
                                     </div>
                                 )}
                             </ScrollArea>
@@ -209,12 +211,12 @@ export function LucideIconPicker({
                             {/* Custom Icon Input */}
                             <div className="pt-4 border-t">
                                 <Label className="text-sm font-medium mb-2 block">
-                                    Or enter custom icon name from lucide.dev:
+                                    {t('ui_custom_icon_label')}
                                 </Label>
                                 <div className="flex gap-2">
                                     <Input
                                         type="text"
-                                        placeholder="e.g., battery-charging"
+                                        placeholder={t('ui_custom_icon_ph')}
                                         value={customIconInput}
                                         onChange={(e) => setCustomIconInput(e.target.value)}
                                         className="text-sm"
@@ -231,11 +233,11 @@ export function LucideIconPicker({
                                         size="sm"
                                         disabled={!customIconInput.trim()}
                                     >
-                                        Add
+                                        {t('ui_add')}
                                     </Button>
                                 </div>
                                 <p className="text-xs text-muted-foreground mt-1">
-                                    Copy icon name from lucide.dev (e.g., "battery-charging")
+                                    {t('ui_custom_icon_hint')}
                                 </p>
                             </div>
 
@@ -246,7 +248,7 @@ export function LucideIconPicker({
                                     variant="outline"
                                     onClick={() => setIsOpen(false)}
                                 >
-                                    Cancel
+                                    {t('cancel')}
                                 </Button>
                             </div>
                         </CardContent>
