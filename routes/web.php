@@ -46,6 +46,8 @@ Route::get('/language/{locale}', function ($locale) {
 
     if (in_array($locale, $availableLocales)) {
         session(['locale' => $locale]);
+        // Remember the visitor's own choice past the session (overrides the site default).
+        cookie()->queue(cookie('locale', $locale, 60 * 24 * 365));
     }
 
     return redirect()->back();

@@ -31,7 +31,7 @@ type Lang = 'en' | 'km';
 type SectionId = 'general' | 'branding' | 'banners' | 'contact' | 'social' | 'stats' | 'login';
 
 const SECTIONS: { id: SectionId; label: string; hint: string; icon: LucideIcon }[] = [
-    { id: 'general', label: 'General', hint: 'Name and descriptions', icon: Building2 },
+    { id: 'general', label: 'General', hint: 'Name, descriptions, language', icon: Building2 },
     { id: 'branding', label: 'Branding', hint: 'Logo, favicon, login image', icon: Palette },
     { id: 'banners', label: 'Page banners', hint: 'About and Contact headers', icon: ImageIcon },
     { id: 'contact', label: 'Contact', hint: 'Address, phone, email', icon: Phone },
@@ -109,7 +109,7 @@ export default function BusinessSettingForm({
 
     const sectionErrors = (id: SectionId) => {
         const keys: Record<SectionId, string[]> = {
-            general: ['name', 'descriptions', 'website_description'],
+            general: ['name', 'descriptions', 'website_description', 'default_language'],
             branding: ['login_bg_image', 'system_logo', 'system_fav_icon'],
             banners: ['about_banner_image', 'contact_banner_image'],
             contact: ['contact_address', 'contact_phone', 'contact_email'],
@@ -213,6 +213,50 @@ export default function BusinessSettingForm({
                                         onChange={(e) => setTranslation('website_description', lang, e.target.value)}
                                     />
                                 </Field>
+
+                                <div className="space-y-2 border-t border-border pt-5">
+                                    <p className="text-sm font-semibold">Default website language</p>
+                                    <p className="text-xs text-muted-foreground">
+                                        What new visitors see first. Anyone who picks a language with the switcher keeps their choice.
+                                    </p>
+                                    <div role="radiogroup" aria-label="Default website language" className="grid gap-3 sm:grid-cols-2">
+                                        {(
+                                            [
+                                                { code: 'en', label: 'English', sub: 'English first' },
+                                                { code: 'km', label: 'ខ្មែរ', sub: 'Khmer first' },
+                                            ] as const
+                                        ).map((o) => {
+                                            const selected = (value('default_language') || 'en') === o.code;
+                                            return (
+                                                <button
+                                                    key={o.code}
+                                                    type="button"
+                                                    role="radio"
+                                                    aria-checked={selected}
+                                                    onClick={() => set('default_language', o.code)}
+                                                    className={cn(
+                                                        'flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors',
+                                                        selected ? 'border-brand bg-brand/10 ring-1 ring-brand' : 'border-border hover:bg-muted',
+                                                    )}
+                                                >
+                                                    <span>
+                                                        <span className="block font-semibold">{o.label}</span>
+                                                        <span className="block text-xs text-muted-foreground">{o.sub}</span>
+                                                    </span>
+                                                    <span
+                                                        className={cn(
+                                                            'flex size-5 items-center justify-center rounded-full border-2',
+                                                            selected ? 'border-brand' : 'border-muted-foreground/40',
+                                                        )}
+                                                    >
+                                                        {selected && <span className="size-2.5 rounded-full bg-brand" />}
+                                                    </span>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                    <InputError message={err.default_language} />
+                                </div>
                             </>
                         )}
 
@@ -464,7 +508,7 @@ export default function BusinessSettingForm({
                 </section>
 
                 {/* ---------- Save bar ---------- */}
-                <div className="sticky bottom-3 z-10 flex items-center justify-end sm:justify-between gap-3 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-lg backdrop-blur">
+                <div className="sticky bottom-3 z-10 flex items-center justify-end gap-3 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-lg backdrop-blur sm:justify-between">
                     <p className="hidden text-sm text-muted-foreground sm:block">Changes apply to the whole website.</p>
                     <Button type="submit" disabled={processing} className="min-w-36">
                         {processing && <Loader2 className="size-4 animate-spin" />}

@@ -42,6 +42,7 @@ class BusinessSettingStoreRequest extends FormRequest
             'type.contact_address' => 'nullable|string|max:500',
             'type.contact_phone' => 'nullable|string|max:50',
             'type.contact_email' => 'nullable|email|max:255',
+            'type.default_language' => 'nullable|in:en,km',
             // Social media fields
             'type.social_facebook' => 'nullable|url|max:255',
             'type.social_telegram' => 'nullable|url|max:255',
