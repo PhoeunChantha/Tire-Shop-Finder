@@ -125,6 +125,12 @@ Route::prefix('admin')->middleware(['auth', 'verified', 'admin'])->group(functio
     Route::patch('businesses/{business}/verify', [AdminBusinessController::class, 'verify'])->name('businesses.verify');
     Route::patch('businesses/{business}/reject', [AdminBusinessController::class, 'reject'])->name('businesses.reject');
 
+    // Trash (deleted shops, kept 30 days) and the admin action history
+    Route::get('trash', [\App\Http\Controllers\Backends\TrashController::class, 'index'])->name('admin.trash.index');
+    Route::patch('trash/{id}/restore', [\App\Http\Controllers\Backends\TrashController::class, 'restore'])->whereNumber('id')->name('admin.trash.restore');
+    Route::delete('trash/{id}', [\App\Http\Controllers\Backends\TrashController::class, 'destroy'])->whereNumber('id')->name('admin.trash.destroy');
+    Route::get('activity', [\App\Http\Controllers\Backends\ActivityLogController::class, 'index'])->name('admin.activity.index');
+
     // Admin API endpoints for location dropdowns
     Route::get('api/districts/{province}', [AdminBusinessController::class, 'getDistricts']);
     Route::get('api/communes/{district}', [AdminBusinessController::class, 'getCommunes']);

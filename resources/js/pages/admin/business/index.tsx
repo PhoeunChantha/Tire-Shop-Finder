@@ -165,7 +165,8 @@ function BusinessRow({ business }: { business: Business }) {
                         title={t('as_delete_shop')}
                         description={t('as_delete_shop_full_desc')}
                         itemName={business.name}
-                        confirmText={t('as_delete_shop')}
+                        confirmText={t('tr_move_to_trash')}
+                        note={t('tr_note_restorable', { days: 30 })}
                         processing={deleting}
                     />
                     {business.is_vierify ? (

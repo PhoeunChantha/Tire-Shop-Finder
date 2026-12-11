@@ -32,7 +32,7 @@ const dict = {
         as_no_shops_found: 'No shops found',
         as_no_description: 'No description',
         as_delete_shop: 'Delete shop',
-        as_delete_shop_full_desc: 'This permanently removes the shop, its photos, services and reviews. This cannot be undone.',
+        as_delete_shop_full_desc: 'The shop is hidden from the site and moved to Trash, with its photos, services and reviews. You can restore it within 30 days.',
 
         // Business create / edit
         as_create_shop_desc: 'Create a listing for a tire shop. You can add services next.',
@@ -55,7 +55,7 @@ const dict = {
         as_search_preview_hint: 'Generated from the name, description and cover photo.',
         as_created_on: 'Created {{date}}',
         as_last_updated: 'Last updated {{date}}',
-        as_delete_shop_desc: 'This permanently removes the shop listing. This cannot be undone.',
+        as_delete_shop_desc: 'The shop is hidden from the site and moved to Trash. You can restore it within 30 days.',
 
         // Reviews
         as_search_reviews: 'Search comment, user or shop…',
@@ -155,7 +155,7 @@ const dict = {
         as_no_shops_found: 'រកមិនឃើញហាង',
         as_no_description: 'គ្មានការពិពណ៌នា',
         as_delete_shop: 'លុបហាង',
-        as_delete_shop_full_desc: 'វានឹងលុបហាង រូបថត សេវាកម្ម និងមតិយោបល់របស់វាជាអចិន្ត្រៃយ៍។ មិនអាចត្រឡប់វិញបានទេ។',
+        as_delete_shop_full_desc: 'ហាងនឹងត្រូវលាក់ពីគេហទំព័រ ហើយផ្លាស់ទៅធុងសំរាម រួមទាំងរូបថត សេវាកម្ម និងមតិយោបល់។ អ្នកអាចស្ដារវិញក្នុងរយៈពេល 30 ថ្ងៃ។',
 
         // Business create / edit
         as_create_shop_desc: 'បង្កើតបញ្ជីសម្រាប់ហាងកង់។ អ្នកអាចបន្ថែមសេវាកម្មនៅជំហានបន្ទាប់។',
@@ -178,7 +178,7 @@ const dict = {
         as_search_preview_hint: 'បង្កើតចេញពីឈ្មោះ ការពិពណ៌នា និងរូបក្រប។',
         as_created_on: 'បានបង្កើត {{date}}',
         as_last_updated: 'កែចុងក្រោយ {{date}}',
-        as_delete_shop_desc: 'វានឹងលុបបញ្ជីហាងនេះជាអចិន្ត្រៃយ៍។ មិនអាចត្រឡប់វិញបានទេ។',
+        as_delete_shop_desc: 'ហាងនឹងត្រូវលាក់ពីគេហទំព័រ ហើយផ្លាស់ទៅធុងសំរាម។ អ្នកអាចស្ដារវិញក្នុងរយៈពេល 30 ថ្ងៃ។',
 
         // Reviews
         as_search_reviews: 'ស្វែងរកមតិ អ្នកប្រើ ឬហាង…',

@@ -103,6 +103,7 @@ class UserController extends Controller
             if ($request->has('role')) {
                 $user->assignRole($request->role);
             }
+            \App\Models\ActivityLog::record('user.created', $user, $user->name, array_filter(['email' => $user->email, 'role' => $request->role]));
 
             return to_route('users.index')
                 ->with('success', __('User created successfully.'));
@@ -202,6 +203,7 @@ class UserController extends Controller
             }
 
             $user->update($updateData);
+            \App\Models\ActivityLog::record('user.updated', $user, $user->name, ['email' => $user->email]);
 
             // Update role if provided
             if ($request->has('role')) {
@@ -227,6 +229,7 @@ class UserController extends Controller
         $this->authorize('delete', $user);
         try {
             $user->delete();
+            \App\Models\ActivityLog::record('user.deleted', $user, $user->name, ['email' => $user->email]);
             return to_route('users.index')
                 ->with('success', __('User deleted successfully.'));
         } catch (\Exception $e) {

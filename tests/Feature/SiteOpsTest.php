@@ -111,7 +111,7 @@ class SiteOpsTest extends TestCase
         $this->assertModelMissing($spam);
     }
 
-    public function test_admin_delete_removes_shop_children_and_photos(): void
+    public function test_delete_forever_removes_shop_children_and_photos(): void
     {
         \Illuminate\Support\Facades\Storage::fake('uploads');
         \Illuminate\Support\Facades\Storage::disk('uploads')->put('businesses/a.webp', 'x');
@@ -123,7 +123,13 @@ class SiteOpsTest extends TestCase
 
         $this->actingAs($admin)->delete("/admin/businesses/{$shop->id}")->assertRedirect('/admin/businesses');
 
-        $this->assertModelMissing($shop);
+        // First delete only moves it to the Trash: photo kept so Restore works.
+        $this->assertSoftDeleted($shop);
+        \Illuminate\Support\Facades\Storage::disk('uploads')->assertExists('businesses/a.webp');
+
+        $this->delete("/admin/trash/{$shop->id}")->assertRedirect();
+
+        $this->assertDatabaseMissing('businesses', ['id' => $shop->id]);
         $this->assertSame(0, \App\Models\Service::where('bussiness_id', $shop->id)->count());
         $this->assertSame(0, Review::where('business_id', $shop->id)->count());
         \Illuminate\Support\Facades\Storage::disk('uploads')->assertMissing('businesses/a.webp');

@@ -22,6 +22,7 @@ class ReviewController extends Controller
         ];
 
         $reviews = Review::query()
+            ->whereHas('business')
             ->with(['user:id,name,email', 'business:id,name,slug'])
             ->when($filters['search'] !== '', fn ($q) => $q->where(fn ($q) => $q
                 ->whereLike('comment', "%{$filters['search']}%")
@@ -57,6 +58,7 @@ class ReviewController extends Controller
     public function toggle(Review $review): RedirectResponse
     {
         $review->update(['is_hidden' => ! $review->is_hidden]);
+        \App\Models\ActivityLog::record($review->is_hidden ? 'review.hidden' : 'review.shown', $review, $review->business?->name, ['rating' => $review->rate]);
 
         return back()->with('success', $review->is_hidden ? 'Review hidden from the site.' : 'Review is visible again.');
     }
@@ -64,6 +66,7 @@ class ReviewController extends Controller
     public function destroy(Review $review): RedirectResponse
     {
         $review->delete();
+        \App\Models\ActivityLog::record('review.deleted', $review, $review->business?->name, ['rating' => $review->rate, 'comment' => mb_substr((string) $review->comment, 0, 140)]);
 
         return back()->with('success', __('Review deleted.'));
     }

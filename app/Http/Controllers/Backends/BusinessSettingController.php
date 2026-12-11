@@ -41,6 +41,7 @@ class BusinessSettingController extends Controller
             $validated = $request->validated();
             
             $this->businessSettingService->updateSettings($validated);
+            \App\Models\ActivityLog::record('settings.updated', null, __('Business settings'));
 
             return redirect()->route('business-settings.index')
                 ->with('success', __('Business settings saved successfully.'));

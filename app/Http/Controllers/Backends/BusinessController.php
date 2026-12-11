@@ -223,7 +223,7 @@ class BusinessController extends Controller
         $business->delete();
 
         return to_route('businesses.index')
-            ->with('success', __('Business deleted successfully!'));
+            ->with('success', __('Shop moved to Trash. You can restore it for 30 days.'));
     }
 
     public function verify(Business $business): RedirectResponse

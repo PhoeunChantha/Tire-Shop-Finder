@@ -287,7 +287,8 @@ export default function BusinessShow({ business: b }: Props) {
                 title={t('as_delete_shop')}
                 description={t('as_delete_shop_desc')}
                 itemName={b.name}
-                confirmText={t('as_delete_shop')}
+                confirmText={t('tr_move_to_trash')}
+                note={t('tr_note_restorable', { days: 30 })}
                 processing={deleting}
             />
         </AppLayout>

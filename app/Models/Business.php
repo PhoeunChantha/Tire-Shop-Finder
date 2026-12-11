@@ -8,10 +8,23 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Business extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
+
+    /** Deleted shops stay in the admin Trash this long, then are removed for good. */
+    public const TRASH_DAYS = 30;
+
+    /** Remove shops that have been in the Trash longer than TRASH_DAYS (photos, services, reviews too). */
+    public static function emptyOldTrash(): int
+    {
+        $old = static::onlyTrashed()->where('deleted_at', '<', now()->subDays(self::TRASH_DAYS))->get();
+        $old->each->forceDelete();
+
+        return $old->count();
+    }
 
     protected $fillable = [
         'name',

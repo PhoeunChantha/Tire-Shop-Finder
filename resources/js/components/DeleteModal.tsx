@@ -10,6 +10,8 @@ interface DeleteModalProps {
     title?: string;
     description?: string;
     itemName?: string;
+    /** Line under the item name; defaults to "permanently removed". */
+    note?: string;
     confirmText?: string;
     processing?: boolean;
 }
@@ -21,6 +23,7 @@ export default function DeleteModal({
     title,
     description,
     itemName = '',
+    note,
     confirmText,
     processing = false,
 }: DeleteModalProps) {
@@ -54,7 +57,7 @@ export default function DeleteModal({
                             <AlertTriangle className="h-4 w-4 text-red-600" />
                             <span className="font-medium text-red-800">{itemName}</span>
                         </div>
-                        <p className="mt-1 text-sm text-red-600">{t('ui_delete_permanent')}</p>
+                        <p className="mt-1 text-sm text-red-600">{note ?? t('ui_delete_permanent')}</p>
                     </div>
                 )}
 
