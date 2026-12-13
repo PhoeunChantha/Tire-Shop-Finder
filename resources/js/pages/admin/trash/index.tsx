@@ -1,15 +1,15 @@
 import { AdminPage, StatusPill, TableEmpty, TablePanel } from '@/components/admin/admin-page';
 import DataTableFilter from '@/components/DefaultDataTableFilter';
 import PaginationWrapper from '@/components/PaginationWrapper';
+import { ShopImage } from '@/components/site/shop-image';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
-import { getImageUrl } from '@/lib/imageHelper';
 import { type BreadcrumbItem, type PaginatedData } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { ImageIcon, RotateCcw, Trash2 } from 'lucide-react';
+import { RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -84,17 +84,7 @@ export default function TrashIndex({ shops, filters, trashDays }: Props) {
                                         <TableRow key={s.id}>
                                             <TableCell className="min-w-56">
                                                 <div className="flex items-center gap-3">
-                                                    <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
-                                                        {s.image ? (
-                                                            <img
-                                                                src={getImageUrl(s.image, 'businesses')}
-                                                                alt=""
-                                                                className="size-full object-cover grayscale"
-                                                            />
-                                                        ) : (
-                                                            <ImageIcon className="size-4 text-muted-foreground" />
-                                                        )}
-                                                    </div>
+                                                    <ShopImage src={s.image} alt="" name={s.name} className="size-11 shrink-0 rounded-lg grayscale" />
                                                     <div className="min-w-0">
                                                         <p className="truncate font-semibold">{s.name}</p>
                                                         <p className="truncate text-xs text-muted-foreground">

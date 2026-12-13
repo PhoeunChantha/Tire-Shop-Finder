@@ -1,11 +1,12 @@
 import { AdminPage, StatusPill } from '@/components/admin/admin-page';
 import { RatingStars } from '@/components/site/rating-stars';
+import { ShopImage } from '@/components/site/shop-image';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate, initials } from '@/lib/format';
 import { getImageUrl } from '@/lib/imageHelper';
 import { Head, Link } from '@inertiajs/react';
-import { Building2, Calendar, ImageIcon, Mail, MapPin, MessageSquareText, Pencil, Phone, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { Building2, Calendar, Mail, MapPin, MessageSquareText, Pencil, Phone, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -125,17 +126,7 @@ export default function UserShow({ user, businesses, reviews }: Props) {
                                 <ul className="divide-y divide-border">
                                     {businesses.map((b) => (
                                         <li key={b.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                                            {b.image ? (
-                                                <img
-                                                    src={getImageUrl(b.image, 'businesses')}
-                                                    alt=""
-                                                    className="size-11 shrink-0 rounded-lg bg-muted object-cover"
-                                                />
-                                            ) : (
-                                                <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                                                    <ImageIcon className="size-4" />
-                                                </span>
-                                            )}
+                                            <ShopImage src={b.image} alt="" name={b.name} className="size-11 shrink-0 rounded-lg" />
                                             <div className="min-w-0 flex-1">
                                                 <Link href={`/admin/businesses/${b.id}`} className="block truncate font-semibold hover:underline">
                                                     {b.name}

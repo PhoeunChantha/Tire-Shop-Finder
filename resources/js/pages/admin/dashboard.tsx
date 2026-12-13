@@ -1,7 +1,7 @@
 import { RatingStars } from '@/components/site/rating-stars';
+import { ShopImage } from '@/components/site/shop-image';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate, initials } from '@/lib/format';
-import { getImageUrl } from '@/lib/imageHelper';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowRight, BadgeCheck, Building2, Check, Clock, Loader2, MapPin, MessageSquareText, Star, Users } from 'lucide-react';
@@ -213,7 +213,7 @@ function PendingRow({ shop }: { shop: PendingShop }) {
 
     return (
         <li className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
-            <img src={getImageUrl(shop.image, 'businesses')} alt="" loading="lazy" className="size-12 shrink-0 rounded-lg bg-muted object-cover" />
+            <ShopImage src={shop.image} alt="" name={shop.name} className="size-12 shrink-0 rounded-lg" />
             <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{shop.name}</p>
                 <p className="truncate text-sm text-muted-foreground">

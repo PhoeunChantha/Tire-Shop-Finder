@@ -17,6 +17,7 @@ export function ShopGallery({ images, name }: { images: (string | null)[]; name:
                     key={photos[active] ?? 'none'}
                     src={photos[active] ?? null}
                     alt={count > 1 ? `${name} – ${active + 1}/${count}` : name}
+                    name={name}
                     eager
                     className="aspect-[16/10] w-full rounded-2xl border border-line lg:max-h-[420px]"
                 />
@@ -45,7 +46,7 @@ export function ShopGallery({ images, name }: { images: (string | null)[]; name:
                                     i === active ? 'border-brand' : 'border-transparent opacity-70 hover:opacity-100',
                                 )}
                             >
-                                <ShopImage src={src} alt="" className="h-16 w-24" />
+                                <ShopImage src={src} alt="" name={name} className="h-16 w-24" />
                             </button>
                         </li>
                     ))}

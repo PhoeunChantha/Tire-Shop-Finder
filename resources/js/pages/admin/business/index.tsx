@@ -2,14 +2,14 @@ import { AdminPage, StatusPill, TableEmpty, TablePanel } from '@/components/admi
 import DataTableFilter from '@/components/DefaultDataTableFilter';
 import DeleteModal from '@/components/DeleteModal';
 import PaginationWrapper from '@/components/PaginationWrapper';
+import { ShopImage } from '@/components/site/shop-image';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
-import { getImageUrl } from '@/lib/imageHelper';
 import { type BreadcrumbItem, type Business, type BusinessIndexProps } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { Check, Eye, ImageIcon, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Check, Eye, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -96,18 +96,7 @@ function BusinessRow({ business }: { business: Business }) {
         <TableRow>
             <TableCell className="w-full max-w-0">
                 <div className="flex items-center gap-3">
-                    {business.image ? (
-                        <img
-                            src={getImageUrl(business.image, 'businesses')}
-                            alt=""
-                            loading="lazy"
-                            className="size-11 shrink-0 rounded-lg bg-muted object-cover"
-                        />
-                    ) : (
-                        <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                            <ImageIcon className="size-4" />
-                        </span>
-                    )}
+                    <ShopImage src={business.image ?? null} alt="" name={business.name} className="size-11 shrink-0 rounded-lg" />
                     <div className="min-w-0">
                         <Link href={`/admin/businesses/${business.id}`} className="line-clamp-2 font-semibold whitespace-normal hover:underline">
                             {business.name}
