@@ -65,7 +65,7 @@ export default function BusinessIndex({ businesses, filters, provinces }: Busine
                         <TableHeader>
                             <TableRow>
                                 <TableHead>{t('as_shop')}</TableHead>
-                                <TableHead className="hidden lg:table-cell">{t('location')}</TableHead>
+                                <TableHead className="hidden xl:table-cell">{t('location')}</TableHead>
                                 <TableHead className="hidden xl:table-cell">{t('as_owner')}</TableHead>
                                 <TableHead className="hidden sm:table-cell">{t('as_status')}</TableHead>
                                 <TableHead className="hidden 2xl:table-cell">{t('as_created')}</TableHead>
@@ -94,7 +94,7 @@ function BusinessRow({ business }: { business: Business }) {
 
     return (
         <TableRow>
-            <TableCell className="min-w-44">
+            <TableCell className="w-full max-w-0">
                 <div className="flex items-center gap-3">
                     {business.image ? (
                         <img
@@ -109,13 +109,11 @@ function BusinessRow({ business }: { business: Business }) {
                         </span>
                     )}
                     <div className="min-w-0">
-                        <Link href={`/admin/businesses/${business.id}`} className="block truncate font-semibold hover:underline">
+                        <Link href={`/admin/businesses/${business.id}`} className="line-clamp-2 font-semibold whitespace-normal hover:underline">
                             {business.name}
                         </Link>
-                        <p className="hidden max-w-72 truncate text-xs text-muted-foreground lg:block">
-                            {business.descriptions || t('as_no_description')}
-                        </p>
-                        <p className="max-w-52 truncate text-xs text-muted-foreground lg:hidden">{location || '—'}</p>
+                        <p className="hidden truncate text-xs text-muted-foreground xl:block">{business.descriptions || t('as_no_description')}</p>
+                        <p className="truncate text-xs text-muted-foreground xl:hidden">{location || '—'}</p>
                         <div className="mt-1 sm:hidden">
                             {business.is_vierify ? (
                                 <StatusPill tone="ok">{t('as_verified')}</StatusPill>
@@ -126,7 +124,7 @@ function BusinessRow({ business }: { business: Business }) {
                     </div>
                 </div>
             </TableCell>
-            <TableCell className="hidden whitespace-nowrap text-muted-foreground lg:table-cell">{location || '—'}</TableCell>
+            <TableCell className="hidden whitespace-nowrap text-muted-foreground xl:table-cell">{location || '—'}</TableCell>
             <TableCell className="hidden whitespace-nowrap xl:table-cell">{business.owner?.name ?? '—'}</TableCell>
             <TableCell className="hidden sm:table-cell">
                 {business.is_vierify ? <StatusPill tone="ok">{t('as_verified')}</StatusPill> : <StatusPill tone="warn">{t('as_pending')}</StatusPill>}
@@ -134,9 +132,11 @@ function BusinessRow({ business }: { business: Business }) {
             <TableCell className="hidden whitespace-nowrap text-muted-foreground 2xl:table-cell">{formatDate(business.created_at)}</TableCell>
             <TableCell>
                 <div className="flex items-center justify-end gap-1">
-                    <IconLink href={`/admin/businesses/${business.id}`} label={t('view')}>
-                        <Eye className="size-4" />
-                    </IconLink>
+                    <span className="hidden xl:inline-flex">
+                        <IconLink href={`/admin/businesses/${business.id}`} label={t('view')}>
+                            <Eye className="size-4" />
+                        </IconLink>
+                    </span>
                     <IconLink href={`/admin/businesses/${business.id}/edit`} label={t('edit')}>
                         <Pencil className="size-4" />
                     </IconLink>
@@ -145,7 +145,7 @@ function BusinessRow({ business }: { business: Business }) {
                         title={t('delete')}
                         aria-label={t('delete')}
                         onClick={() => setConfirmDelete(true)}
-                        className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                        className="hidden size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive sm:inline-flex"
                     >
                         <Trash2 className="size-4" />
                     </button>
