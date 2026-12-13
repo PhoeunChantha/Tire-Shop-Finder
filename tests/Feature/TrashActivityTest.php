@@ -114,6 +114,39 @@ class TrashActivityTest extends TestCase
         $this->actingAs($user)->get('/admin/activity')->assertRedirect();
     }
 
+    public function test_bulk_verify_and_delete(): void
+    {
+        $shop = $this->shop();
+        $make = fn (string $name) => Business::create(['name' => $name, 'province_id' => $shop->province_id, 'district_id' => $shop->district_id, 'status' => true, 'is_vierify' => false]);
+        [$a, $b, $untouched] = [$make('A'), $make('B'), $make('C')];
+        $this->actingAs($this->admin);
+
+        $this->post('/admin/businesses/bulk', ['action' => 'verify', 'ids' => [$a->id, $b->id, $shop->id]])->assertRedirect()->assertSessionHas('success', '2 shops verified.');
+        $this->assertTrue((bool) $a->fresh()->is_vierify && (bool) $b->fresh()->is_vierify);
+        $this->assertFalse((bool) $untouched->fresh()->is_vierify);
+        $this->assertSame(2, ActivityLog::where('action', 'shop.verified')->count());
+
+        $this->post('/admin/businesses/bulk', ['action' => 'delete', 'ids' => [$a->id, $b->id]])->assertRedirect();
+        $this->assertSoftDeleted($a);
+        $this->assertSoftDeleted($b);
+        $this->assertNotSoftDeleted($untouched);
+        $this->assertSame($this->admin->id, Business::withTrashed()->find($a->id)->deleted_by);
+        $this->assertSame(2, ActivityLog::where('action', 'shop.deleted')->count());
+    }
+
+    public function test_bulk_rejects_bad_input_and_non_admins(): void
+    {
+        $shop = $this->shop();
+        $this->actingAs($this->admin);
+        $this->post('/admin/businesses/bulk', ['action' => 'purge', 'ids' => [$shop->id]])->assertSessionHasErrors('action');
+        $this->post('/admin/businesses/bulk', ['action' => 'delete', 'ids' => []])->assertSessionHasErrors('ids');
+        $this->post('/admin/businesses/bulk', ['action' => 'delete', 'ids' => range(1, 101)])->assertSessionHasErrors('ids');
+
+        $this->actingAs(User::factory()->create(['email_verified_at' => now()]))
+            ->post('/admin/businesses/bulk', ['action' => 'delete', 'ids' => [$shop->id]]);
+        $this->assertNotSoftDeleted($shop);
+    }
+
     public function test_verify_and_reject_are_logged_and_shown(): void
     {
         $shop = $this->shop();

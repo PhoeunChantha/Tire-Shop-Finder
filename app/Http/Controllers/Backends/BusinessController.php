@@ -10,6 +10,7 @@ use App\Models\Commune;
 use App\Models\Village;
 use App\Models\User;
 use App\Services\BusinessService;
+use App\Http\Requests\BulkBusinessRequest;
 use App\Http\Requests\BusinessFormRequest;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -241,6 +242,19 @@ class BusinessController extends Controller
         $this->businessService->rejectBusiness($business);
 
         return back()->with('success', __('Business rejected successfully!'));
+    }
+
+    public function bulk(BulkBusinessRequest $request): RedirectResponse
+    {
+        if ($request->validated('action') === 'verify') {
+            $count = $this->businessService->verifyMany($request->shops());
+
+            return back()->with('success', __(':count shops verified.', ['count' => $count]));
+        }
+
+        $count = $this->businessService->deleteMany($request->shops());
+
+        return back()->with('success', __(':count shops moved to Trash. You can restore them for 30 days.', ['count' => $count]));
     }
 
     private function getFilters(Request $request): array

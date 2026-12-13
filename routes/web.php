@@ -121,6 +121,7 @@ Route::prefix('admin')->middleware(['auth', 'verified', 'admin'])->group(functio
     Route::resource('permissions', PermissionController::class);
 
     // Business CRUD routes
+    Route::post('businesses/bulk', [AdminBusinessController::class, 'bulk'])->name('businesses.bulk');
     Route::resource('businesses', AdminBusinessController::class);
     Route::patch('businesses/{business}/verify', [AdminBusinessController::class, 'verify'])->name('businesses.verify');
     Route::patch('businesses/{business}/reject', [AdminBusinessController::class, 'reject'])->name('businesses.reject');

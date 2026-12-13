@@ -50,6 +50,23 @@ class BusinessService
         return $business;
     }
 
+    /**
+     * One model at a time on purpose: the observer logs each shop and tells its owner.
+     * Already verified shops are skipped, so a repeated request sends nothing twice.
+     *
+     * @param  iterable<Business>  $businesses
+     */
+    public function verifyMany(iterable $businesses): int
+    {
+        return collect($businesses)->reject->is_vierify->each(fn (Business $b) => $this->verifyBusiness($b))->count();
+    }
+
+    /** @param  iterable<Business>  $businesses */
+    public function deleteMany(iterable $businesses): int
+    {
+        return collect($businesses)->each(fn (Business $b) => $b->delete())->count();
+    }
+
     public function rejectBusiness(Business $business): Business
     {
         $business->update(['is_vierify' => false, 'status' => false]);

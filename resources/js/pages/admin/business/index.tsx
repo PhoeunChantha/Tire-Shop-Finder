@@ -4,6 +4,7 @@ import DeleteModal from '@/components/DeleteModal';
 import PaginationWrapper from '@/components/PaginationWrapper';
 import { ShopImage } from '@/components/site/shop-image';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
@@ -15,6 +16,12 @@ import { useTranslation } from 'react-i18next';
 
 export default function BusinessIndex({ businesses, filters, provinces }: BusinessIndexProps) {
     const { t } = useTranslation();
+    const [ticked, setTicked] = useState<number[]>([]);
+    // Only shops on screen count, so a filter or page change can never act on hidden rows.
+    const selected = businesses.data.filter((b) => ticked.includes(b.id));
+    const allSelected = selected.length > 0 && selected.length === businesses.data.length;
+    const toggle = (id: number) => setTicked((ids) => (ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id]));
+
     const breadcrumbs: BreadcrumbItem[] = [
         { title: t('dashboard'), href: '/admin/dashboard' },
         { title: t('businesses'), href: '/admin/businesses' },
@@ -64,6 +71,14 @@ export default function BusinessIndex({ businesses, filters, provinces }: Busine
                     <Table>
                         <TableHeader>
                             <TableRow>
+                                <TableHead className="w-px pr-0">
+                                    <TickBox
+                                        label={t('as_select_all')}
+                                        checked={allSelected ? true : selected.length > 0 ? 'indeterminate' : false}
+                                        disabled={businesses.data.length === 0}
+                                        onChange={() => setTicked(allSelected ? [] : businesses.data.map((b) => b.id))}
+                                    />
+                                </TableHead>
                                 <TableHead>{t('as_shop')}</TableHead>
                                 <TableHead className="hidden xl:table-cell">{t('location')}</TableHead>
                                 <TableHead className="hidden xl:table-cell">{t('as_owner')}</TableHead>
@@ -74,26 +89,132 @@ export default function BusinessIndex({ businesses, filters, provinces }: Busine
                         </TableHeader>
                         <TableBody>
                             {businesses.data.length === 0 ? (
-                                <TableEmpty colSpan={6} title={t('as_no_shops_found')} hint={t('as_try_another_filter')} />
+                                <TableEmpty colSpan={7} title={t('as_no_shops_found')} hint={t('as_try_another_filter')} />
                             ) : (
-                                businesses.data.map((business) => <BusinessRow key={business.id} business={business} />)
+                                businesses.data.map((business) => (
+                                    <BusinessRow
+                                        key={business.id}
+                                        business={business}
+                                        selected={ticked.includes(business.id)}
+                                        onToggle={() => toggle(business.id)}
+                                    />
+                                ))
                             )}
                         </TableBody>
                     </Table>
                 </TablePanel>
+                {selected.length > 0 && <BulkBar shops={selected} onClear={() => setTicked([])} />}
             </AdminPage>
         </AppLayout>
     );
 }
 
-function BusinessRow({ business }: { business: Business }) {
+/** Floating bar with the actions for every ticked shop. */
+function BulkBar({ shops, onClear }: { shops: Business[]; onClear: () => void }) {
+    const { t } = useTranslation();
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const pending = shops.filter((s) => !s.is_vierify);
+    const names = shops.slice(0, 3).map((s) => s.name);
+
+    const run = (action: 'verify' | 'delete', targets: Business[]) =>
+        router.post(
+            route('businesses.bulk'),
+            { action, ids: targets.map((s) => s.id) },
+            {
+                preserveScroll: true,
+                onStart: () => setBusy(true),
+                onSuccess: onClear,
+                onFinish: () => {
+                    setBusy(false);
+                    setConfirmDelete(false);
+                },
+            },
+        );
+
+    return (
+        <>
+            {/* Keeps the pagination reachable above the floating bar */}
+            <div aria-hidden className="h-16" />
+            <div
+                role="toolbar"
+                aria-label={t('as_n_selected', { n: shops.length })}
+                className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-2xl bg-ink p-2 pl-4 text-white shadow-lift ring-1 ring-white/15"
+            >
+                <span aria-live="polite" className="mr-1 text-sm font-semibold whitespace-nowrap tabular-nums sm:mr-3">
+                    {t('as_n_selected', { n: shops.length })}
+                </span>
+                {pending.length > 0 && (
+                    <Button size="sm" disabled={busy} className="bg-brand text-ink hover:bg-brand-strong" onClick={() => run('verify', pending)}>
+                        <Check className="size-4" />
+                        {t('as_verify_n', { n: pending.length })}
+                    </Button>
+                )}
+                <Button size="sm" variant="destructive" disabled={busy} onClick={() => setConfirmDelete(true)}>
+                    <Trash2 className="size-4" />
+                    {t('as_delete_n', { n: shops.length })}
+                </Button>
+                <button
+                    type="button"
+                    title={t('as_clear_selection')}
+                    aria-label={t('as_clear_selection')}
+                    onClick={onClear}
+                    className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+                >
+                    <X className="size-4" />
+                </button>
+            </div>
+            <DeleteModal
+                open={confirmDelete}
+                setOpen={setConfirmDelete}
+                onConfirm={() => run('delete', shops)}
+                title={t('as_delete_selected')}
+                description={t('as_delete_selected_desc')}
+                itemName={`${t('as_n_shops', { n: shops.length })} (${names.join(', ')}${shops.length > names.length ? ', …' : ''})`}
+                confirmText={t('tr_move_to_trash')}
+                note={t('tr_note_restorable', { days: 30 })}
+                processing={busy}
+            />
+        </>
+    );
+}
+
+/** Checkbox with a finger-sized hit area. */
+function TickBox({
+    label,
+    checked,
+    disabled,
+    onChange,
+}: {
+    label: string;
+    checked: boolean | 'indeterminate';
+    disabled?: boolean;
+    onChange: () => void;
+}) {
+    return (
+        <label className="-m-2 inline-flex cursor-pointer p-2 align-middle">
+            <Checkbox
+                aria-label={label}
+                checked={checked}
+                disabled={disabled}
+                onCheckedChange={onChange}
+                className="size-5 data-[state=indeterminate]:opacity-60"
+            />
+        </label>
+    );
+}
+
+function BusinessRow({ business, selected, onToggle }: { business: Business; selected: boolean; onToggle: () => void }) {
     const { t } = useTranslation();
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const location = [business.district?.name, business.province?.name].filter(Boolean).join(', ');
 
     return (
-        <TableRow>
+        <TableRow data-state={selected ? 'selected' : undefined}>
+            <TableCell className="w-px pr-0">
+                <TickBox label={t('as_select_shop', { name: business.name })} checked={selected} onChange={onToggle} />
+            </TableCell>
             <TableCell className="w-full max-w-0">
                 <div className="flex items-center gap-3">
                     <ShopImage src={business.image ?? null} alt="" name={business.name} className="size-11 shrink-0 rounded-lg" />

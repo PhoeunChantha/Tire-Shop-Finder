@@ -11,6 +11,15 @@ const dict = {
         as_pending: 'Pending',
         as_pending_review: 'Pending review',
         as_verify: 'Verify',
+        as_select_all: 'Select all shops on this page',
+        as_select_shop: 'Select {{name}}',
+        as_n_selected: '{{n}} selected',
+        as_verify_n: 'Verify ({{n}})',
+        as_delete_n: 'Delete ({{n}})',
+        as_clear_selection: 'Clear selection',
+        as_delete_selected: 'Delete selected shops',
+        as_delete_selected_desc: 'These shops are hidden from the site and moved to Trash, with their photos, services and reviews.',
+        as_n_shops: 'Shops: {{n}}',
         as_revoke: 'Revoke',
         as_hidden: 'Hidden',
         as_visible: 'Visible',
@@ -32,7 +41,8 @@ const dict = {
         as_no_shops_found: 'No shops found',
         as_no_description: 'No description',
         as_delete_shop: 'Delete shop',
-        as_delete_shop_full_desc: 'The shop is hidden from the site and moved to Trash, with its photos, services and reviews. You can restore it within 30 days.',
+        as_delete_shop_full_desc:
+            'The shop is hidden from the site and moved to Trash, with its photos, services and reviews. You can restore it within 30 days.',
 
         // Business create / edit
         as_create_shop_desc: 'Create a listing for a tire shop. You can add services next.',
@@ -135,6 +145,15 @@ const dict = {
         as_pending: 'កំពុងរង់ចាំ',
         as_pending_review: 'កំពុងរង់ចាំពិនិត្យ',
         as_verify: 'ផ្ទៀងផ្ទាត់',
+        as_select_all: 'ជ្រើសរើសហាងទាំងអស់ក្នុងទំព័រនេះ',
+        as_select_shop: 'ជ្រើសរើស {{name}}',
+        as_n_selected: 'បានជ្រើស {{n}}',
+        as_verify_n: 'ផ្ទៀងផ្ទាត់ ({{n}})',
+        as_delete_n: 'លុប ({{n}})',
+        as_clear_selection: 'សម្អាតការជ្រើសរើស',
+        as_delete_selected: 'លុបហាងដែលបានជ្រើស',
+        as_delete_selected_desc: 'ហាងទាំងនេះនឹងត្រូវលាក់ពីគេហទំព័រ ហើយផ្លាស់ទៅធុងសំរាម រួមទាំងរូបថត សេវាកម្ម និងមតិយោបល់។',
+        as_n_shops: 'ចំនួនហាង៖ {{n}}',
         as_revoke: 'ដកវិញ',
         as_hidden: 'លាក់',
         as_visible: 'បង្ហាញ',
@@ -155,7 +174,8 @@ const dict = {
         as_no_shops_found: 'រកមិនឃើញហាង',
         as_no_description: 'គ្មានការពិពណ៌នា',
         as_delete_shop: 'លុបហាង',
-        as_delete_shop_full_desc: 'ហាងនឹងត្រូវលាក់ពីគេហទំព័រ ហើយផ្លាស់ទៅធុងសំរាម រួមទាំងរូបថត សេវាកម្ម និងមតិយោបល់។ អ្នកអាចស្ដារវិញក្នុងរយៈពេល 30 ថ្ងៃ។',
+        as_delete_shop_full_desc:
+            'ហាងនឹងត្រូវលាក់ពីគេហទំព័រ ហើយផ្លាស់ទៅធុងសំរាម រួមទាំងរូបថត សេវាកម្ម និងមតិយោបល់។ អ្នកអាចស្ដារវិញក្នុងរយៈពេល 30 ថ្ងៃ។',
 
         // Business create / edit
         as_create_shop_desc: 'បង្កើតបញ្ជីសម្រាប់ហាងកង់។ អ្នកអាចបន្ថែមសេវាកម្មនៅជំហានបន្ទាប់។',
