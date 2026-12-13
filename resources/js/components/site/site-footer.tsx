@@ -5,6 +5,7 @@ import { ExternalLink, Facebook, Mail, MapPin, MessageCircle, Phone, Send } from
 import { useTranslation } from 'react-i18next';
 import { NAV_LINKS } from './nav-links';
 import { SiteLogo } from './site-logo';
+import { RoadLine } from './tire';
 
 interface SiteFooterProps {
     name: string;
@@ -37,7 +38,7 @@ export function SiteFooter({ name, description, data }: SiteFooterProps) {
 
     return (
         <footer className="relative bg-ink text-white/70">
-            <div aria-hidden className="h-1 bg-brand" />
+            <RoadLine />
             <div className="site-container grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
                 <div className="space-y-4">
                     <SiteLogo name={name} logo={data.systemLogo} inverted />
@@ -52,7 +53,7 @@ export function SiteFooter({ name, description, data }: SiteFooterProps) {
                                         rel="noopener noreferrer"
                                         aria-label={label}
                                         title={label}
-                                        className="flex size-10 items-center justify-center rounded-full bg-white/5 text-white/70 transition-colors hover:bg-brand hover:text-ink"
+                                        className="flex size-10 items-center justify-center rounded-full bg-white/5 text-white/70 transition-[background-color,color,translate] duration-200 hover:-translate-y-1 hover:bg-brand hover:text-ink"
                                     >
                                         <Icon aria-hidden className="size-4" />
                                     </a>

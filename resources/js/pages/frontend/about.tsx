@@ -1,6 +1,8 @@
 import { SEOHead } from '@/components/seo-head';
 import { PageHero } from '@/components/site/page-hero';
+import { Reveal } from '@/components/site/reveal';
 import { SectionHeading } from '@/components/site/section-heading';
+import { RoadLine, Tire } from '@/components/site/tire';
 import WebsiteLayout from '@/layouts/website-layout';
 import { Link } from '@inertiajs/react';
 import { ArrowRight, BadgeCheck, Check, LocateFixed, Star, Store } from 'lucide-react';
@@ -35,15 +37,17 @@ export default function About({ aboutBanner }: AboutProps) {
 
             {/* Story */}
             <section className="site-container grid gap-10 py-16 md:py-24 lg:grid-cols-[1fr_1.3fr]">
-                <SectionHeading eyebrow={t('our_story')} title={t('born_from_real_frustration')} className="mb-0 self-start lg:sticky lg:top-24" />
-                <ol className="space-y-px overflow-hidden rounded-2xl border border-line bg-line">
+                <SectionHeading title={t('born_from_real_frustration')} className="mb-0 self-start lg:sticky lg:top-24" />
+                <ol className="space-y-10">
                     {story.map((item, i) => (
-                        <li key={item.label} className="flex gap-5 bg-white p-6">
-                            <span className="font-display text-3xl leading-none font-bold text-brand-strong">{String(i + 1).padStart(2, '0')}</span>
-                            <div>
-                                <h3 className="text-lg font-semibold text-ink uppercase">{item.label.replace(/:$/, '')}</h3>
-                                <p className="mt-1 leading-relaxed text-ink-soft">{item.text}</p>
-                            </div>
+                        <li key={item.label}>
+                            <Reveal effect="draw">
+                                <RoadLine className="mb-6" />
+                            </Reveal>
+                            <Reveal index={i}>
+                                <h3 className="text-3xl font-bold text-ink uppercase">{item.label.replace(/:$/, '')}</h3>
+                                <p className="mt-2 max-w-xl text-lg leading-relaxed text-ink-soft">{item.text}</p>
+                            </Reveal>
                         </li>
                     ))}
                 </ol>
@@ -52,16 +56,14 @@ export default function About({ aboutBanner }: AboutProps) {
             {/* Pillars */}
             <section className="border-y border-line bg-white">
                 <div className="site-container py-16 md:py-20">
-                    <SectionHeading eyebrow={t('our_mission')} title={t('why_choose')} align="center" />
-                    <div className="grid gap-6 md:grid-cols-3">
-                        {pillars.map(({ icon: Icon, title, text }) => (
-                            <div key={title} className="rounded-2xl border border-line bg-paper p-6">
-                                <span className="mb-5 flex size-11 items-center justify-center rounded-xl bg-ink text-brand">
-                                    <Icon aria-hidden className="size-5" />
-                                </span>
-                                <h3 className="text-xl font-semibold text-ink uppercase">{title}</h3>
+                    <SectionHeading title={t('why_choose')} />
+                    <div className="grid gap-10 md:grid-cols-3">
+                        {pillars.map(({ icon: Icon, title, text }, i) => (
+                            <Reveal key={title} index={i}>
+                                <Icon aria-hidden className="size-10 text-brand-strong" strokeWidth={1.75} />
+                                <h3 className="mt-5 text-2xl font-bold text-ink uppercase">{title}</h3>
                                 <p className="mt-2 leading-relaxed text-ink-soft">{text}</p>
-                            </div>
+                            </Reveal>
                         ))}
                     </div>
                 </div>
@@ -69,9 +71,10 @@ export default function About({ aboutBanner }: AboutProps) {
 
             {/* Two audiences */}
             <section className="site-container grid gap-6 py-16 md:grid-cols-2 md:py-24">
-                <div className="flex flex-col rounded-3xl bg-ink p-8 text-white md:p-10">
+                <Reveal className="relative isolate flex min-h-96 flex-col overflow-hidden rounded-3xl bg-ink p-8 text-white md:p-10">
+                    <Tire className="absolute -right-20 -bottom-24 -z-10 w-72 opacity-60" />
                     <LocateFixed aria-hidden className="size-8 text-brand" />
-                    <h2 className="mt-6 text-3xl font-bold uppercase">{t('for_drivers')}</h2>
+                    <h2 className="mt-6 text-4xl font-bold uppercase">{t('for_drivers')}</h2>
                     <p className="mt-3 text-white/70">{t('one_simple_platform')}</p>
                     <div className="mt-auto pt-8">
                         <Link
@@ -82,10 +85,10 @@ export default function About({ aboutBanner }: AboutProps) {
                             <ArrowRight aria-hidden className="size-4" />
                         </Link>
                     </div>
-                </div>
-                <div className="flex flex-col rounded-3xl bg-brand p-8 text-ink md:p-10">
+                </Reveal>
+                <Reveal index={1} className="flex flex-col rounded-3xl bg-brand p-8 text-ink md:p-10">
                     <Store aria-hidden className="size-8" />
-                    <h2 className="mt-6 text-3xl font-bold uppercase">{t('for_businesses')}</h2>
+                    <h2 className="mt-6 text-4xl font-bold uppercase">{t('for_businesses')}</h2>
                     <ul className="mt-3 space-y-2">
                         {ownerPerks.map((perk) => (
                             <li key={perk} className="flex items-start gap-2">
@@ -101,7 +104,7 @@ export default function About({ aboutBanner }: AboutProps) {
                         {t('register_free')}
                         <ArrowRight aria-hidden className="size-4" />
                     </Link>
-                </div>
+                </Reveal>
             </section>
         </WebsiteLayout>
     );

@@ -6,6 +6,8 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
 @custom-variant dark (&:is(.dark *));
+/* Khmer needs smaller sizes and taller lines than the condensed Latin display face. */
+@custom-variant km (&:lang(km));
 
 @theme {
     --font-sans:
@@ -201,6 +203,97 @@
         outline: 2px solid var(--color-brand-strong);
         outline-offset: 2px;
     }
+}
+
+/* ---------- Public site motion ---------- */
+@layer components {
+    .road-dashes {
+        width: calc(100% + 5rem);
+        background-image: repeating-linear-gradient(90deg, var(--color-brand) 0 2.75rem, transparent 2.75rem 5rem);
+    }
+    .road-dashes-moving {
+        animation: road-run 0.45s linear infinite;
+    }
+    /* Slanted amber side of the home hero */
+    .hero-panel {
+        clip-path: polygon(0 34%, 100% 0, 100% 100%, 0 100%);
+        @media (width >= 64rem) {
+            clip-path: polygon(30% 0, 100% 0, 100% 100%, 0 100%);
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        /* Hidden until Reveal marks them data-in. Transitions, not keyframes: interruption retargets cleanly. */
+        [data-reveal] {
+            transition:
+                opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        [data-reveal]:not([data-in]) {
+            opacity: 0;
+        }
+        [data-reveal='up']:not([data-in]) {
+            transform: translateY(28px);
+        }
+        [data-reveal='pop']:not([data-in]) {
+            transform: scale(0.85);
+        }
+        [data-reveal='draw'] {
+            transform-origin: left;
+            transition-duration: 1s;
+        }
+        [data-reveal='draw']:not([data-in]) {
+            transform: scaleX(0.01);
+        }
+
+        /* Rolling: travels 1.8 diameters, so it turns 1.8 * 360 / pi = 206deg and never looks like sliding. */
+        .tire-travel {
+            animation: tire-travel 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+        }
+        .tire-turn {
+            animation: tire-turn 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+        }
+        .hero-panel {
+            animation: panel-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .pin-ping {
+            animation: pin-ping 1.4s cubic-bezier(0.22, 1, 0.36, 1) 3 both;
+        }
+
+        /* FAQ answers open smoothly where the browser can animate to auto height. */
+        @supports (interpolate-size: allow-keywords) {
+            .site details {
+                interpolate-size: allow-keywords;
+            }
+            .site details::details-content {
+                height: 0;
+                overflow: clip;
+                transition:
+                    height 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                    content-visibility 0.25s allow-discrete;
+            }
+            .site details[open]::details-content {
+                height: auto;
+            }
+        }
+    }
+}
+
+@keyframes road-run {
+    to { transform: translateX(-5rem); }
+}
+@keyframes tire-travel {
+    from { transform: translateX(180%); }
+}
+@keyframes tire-turn {
+    from { transform: rotate(206deg); }
+}
+@keyframes panel-in {
+    from { transform: translateX(12%); opacity: 0; }
+}
+@keyframes pin-ping {
+    from { transform: scale(1); opacity: 0.5; }
+    to { transform: scale(2.4); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

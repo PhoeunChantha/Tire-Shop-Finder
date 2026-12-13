@@ -1,5 +1,6 @@
 import { SEOHead } from '@/components/seo-head';
 import { PageHero } from '@/components/site/page-hero';
+import { Reveal } from '@/components/site/reveal';
 import useBusinessSettings from '@/hooks/use-business-settings';
 import WebsiteLayout from '@/layouts/website-layout';
 import { cn } from '@/lib/utils';
@@ -63,7 +64,7 @@ export default function Contact({ contactBanner }: ContactProps) {
                 <div className="space-y-10">
                     {channels.length > 0 && (
                         <ul className="space-y-3">
-                            {channels.map(({ icon: Icon, label, value, href }) => {
+                            {channels.map(({ icon: Icon, label, value, href }, i) => {
                                 const body = (
                                     <>
                                         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-ink text-brand">
@@ -78,13 +79,15 @@ export default function Contact({ contactBanner }: ContactProps) {
                                 const cls = 'flex items-center gap-4 rounded-2xl border border-line bg-white p-4 transition-colors';
                                 return (
                                     <li key={label}>
-                                        {href ? (
-                                            <a href={href} className={cn(cls, 'hover:border-ink/30')}>
-                                                {body}
-                                            </a>
-                                        ) : (
-                                            <div className={cls}>{body}</div>
-                                        )}
+                                        <Reveal index={i}>
+                                            {href ? (
+                                                <a href={href} className={cn(cls, 'hover:border-ink/30')}>
+                                                    {body}
+                                                </a>
+                                            ) : (
+                                                <div className={cls}>{body}</div>
+                                            )}
+                                        </Reveal>
                                     </li>
                                 );
                             })}
@@ -111,7 +114,7 @@ export default function Contact({ contactBanner }: ContactProps) {
                 </div>
 
                 {/* Form */}
-                <section className="rounded-3xl border border-line bg-white p-6 shadow-card md:p-10">
+                <Reveal className="rounded-3xl border border-line bg-white p-6 shadow-card md:p-10">
                     <h2 className="text-3xl font-bold text-ink uppercase">{t('send_us_message')}</h2>
                     <p className="mt-2 text-ink-soft">{t('fill_form_get_back')}</p>
 
@@ -186,7 +189,7 @@ export default function Contact({ contactBanner }: ContactProps) {
                             {form.processing ? t('sending_message') : t('send_message')}
                         </button>
                     </form>
-                </section>
+                </Reveal>
             </div>
         </WebsiteLayout>
     );

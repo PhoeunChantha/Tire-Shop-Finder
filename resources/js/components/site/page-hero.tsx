@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
+import { RoadLine, Tire } from './tire';
 
 interface PageHeroProps {
     eyebrow?: string;
@@ -18,19 +19,20 @@ export function PageHero({ eyebrow, title, description, image, children, classNa
         <section className={cn('relative isolate overflow-hidden bg-ink text-white', className)}>
             {image ? <img src={image} alt="" aria-hidden className="absolute inset-0 -z-10 size-full object-cover opacity-25" /> : null}
             <div aria-hidden className="absolute inset-0 -z-10 tread-pattern" />
-            <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1 bg-brand" />
+            {!image && !compact && (
+                <div aria-hidden className="absolute inset-y-0 right-0 -z-10 hidden w-[30%] lg:block">
+                    <div className="hero-panel absolute inset-0 bg-brand" />
+                    <Tire enter className="absolute -bottom-24 left-[14%] w-[26rem]" />
+                </div>
+            )}
+            <RoadLine className="absolute inset-x-0 bottom-0" />
 
             <div className={cn('site-container', compact ? 'py-8 md:py-10' : 'py-16 md:py-20')}>
-                {eyebrow && !compact && (
-                    <p className="mb-4 inline-flex animate-rise items-center gap-2 text-xs font-semibold tracking-[0.2em] text-brand uppercase">
-                        <span aria-hidden className="h-px w-6 bg-brand" />
-                        {eyebrow}
-                    </p>
-                )}
+                {eyebrow && !compact && <p className="mb-3 animate-rise font-semibold text-brand">{eyebrow}</p>}
                 <h1
                     className={cn(
-                        'max-w-3xl animate-rise leading-[0.95] font-bold uppercase [animation-delay:60ms]',
-                        compact ? 'text-3xl md:text-4xl' : 'text-4xl md:text-6xl',
+                        'max-w-3xl animate-rise leading-[0.95] font-bold text-balance uppercase [animation-delay:60ms] km:leading-[1.4]',
+                        compact ? 'text-3xl md:text-4xl' : 'text-5xl md:text-7xl km:text-4xl md:km:text-5xl',
                     )}
                 >
                     {title}

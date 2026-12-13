@@ -3,6 +3,7 @@ import { DirectoryFilters } from '@/components/site/directory-filters';
 import { EmptyState } from '@/components/site/empty-state';
 import { PageHero } from '@/components/site/page-hero';
 import { Pagination } from '@/components/site/pagination';
+import { Reveal } from '@/components/site/reveal';
 import { ShopCard, ShopCardSkeleton } from '@/components/site/shop-card';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { type Coords, useGeolocation } from '@/hooks/use-geolocation';
@@ -256,8 +257,10 @@ export default function Directory({ businesses, provinces, filters, userLocation
                             </div>
                         ) : data.length > 0 ? (
                             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                                {data.map((shop) => (
-                                    <ShopCard key={shop.id} shop={shop} />
+                                {data.map((shop, i) => (
+                                    <Reveal key={shop.id} index={i % 3} className="h-full">
+                                        <ShopCard shop={shop} />
+                                    </Reveal>
                                 ))}
                             </div>
                         ) : (

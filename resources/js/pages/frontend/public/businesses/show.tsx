@@ -2,6 +2,7 @@ import ReviewForm from '@/components/ReviewForm';
 import LoginRequiredModal from '@/components/modals/LoginRequiredModal';
 import { SEOHead } from '@/components/seo-head';
 import { RatingStars } from '@/components/site/rating-stars';
+import { Reveal } from '@/components/site/reveal';
 import { ShopCard } from '@/components/site/shop-card';
 import { ShopGallery } from '@/components/site/shop-gallery';
 import { useExchangeRate } from '@/hooks/use-exchange-rate';
@@ -74,7 +75,7 @@ export default function ShopShow({ business: shop, nearbyBusinesses }: ShowProps
                 <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
                     <ShopGallery images={shop.images?.length ? shop.images : [shop.image]} name={shop.name} />
 
-                    <div className="flex flex-col rounded-2xl border border-line bg-white p-6 shadow-card md:p-7">
+                    <div className="flex animate-rise flex-col rounded-2xl border border-line bg-white p-6 shadow-card [animation-delay:80ms] md:p-7">
                         <span className="inline-flex w-fit items-center gap-1 rounded-full bg-go/10 px-2.5 py-1 text-xs font-semibold text-go">
                             <BadgeCheck aria-hidden className="size-3.5" />
                             {t('verified')}
@@ -190,7 +191,8 @@ export default function ShopShow({ business: shop, nearbyBusinesses }: ShowProps
                                     rel="noopener noreferrer"
                                     className="group relative flex h-44 flex-col items-center justify-center overflow-hidden rounded-xl bg-paper-deep tread-pattern text-center"
                                 >
-                                    <span className="flex size-12 items-center justify-center rounded-full bg-ink text-brand transition-transform group-hover:scale-110">
+                                    <span className="relative flex size-12 items-center justify-center rounded-full bg-ink text-brand transition-transform group-hover:scale-110">
+                                        <span aria-hidden className="pin-ping absolute inset-0 rounded-full border-2 border-brand-strong opacity-0" />
                                         <MapPin aria-hidden className="size-5" />
                                     </span>
                                     <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-ink">
@@ -228,8 +230,10 @@ export default function ShopShow({ business: shop, nearbyBusinesses }: ShowProps
                             {shop.district ? t('more_shops_in', { place: shop.district }) : t('more_shops_nearby')}
                         </h2>
                         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                            {nearbyBusinesses.map((s) => (
-                                <ShopCard key={s.id} shop={s} />
+                            {nearbyBusinesses.map((s, i) => (
+                                <Reveal key={s.id} index={i % 3} className="h-full">
+                                    <ShopCard shop={s} />
+                                </Reveal>
                             ))}
                         </div>
                     </section>
@@ -254,12 +258,14 @@ export default function ShopShow({ business: shop, nearbyBusinesses }: ShowProps
 
 function Panel({ title, icon: Icon, children, id }: { title: string; icon?: typeof MapPin; children: React.ReactNode; id?: string }) {
     return (
-        <section id={id} className="scroll-mt-24 rounded-2xl border border-line bg-white p-6 md:p-7">
-            <h2 className="mb-5 flex items-center gap-2 text-2xl font-bold text-ink uppercase">
-                {Icon && <Icon aria-hidden className="size-5 text-brand-strong" />}
-                {title}
-            </h2>
-            {children}
+        <section id={id} className="scroll-mt-24">
+            <Reveal className="rounded-2xl border border-line bg-white p-6 md:p-7">
+                <h2 className="mb-5 flex items-center gap-2 text-2xl font-bold text-ink uppercase">
+                    {Icon && <Icon aria-hidden className="size-5 text-brand-strong" />}
+                    {title}
+                </h2>
+                {children}
+            </Reveal>
         </section>
     );
 }

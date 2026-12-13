@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
+import { Reveal } from './reveal';
 
 interface SectionHeadingProps {
     eyebrow?: string;
@@ -14,7 +15,7 @@ export function SectionHeading({ eyebrow, title, description, action, align = 'l
     const centered = align === 'center';
 
     return (
-        <div
+        <Reveal
             className={cn(
                 'mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between',
                 centered && 'items-center text-center md:flex-col md:items-center',
@@ -22,16 +23,13 @@ export function SectionHeading({ eyebrow, title, description, action, align = 'l
             )}
         >
             <div className={cn('max-w-2xl', centered && 'mx-auto')}>
-                {eyebrow && (
-                    <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-brand-strong uppercase">
-                        <span aria-hidden className="h-px w-6 bg-brand-strong" />
-                        {eyebrow}
-                    </p>
-                )}
-                <h2 className="text-3xl leading-[1.05] font-bold text-ink uppercase md:text-4xl">{title}</h2>
+                {eyebrow && <p className="mb-2 font-semibold text-ink-muted">{eyebrow}</p>}
+                <h2 className="text-4xl leading-[0.95] font-bold text-balance text-ink uppercase md:text-6xl km:text-3xl km:leading-[1.4] md:km:text-4xl">
+                    {title}
+                </h2>
                 {description && <p className="mt-3 text-base leading-relaxed text-ink-soft md:text-lg">{description}</p>}
             </div>
             {action && <div className="shrink-0">{action}</div>}
-        </div>
+        </Reveal>
     );
 }

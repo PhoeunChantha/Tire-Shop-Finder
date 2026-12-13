@@ -15,13 +15,13 @@ export function ShopCard({ shop }: { shop: ShopCardData }) {
         <Link
             href={`/tire-shops/${shop.slug}`}
             prefetch="hover"
-            className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card transition-[box-shadow,transform] duration-300 ease-[var(--ease-out-quart)] hover:-translate-y-0.5 hover:shadow-lift"
+            className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card transition-[box-shadow,translate] duration-300 ease-[var(--ease-out-quart)] hover:-translate-y-1.5 hover:shadow-lift active:translate-y-0"
         >
             <div className="relative aspect-[16/10] overflow-hidden">
                 <ShopImage
                     src={shop.image}
                     alt={shop.name}
-                    className="size-full transition-transform duration-500 ease-[var(--ease-out-quart)] group-hover:scale-[1.03]"
+                    className="size-full transition-transform duration-500 ease-[var(--ease-out-quart)] group-hover:scale-[1.06]"
                 />
                 {distance && (
                     <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-go px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
@@ -32,7 +32,7 @@ export function ShopCard({ shop }: { shop: ShopCardData }) {
             </div>
 
             <div className="flex flex-1 flex-col p-5">
-                <h3 className="text-xl leading-tight font-semibold text-ink transition-colors group-hover:text-brand-strong">{shop.name}</h3>
+                <h3 className="text-2xl leading-tight font-bold text-ink transition-colors group-hover:text-brand-strong">{shop.name}</h3>
 
                 <div className="mt-2 flex items-center gap-2 text-sm text-ink-soft">
                     {shop.reviews_count > 0 ? (
@@ -73,12 +73,15 @@ export function ShopCard({ shop }: { shop: ShopCardData }) {
 
                 <span className="mt-auto flex items-center justify-between pt-5 text-sm font-semibold text-ink">
                     {t('view_details')}
-                    <ArrowUpRight
-                        aria-hidden
-                        className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    />
+                    <span className="flex size-9 items-center justify-center rounded-full bg-paper-deep transition-colors duration-200 group-hover:bg-brand">
+                        <ArrowUpRight aria-hidden className="size-4 transition-transform duration-300 group-hover:rotate-45" />
+                    </span>
                 </span>
             </div>
+            <span
+                aria-hidden
+                className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-brand transition-transform duration-300 ease-[var(--ease-out-quart)] group-hover:scale-x-100 group-focus-visible:scale-x-100"
+            />
         </Link>
     );
 }
