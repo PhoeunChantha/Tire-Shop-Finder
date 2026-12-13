@@ -37,19 +37,20 @@ class ReverseGeocoder
     /** @param array<string,string> $address */
     public function match(array $address): array
     {
-        $candidates = collect($address)
+        $names = collect($address)
             ->except(self::SKIP_KEYS)
             ->filter(fn ($v, $k) => is_string($v) && ! str_starts_with($k, 'ISO'))
             ->map(fn ($v) => self::normalize($v))
-            ->filter()
-            ->unique()
-            ->values();
+            ->filter();
+        // Several provinces share their name with a district and commune inside them (Kampong Cham),
+        // so the province's own name must not be used to pick those.
+        $candidates = $names->except('state')->unique()->values();
 
         $province = null;
         if (preg_match('/^KH-(\d+)$/', $address['ISO3166-2-lvl4'] ?? '', $m)) {
             $province = Province::where('code', $m[1])->first();
         }
-        $province ??= $this->best(Province::all(['id', 'name']), $candidates);
+        $province ??= $this->best(Province::all(['id', 'name']), $names->unique()->values());
 
         $district = $commune = $village = null;
         if ($province) {

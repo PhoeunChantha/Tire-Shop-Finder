@@ -117,7 +117,15 @@ export function SiteFooter({ name, description, data }: SiteFooterProps) {
             </div>
             <div className="border-t border-white/10">
                 <p className="site-container py-5 text-xs text-white/50">
-                    &copy; {new Date().getFullYear()} {name}. {t('all_rights_reserved')}
+                    &copy; {new Date().getFullYear()} {name}. {t('all_rights_reserved')} {t('map_data_credit')}{' '}
+                    <a
+                        href="https://www.openstreetmap.org/copyright"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline hover:text-white"
+                    >
+                        OpenStreetMap
+                    </a>
                 </p>
             </div>
         </footer>

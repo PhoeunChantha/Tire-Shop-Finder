@@ -47,6 +47,8 @@ export interface ShopDetail {
     district: string | null;
     phone: string | null;
     owner_name: string | null;
+    /** Set for imported listings: where the facts came from. */
+    source_url: string | null;
     rating: number;
     reviews_count: number;
     services: ShopService[];

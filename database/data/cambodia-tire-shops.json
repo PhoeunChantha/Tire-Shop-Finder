@@ -1,0 +1,791 @@
+[
+  {
+    "source_url": "https://www.openstreetmap.org/node/1833282473",
+    "slug": "yokohama-tire-shop-phnom-penh",
+    "name": {
+      "en": "Yokohama Tire Shop",
+      "km": "Yokohama Tire Shop"
+    },
+    "descriptions": {
+      "en": "Yokohama tire dealer on Russian Federation Boulevard, Phnom Penh.",
+      "km": "ហាងលក់កង់ Yokohama នៅមហាវិថីសហព័ន្ធរុស្ស៊ី រាជធានីភ្នំពេញ។"
+    },
+    "phone": "012 286 887",
+    "hours": null,
+    "latitude": 11.562529,
+    "longitude": 104.8724323,
+    "services": [
+      {
+        "en": "Tire sales",
+        "km": "លក់កង់រថយន្ត"
+      }
+    ],
+    "address": {
+      "shop": "Yokohama Tire Shop",
+      "road": "Russian Federation Boulevard",
+      "hamlet": "Phum Chong Thnol Khang Lich",
+      "village": "Tuek Thla",
+      "town": "Saensokh",
+      "state": "Phnom Penh",
+      "ISO3166-2-lvl4": "KH-12",
+      "postcode": "120802",
+      "country": "Cambodia",
+      "country_code": "kh"
+    }
+  },
+  {
+    "source_url": "https://www.openstreetmap.org/node/10064715045",
+    "slug": "chhay-heng-tire-shop",
+    "name": {
+      "en": "Chhay Heng Tire Shop",
+      "km": "ឆាយ ហេង កង់ឡាន"
+    },
+    "descriptions": {
+      "en": "Tires from Bridgestone, Yokohama, Kumho, Michelin and Dunlop, with wheel balancing and flat repair. On Kampuchea Krom Boulevard (Street 128), Phnom Penh.",
+      "km": "លក់កង់ Bridgestone, Yokohama, Kumho, Michelin និង Dunlop ថ្លឹងកង់ និងប៉ះកង់។ នៅមហាវិថីកម្ពុជាក្រោម (ផ្លូវ ១២៨) រាជធានីភ្នំពេញ។"
+    },
+    "phone": "012 525 317",
+    "hours": [
+      "08:00",
+      "21:00"
+    ],
+    "latitude": 11.5691192,
+    "longitude": 104.9164665,
+    "services": [
+      {
+        "en": "Tire sales",
+        "km": "លក់កង់រថយន្ត"
+      },
+      {
+        "en": "Flat tire repair",
+        "km": "ប៉ះកង់"
+      },
+      {
+        "en": "Wheel balancing",
+        "km": "ថ្លឹងកង់"
+      },
+      {
+        "en": "Brake service",
+        "km": "សេវាកម្មហ្វ្រាំង"
+      }
+    ],
+    "address": {
+      "shop": "Chhay Heng Tire Shop",
+      "road": "Kampuchea Krom Boulevard (Street 128)",
+      "village": "Sangkat Monourom",
+      "town": "Khan Prampir Makara",
+      "state": "Phnom Penh",
+      "ISO3166-2-lvl4": "KH-12",
+      "postcode": "120305",
+      "country": "Cambodia",
+      "country_code": "kh"
+    }
+  },
+  {
+    "source_url": "https://www.openstreetmap.org/node/7739834618",
+    "slug": "tyreplus-chak-angre",
+    "name": {
+      "en": "TYREPLUS Chak Angre",
+      "km": "សំបកកង់ បូក ចាក់អង្រែ"
+    },
+    "descriptions": {
+      "en": "TYREPLUS tire shop on National Road 2, Chak Angre, Phnom Penh.",
+      "km": "ហាងកង់ TYREPLUS នៅផ្លូវជាតិលេខ ២ ចាក់អង្រែ រាជធានីភ្នំពេញ។"
+    },
+    "phone": null,
+    "hours": null,
+    "latitude": 11.5043496,
+    "longitude": 104.93957,
+    "services": [
+      {
+        "en": "Tire sales",
+        "km": "លក់កង់រថយន្ត"
+      }
+    ],
+    "address": {
+      "shop": "TYREPLUS Chak Angre",
+      "road": "National Highway 2",
+      "village": "Sangkat Chak Angrae Leu",
+      "town": "Khan Mean Chey",
+      "state": "Phnom Penh",
+      "ISO3166-2-lvl4": "KH-12",
+      "postcode": "120601",
+      "country": "Cambodia",
+      "country_code": "kh"
+    }
+  },
+  {
+    "source_url": "https://www.openstreetmap.org/node/7740208412",
+    "slug": "tyreplus-bokor",
+    "name": {
+      "en": "TYREPLUS Bokor",
+      "km": "ធីផ្លើសបូកគោ"
+    },
+    "descriptions": {
+      "en": "TYREPLUS tire shop on Mao Tse Toung Boulevard (Street 245), Phnom Penh.",
+      "km": "ហាងកង់ TYREPLUS នៅមហាវិថីម៉ៅសេទុង (ផ្លូវ ២៤៥) រាជធានីភ្នំពេញ។"
+    },
+    "phone": null,
+    "hours": null,
+    "latitude": 11.5440556,
+    "longitude": 104.9230432,
+    "services": [
+      {
+        "en": "Tire sales",
+        "km": "លក់កង់រថយន្ត"
+      }
+    ],
+    "address": {
+      "shop": "Tyreplus Bokkor",
+      "road": "Mao Tse Toung Boulevard (Street 245)",
+      "village": "Sangkat Boeng Keng Kang Ti Bei",
+      "town": "Khan Boeng Keng Kang",
+      "state": "Phnom Penh",
+      "ISO3166-2-lvl4": "KH-12",
+      "postcode": "120104",
+      "country": "Cambodia",
+      "country_code": "kh"
+    }
+  },
+  {
+    "source_url": "https://www.openstreetmap.org/node/6337621823",
+    "slug": "bridgestone-mao-tse-toung",
+    "name": {
+      "en": "Bridgestone Mao Tse Toung",
+      "km": "Bridgestone Mao Tse Toung"
+    },
+    "descriptions": {
+      "en": "Bridgestone tire shop on Mao Tse Toung Boulevard (Street 245), Phnom Penh.",
+      "km": "ហាងកង់ Bridgestone នៅមហាវិថីម៉ៅសេទុង (ផ្លូវ ២៤៥) រាជធានីភ្នំពេញ។"
+    },
+    "phone": "023 221 851",
+    "hours": null,
+    "latitude": 11.5490278,
+    "longitude": 104.9061202,
+    "services": [
+      {
+        "en": "Tire sales",
+        "km": "លក់កង់រថយន្ត"
+      }
+    ],
+    "address": {
+      "shop": "Bridgestone",
+      "road": "Mao Tse Toung Boulevard (Street 245)",
+      "village": "Sangkat Tuol Svay Prey Ti Muoy",
+      "town": "Khan Boeng Keng Kang",
+      "state": "Phnom Penh",
+      "ISO3166-2-lvl4": "KH-12",
+      "postcode": "120106",
+      "country": "Cambodia",
+      "country_code": "kh"
+    }
+  },
+  {
+    "source_url": "https://www.openstreetmap.org/node/6332890086",
+    "slug": "bridgestone-street-215",
+    "name": {
+      "en": "Bridgestone Street 215",
+      "km": "Bridgestone Street 215"
+    },
+    "descriptions": {
+      "en": "Bridgestone tire shop on Jawaharlal Nehru Boulevard (Street 215), Phnom Penh.",
+      "km": "ហាងកង់ Bridgestone នៅមហាវិថីចាវ៉ាហាល់ឡាល់នេរូ (ផ្លូវ ២១៥) រាជធានីភ្នំពេញ។"
+    },
+    "phone": null,
+    "hours": null,
+    "latitude": 11.5586664,
+    "longitude": 104.907845,
+    "services": [
+      {
+        "en": "Tire sales",
+        "km": "លក់កង់រថយន្ត"
+      }
+    ],
+    "address": {
+      "shop": "Bridgestone",
+      "road": "Jawaharlal Nehru Boulevard (Street 215)",
+      "village": "Sangkat Veal Vong",
+      "town": "Khan Prampir Makara",
+      "state": "Phnom Penh",
+      "ISO3166-2-lvl4": "KH-12",
+      "postcode": "120307",
+      "country": "Cambodia",
+      "country_code": "kh"
+    }
+  },
+  {
+    "source_url": "https://www.openstreetmap.org/node/6337634312",
+    "slug": "michelin-mao-tse-toung",
+    "name": {
+      "en": "Michelin Mao Tse Toung",
+      "km": "Michelin Mao Tse Toung"
+    },
+    "descriptions": {
+      "en": "Michelin tire shop on Mao Tse Toung Boulevard (Street 245), Phnom Penh.",
+      "km": "ហាងកង់ Michelin នៅមហាវិថីម៉ៅសេទុង (ផ្លូវ ២៤៥) រាជធានីភ្នំពេញ។"
+    },
+    "phone": null,
+    "hours": null,
+    "latitude": 11.5481818,
+    "longitude": 104.9065577,
+    "services": [
+      {
+        "en": "Tire sales",
+        "km": "លក់កង់រថយន្ត"
+      }
+    ],
+    "address": {
+      "shop": "Michellin",
+      "road": "Mao Tse Toung Boulevard (Street 245)",
+      "village": "Sangkat Tuol Svay Prey Ti Muoy",
+      "town": "Khan Boeng Keng Kang",
+      "state": "Phnom Penh",
+      "ISO3166-2-lvl4": "KH-12",
+      "postcode": "120106",
+      "country": "Cambodia",
+      "country_code": "kh"
+    }
+  },
+  {
+    "source_url": "https://www.openstreetmap.org/way/373564451",
+    "slug": "pirelli-street-310",
+    "name": {
+      "en": "Pirelli Street 310",
+      "km": "Pirelli Street 310"
+    },
+    "descriptions": {
+      "en": "Pirelli tire shop on Street 310, Phnom Penh.",
+      "km": "ហាងកង់ Pirelli នៅផ្លូវ ៣១០ រាជធានីភ្នំពេញ។"
+    },
+    "phone": null,
+    "hours": null,
+    "latitude": 11.5522264,
+    "longitude": 104.9289338,
+    "services": [
+      {
+        "en": "Tire sales",
+        "km": "លក់កង់រថយន្ត"
+      }
+    ],
+    "address": {
+      "shop": "Pirelli",
+      "road": "Street 310",
+      "suburb": "Koh Pich",
+      "village": "Tonle Basak",
+      "town": "Khan Chamkar Mon",
+      "state": "Phnom Penh",
+      "ISO3166-2-lvl4": "KH-12",
+      "postcode": "120101",
+      "country": "Cambodia",
+      "country_code": "kh"
+    }
+  },
+  {
+    "source_url": "https://www.openstreetmap.org/node/6976688941",
+    "slug": "kumho-tires-national-road-6",
+    "name": {
+      "en": "Kumho Tires National Road 6",
+      "km": "Kumho Tires National Road 6"
+    },
+    "descriptions": {
+      "en": "Kumho tire shop on National Road 6, Kandal.",
+      "km": "ហាងកង់ Kumho នៅផ្លូវជាតិលេខ ៦ ខេត្តកណ្តាល។"
+    },
+    "phone": null,
+    "hours": null,
+    "latitude": 11.7539643,
+    "longitude": 104.9971004,
+    "services": [
+      {
+        "en": "Tire sales",
+        "km": "លក់កង់រថយន្ត"
+      }
+    ],
+    "address": {
+      "shop": "Kumho Tires",
+      "road": "National Highway 6",
+      "village": "Preaek Anhchan",
+      "town": "Mukh Kampul",
+      "state": "Kandal",
+      "ISO3166-2-lvl4": "KH-8",
+      "country": "Cambodia",
+      "country_code": "kh"
+    }
+  },
+  {
+    "source_url": "https://www.openstreetmap.org/node/14000112827",
+    "slug": "g1-garage",
+    "name": {
+      "en": "G1 Garage",
+      "km": "G1 Garage"
+    },
+    "descriptions": {
+      "en": "Garage at No. 02, Street 608, Toul Kork, Phnom Penh. Tires, wheel alignment, brakes, batteries and towing.",
+      "km": "យានដ្ឋាននៅផ្ទះលេខ ០២ ផ្លូវ ៦០៨ ទួលគោក រាជធានីភ្នំពេញ។ មានសេវាកម្មកង់ តម្រង់កង់ ហ្វ្រាំង អាគុយ និងសណ្តោងរថយន្ត។"
+    },
+    "phone": "069 561 414",
+    "hours": [
+      "00:00",
+      "23:59"
+    ],
+    "latitude": 11.5754631,
+    "longitude": 104.9032353,
+    "services": [
+      {
+        "en": "Flat tire repair",
+        "km": "ប៉ះកង់"
+      },
+      {
+        "en": "Wheel alignment",
+        "km": "តម្រង់កង់"
+      },
+      {
+        "en": "Brake service",
+        "km": "សេវាកម្មហ្វ្រាំង"
+      },
+      {
+        "en": "Battery service",
+        "km": "សេវាកម្មអាគុយ"
+      },
+      {
+        "en": "Oil change",
+        "km": "ប្តូរប្រេងម៉ាស៊ីន"
+      },
+      {
+        "en": "Towing",
+        "km": "សណ្តោងរថយន្ត"
+      },
+      {
+        "en": "Car repair",
+        "km": "ជួសជុលរថយន្ត"
+      }
+    ],
+    "address": {
+      "shop": "G1 GARAGE",
+      "house_number": "02",
+      "road": "Street 608",
+      "village": "Sangkat Phsar Depou Ti Muoy",
+      "town": "Khan Toul Kork",
+      "state": "Phnom Penh",
+      "ISO3166-2-lvl4": "KH-12",
+      "postcode": "120210",
+      "country": "Cambodia",
+      "country_code": "kh"
+    }
+  },
+  {
+    "source_url": "https://www.openstreetmap.org/node/7983380902",
+    "slug": "hydra-auto-service",
+    "name": {
+      "en": "HYDRA Auto Service",
+      "km": "យានដ្ឋានជួសជុលឡាន ហាយដ្រាដ"
+    },
+    "descriptions": {
+      "en": "Car repair and tire service on Street 568, Toul Kork, Phnom Penh.",
+      "km": "ជួសជុលរថយន្ត និងសេវាកម្មកង់ នៅផ្លូវ ៥៦៨ ទួលគោក រាជធានីភ្នំពេញ។"
+    },
+    "phone": "010 895 969",
+    "hours": null,
+    "latitude": 11.5793726,
+    "longitude": 104.8934501,
+    "services": [
+      {
+        "en": "Tire service",
+        "km": "សេវាកម្មកង់"
+      },
+      {
+        "en": "Car repair",
+        "km": "ជួសជុលរថយន្ត"
+      }
+    ],
+    "address": {
+      "shop": "HYDRA Auto Service",
+      "road": "Street 568",
+      "village": "Sangkat Boeung Kak Ti Pir",
+      "town": "Khan Toul Kork",
+      "state": "Phnom Penh",
+      "ISO3166-2-lvl4": "KH-12",
+      "postcode": "120408",
+      "country": "Cambodia",
+      "country_code": "kh"
+    }
+  },
+  {
+    "source_url": "https://www.openstreetmap.org/node/14005828489",
+    "slug": "qm-car-service-center",
+    "name": {
+      "en": "QM Car Service Center",
+      "km": "QM Car Service Center"
+    },
+    "descriptions": {
+      "en": "Car service center on Samdech Techo Hun Sen Boulevard, Phnom Penh. Tires, batteries, oil change and repair.",
+      "km": "មជ្ឈមណ្ឌលសេវាកម្មរថយន្ត នៅមហាវិថីសម្តេចតេជោ ហ៊ុន សែន រាជធានីភ្នំពេញ។ មានសេវាកម្មកង់ អាគុយ ប្តូរប្រេង និងជួសជុល។"
+    },
+    "phone": "093 225 553",
+    "hours": [
+      "00:00",
+      "23:59"
+    ],
+    "latitude": 11.5016977,
+    "longitude": 104.9258957,
+    "services": [
+      {
+        "en": "Tire service",
+        "km": "សេវាកម្មកង់"
+      },
+      {
+        "en": "Battery service",
+        "km": "សេវាកម្មអាគុយ"
+      },
+      {
+        "en": "Oil change",
+        "km": "ប្តូរប្រេងម៉ាស៊ីន"
+      },
+      {
+        "en": "Car repair",
+        "km": "ជួសជុលរថយន្ត"
+      }
+    ],
+    "address": {
+      "shop": "QM Car service center 启铭汽车服务中心",
+      "house_number": "GW2G+JC, ភ្នំពេញ",
+      "road": "Samdech Techo Hun Sen Boulevard",
+      "suburb": "បឹងទំពុន",
+      "village": "Sangkat Chak Angrae Kraom",
+      "town": "Khan Mean Chey",
+      "state": "Phnom Penh",
+      "ISO3166-2-lvl4": "KH-12",
+      "postcode": "120602",
+      "country": "Cambodia",
+      "country_code": "kh"
+    }
+  },
+  {
+    "source_url": "https://www.openstreetmap.org/node/12099279201",
+    "slug": "tyre-fitting-national-road-1",
+    "name": {
+      "en": "Tyre Fitting National Road 1",
+      "km": "ដំឡើងកង់ ផ្លូវជាតិលេខ ១"
+    },
+    "descriptions": {
+      "en": "Tire fitting on National Road 1, Chbar Ampov, Phnom Penh. Mapped as open 24 hours.",
+      "km": "ដំឡើងកង់ នៅផ្លូវជាតិលេខ ១ ច្បារអំពៅ រាជធានីភ្នំពេញ។ បើក ២៤ ម៉ោងតាមទិន្នន័យផែនទី។"
+    },
+    "phone": null,
+    "hours": [
+      "00:00",
+      "23:59"
+    ],
+    "latitude": 11.5360772,
+    "longitude": 104.9586187,
+    "services": [
+      {
+        "en": "Tire fitting",
+        "km": "ដំឡើងកង់"
+      }
+    ],
+    "address": {
+      "shop": "Tyre fitting",
+      "road": "National Highway 1",
+      "suburb": "Sangkat Chbar Ampov 1",
+      "village": "Sangkat Chbar Ampov Ti Muoy",
+      "town": "Khan Chbar Ampov",
+      "state": "Phnom Penh",
+      "ISO3166-2-lvl4": "KH-12",
+      "postcode": "121201",
+      "country": "Cambodia",
+      "country_code": "kh"
+    }
+  },
+  {
+    "source_url": "https://www.openstreetmap.org/way/689907133",
+    "slug": "sok-nguon-motorcycle-parts",
+    "name": {
+      "en": "Sok Nguon Motorcycle Parts",
+      "km": "សុខងួន គ្រឿងបន្លាស់ម៉ូតូ"
+    },
+    "descriptions": {
+      "en": "Motorcycle parts, oil change and tires at No. 181, Street 369, Phnom Penh.",
+      "km": "គ្រឿងបន្លាស់ម៉ូតូ ប្តូរប្រេង និងកង់ នៅផ្ទះលេខ ១៨១ ផ្លូវ ៣៦៩ រាជធានីភ្នំពេញ។"
+    },
+    "phone": null,
+    "hours": null,
+    "latitude": 11.5303722,
+    "longitude": 104.935185,
+    "services": [
+      {
+        "en": "Tire service",
+        "km": "សេវាកម្មកង់"
+      },
+      {
+        "en": "Oil change",
+        "km": "ប្តូរប្រេងម៉ាស៊ីន"
+      },
+      {
+        "en": "Motorcycle parts",
+        "km": "គ្រឿងបន្លាស់ម៉ូតូ"
+      }
+    ],
+    "address": {
+      "shop": "សុខងួន គ្រឿងបន្លាស់ម៉ូតូ",
+      "house_number": "181",
+      "road": "Street 369",
+      "suburb": "Sangkat Chbar Ampov 1",
+      "village": "Sangkat Chbar Ampov Ti Muoy",
+      "town": "Khan Chbar Ampov",
+      "state": "Phnom Penh",
+      "ISO3166-2-lvl4": "KH-12",
+      "postcode": "121201",
+      "country": "Cambodia",
+      "country_code": "kh"
+    }
+  },
+  {
+    "source_url": "https://www.openstreetmap.org/way/502755688",
+    "slug": "autolube-plus-siem-reap",
+    "name": {
+      "en": "AutoLube Plus Oil & Tire Shop",
+      "km": "AutoLube Plus Oil & Tire Shop"
+    },
+    "descriptions": {
+      "en": "Tires, oil change and batteries on National Road 6, Siem Reap.",
+      "km": "សេវាកម្មកង់ ប្តូរប្រេង និងអាគុយ នៅផ្លូវជាតិលេខ ៦ ខេត្តសៀមរាប។"
+    },
+    "phone": null,
+    "hours": [
+      "07:30",
+      "17:00"
+    ],
+    "latitude": 13.3638533,
+    "longitude": 103.8542763,
+    "services": [
+      {
+        "en": "Tire service",
+        "km": "សេវាកម្មកង់"
+      },
+      {
+        "en": "Oil change",
+        "km": "ប្តូរប្រេងម៉ាស៊ីន"
+      },
+      {
+        "en": "Battery service",
+        "km": "សេវាកម្មអាគុយ"
+      }
+    ],
+    "address": {
+      "shop": "AutoLube Plus Oil & Tire Shop",
+      "road": "National Highway 6",
+      "village": "Krous",
+      "city": "Siem Reap",
+      "county": "Siem Reap",
+      "state": "Siem Reap",
+      "ISO3166-2-lvl4": "KH-17",
+      "postcode": "123456",
+      "country": "Cambodia",
+      "country_code": "kh"
+    }
+  },
+  {
+    "source_url": "https://www.openstreetmap.org/node/5415432723",
+    "slug": "tire-repair-street-52-siem-reap",
+    "name": {
+      "en": "Tire and Repair Shop, Street 52",
+      "km": "ហាងកង់ និងជួសជុល ផ្លូវ ៥២"
+    },
+    "descriptions": {
+      "en": "Tire and repair shop on Street 52, Siem Reap.",
+      "km": "ហាងកង់ និងជួសជុល នៅផ្លូវ ៥២ ខេត្តសៀមរាប។"
+    },
+    "phone": null,
+    "hours": [
+      "08:00",
+      "18:00"
+    ],
+    "latitude": 13.3542562,
+    "longitude": 103.7999231,
+    "services": [
+      {
+        "en": "Tire sales",
+        "km": "លក់កង់រថយន្ត"
+      }
+    ],
+    "address": {
+      "shop": "New tire and repair shop",
+      "road": "Street 52",
+      "village": "Krous",
+      "city": "Siem Reap",
+      "county": "Siem Reap",
+      "state": "Siem Reap",
+      "ISO3166-2-lvl4": "KH-17",
+      "postcode": "171210",
+      "country": "Cambodia",
+      "country_code": "kh"
+    }
+  },
+  {
+    "source_url": "https://www.openstreetmap.org/node/10121274950",
+    "slug": "motorcycle-tire-repair-kang-meas",
+    "name": {
+      "en": "Motorcycle Tire Repair Kang Meas",
+      "km": "ប៉ះម៉ូតូកង់"
+    },
+    "descriptions": {
+      "en": "Motorcycle flat tire repair in Kang Meas, Kampong Cham.",
+      "km": "ប៉ះកង់ម៉ូតូ នៅស្រុកកងមាស ខេត្តកំពង់ចាម។"
+    },
+    "phone": null,
+    "hours": null,
+    "latitude": 11.9163837,
+    "longitude": 105.2177484,
+    "services": [
+      {
+        "en": "Flat tire repair",
+        "km": "ប៉ះកង់"
+      }
+    ],
+    "address": {
+      "shop": "ប៉ះម៉ូតូកង់",
+      "road": "270",
+      "village": "Peam Chi Kang",
+      "county": "Kang Meas",
+      "state": "Kampong Cham",
+      "ISO3166-2-lvl4": "KH-3",
+      "country": "Cambodia",
+      "country_code": "kh"
+    }
+  },
+  {
+    "source_url": "https://pitstopkh.com/contact-us/#phsar-depo",
+    "slug": "pit-stop-phsar-depo",
+    "name": {
+      "en": "Pit Stop Phsar Depo",
+      "km": "Pit Stop Phsar Depo"
+    },
+    "descriptions": {
+      "en": "Tire, engine oil and auto service shop at No. 220, Street 182, Phsar Depo 1, Toul Kork, Phnom Penh.",
+      "km": "ហាងកង់ ប្រេងម៉ាស៊ីន និងសេវាកម្មរថយន្ត នៅផ្ទះលេខ ២២០ ផ្លូវ ១៨២ ផ្សារដេប៉ូ ១ ទួលគោក រាជធានីភ្នំពេញ។"
+    },
+    "phone": "092 555 819",
+    "hours": [
+      "08:00",
+      "18:00"
+    ],
+    "latitude": null,
+    "longitude": null,
+    "services": [
+      {
+        "en": "Tire sales",
+        "km": "លក់កង់រថយន្ត"
+      },
+      {
+        "en": "Oil change",
+        "km": "ប្តូរប្រេងម៉ាស៊ីន"
+      }
+    ],
+    "address": {
+      "ISO3166-2-lvl4": "KH-12",
+      "city_district": "Khan Toul Kork",
+      "suburb": "Sangkat Phsar Depou Ti Muoy"
+    }
+  },
+  {
+    "source_url": "https://pitstopkh.com/contact-us/#tk",
+    "slug": "pit-stop-toul-kork",
+    "name": {
+      "en": "Pit Stop Toul Kork",
+      "km": "Pit Stop Toul Kork"
+    },
+    "descriptions": {
+      "en": "Tire, engine oil and auto service shop at No. 123, Street 592, Boeung Kak 2, Toul Kork, Phnom Penh.",
+      "km": "ហាងកង់ ប្រេងម៉ាស៊ីន និងសេវាកម្មរថយន្ត នៅផ្ទះលេខ ១២៣ ផ្លូវ ៥៩២ បឹងកក់ ២ ទួលគោក រាជធានីភ្នំពេញ។"
+    },
+    "phone": "087 555 819",
+    "hours": [
+      "08:00",
+      "18:00"
+    ],
+    "latitude": null,
+    "longitude": null,
+    "services": [
+      {
+        "en": "Tire sales",
+        "km": "លក់កង់រថយន្ត"
+      },
+      {
+        "en": "Oil change",
+        "km": "ប្តូរប្រេងម៉ាស៊ីន"
+      }
+    ],
+    "address": {
+      "ISO3166-2-lvl4": "KH-12",
+      "city_district": "Khan Toul Kork",
+      "suburb": "Sangkat Boeng Kak Ti Pir"
+    }
+  },
+  {
+    "source_url": "https://pitstopkh.com/contact-us/#ang-snuol",
+    "slug": "pit-stop-ang-snuol",
+    "name": {
+      "en": "Pit Stop Ang Snuol",
+      "km": "Pit Stop Ang Snuol"
+    },
+    "descriptions": {
+      "en": "Tire, engine oil and auto service shop on National Road 4, Ang Snuol, Kandal.",
+      "km": "ហាងកង់ ប្រេងម៉ាស៊ីន និងសេវាកម្មរថយន្ត នៅផ្លូវជាតិលេខ ៤ ស្រុកអង្គស្នួល ខេត្តកណ្តាល។"
+    },
+    "phone": "092 555 361",
+    "hours": [
+      "08:00",
+      "18:00"
+    ],
+    "latitude": null,
+    "longitude": null,
+    "services": [
+      {
+        "en": "Tire sales",
+        "km": "លក់កង់រថយន្ត"
+      },
+      {
+        "en": "Oil change",
+        "km": "ប្តូរប្រេងម៉ាស៊ីន"
+      }
+    ],
+    "address": {
+      "ISO3166-2-lvl4": "KH-8",
+      "county": "Angk Snuol"
+    }
+  },
+  {
+    "source_url": "https://pitstopkh.com/contact-us/#chung-khymeng",
+    "slug": "pit-stop-chung-khymeng",
+    "name": {
+      "en": "Pit Stop Chung Khymeng",
+      "km": "Pit Stop Chung Khymeng"
+    },
+    "descriptions": {
+      "en": "Tire, engine oil and auto service shop at No. 474, Street 271, Tumnob Tuek, Phnom Penh.",
+      "km": "ហាងកង់ ប្រេងម៉ាស៊ីន និងសេវាកម្មរថយន្ត នៅផ្ទះលេខ ៤៧៤ ផ្លូវ ២៧១ ទំនប់ទឹក រាជធានីភ្នំពេញ។"
+    },
+    "phone": "098 951 111",
+    "hours": [
+      "08:00",
+      "18:00"
+    ],
+    "latitude": null,
+    "longitude": null,
+    "services": [
+      {
+        "en": "Tire sales",
+        "km": "លក់កង់រថយន្ត"
+      },
+      {
+        "en": "Oil change",
+        "km": "ប្តូរប្រេងម៉ាស៊ីន"
+      }
+    ],
+    "address": {
+      "ISO3166-2-lvl4": "KH-12",
+      "suburb": "Sangkat Tumnob Tuek"
+    }
+  }
+]

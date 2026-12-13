@@ -142,6 +142,7 @@ class BusinessController extends Controller
                 'latitude' => $business->latitude,
                 'longitude' => $business->longitude,
                 'formatted_hours' => $business->formatted_hours,
+                'source_url' => $business->source_url,
                 'seo_title' => $business->seo_title,
                 'seo_description' => $business->seo_description,
                 'rating' => round((float) ($business->reviews_avg_rate ?? 0), 1),

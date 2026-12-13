@@ -38,7 +38,9 @@ interface Props {
         address: string;
         latitude: string | null;
         longitude: string | null;
+        phone: string | null;
         formatted_hours: string | null;
+        source_url: string | null;
         seo_title: string;
         seo_description: string;
         rating: number;
@@ -233,7 +235,19 @@ export default function BusinessShow({ business: b }: Props) {
                                     )}
                                 </div>
                             ) : (
-                                <Empty text={t('as_no_owner')} />
+                                <>
+                                    <Empty text={t('as_no_owner')} />
+                                    {b.source_url && (
+                                        <a
+                                            href={b.source_url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="mt-2 block text-sm font-medium underline underline-offset-4"
+                                        >
+                                            {t('as_import_source')}
+                                        </a>
+                                    )}
+                                </>
                             )}
                         </Panel>
 
@@ -241,6 +255,13 @@ export default function BusinessShow({ business: b }: Props) {
                             <dl className="space-y-3 text-sm">
                                 <Info icon={MapPin} label={t('address')}>
                                     {b.address}
+                                </Info>
+                                <Info icon={Phone} label={t('phone')}>
+                                    {b.phone && (
+                                        <a href={`tel:${b.phone}`} className="font-medium hover:underline">
+                                            {b.phone}
+                                        </a>
+                                    )}
                                 </Info>
                                 <Info icon={Clock} label={t('as_opening_hours')}>
                                     {b.formatted_hours}

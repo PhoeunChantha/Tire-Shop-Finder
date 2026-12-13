@@ -204,6 +204,22 @@ export default function ShopShow({ business: shop, nearbyBusinesses }: ShowProps
                             </Panel>
                         )}
 
+                        {shop.source_url && (
+                            <p className="text-sm text-ink-muted">
+                                {t('listing_source')}{' '}
+                                <a
+                                    href={shop.source_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="underline underline-offset-2 hover:text-ink"
+                                >
+                                    {shop.source_url.includes('openstreetmap.org')
+                                        ? '© OpenStreetMap contributors'
+                                        : new URL(shop.source_url).hostname}
+                                </a>
+                            </p>
+                        )}
+
                         {shop.owner_name && (
                             <Panel title={t('business_owner')}>
                                 <div className="flex items-center gap-3">
