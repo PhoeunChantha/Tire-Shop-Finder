@@ -40,7 +40,9 @@
             $metaTitle = ($businessSettings['meta_title'] ?? null) ?: config('app.name', 'Laravel');
             $metaDescription = $businessSettings['meta_description'] ?? null;
             $metaKeywords = $businessSettings['meta_keywords'] ?? null;
+            // Share picture: the admin upload (SEO settings), else the built-in 1200x630 card.
             $seoImage = $businessSettings['seo_image'] ?? null;
+            $shareImageUrl = $seoImage ? \App\Helpers\ImageManager::url($seoImage, 'seo') : asset('images/share-card.jpg');
             // Admin-uploaded favicon (Business settings → Branding); static icons are the fallback.
             $favIcon = $businessSettings['system_fav_icon'] ?? null;
             $favIconUrl = $favIcon ? \App\Helpers\ImageManager::url($favIcon, 'business-settings') : null;
@@ -75,11 +77,14 @@
         <meta property="og:type" content="website">
         <meta property="og:url" content="{{ request()->url() }}">
         <meta property="og:site_name" content="{{ config('app.name', 'Laravel') }}">
-        @if($seoImage)
-            <meta property="og:image" content="{{ \App\Helpers\ImageManager::url($seoImage, 'seo') }}">
+        <meta property="og:image" content="{{ $shareImageUrl }}">
+        <meta property="og:image:alt" content="{{ config('app.name', 'Laravel') }}">
+        @unless($seoImage)
+            {{-- Only the built-in card has a known size; a wrong size can make apps drop the picture. --}}
+            <meta property="og:image:type" content="image/jpeg">
             <meta property="og:image:width" content="1200">
             <meta property="og:image:height" content="630">
-        @endif
+        @endunless
         
         {{-- Twitter Card Meta Tags --}}
         <meta name="twitter:card" content="summary_large_image">
@@ -87,9 +92,7 @@
         @if($metaDescription)
             <meta name="twitter:description" content="{{ $metaDescription }}">
         @endif
-        @if($seoImage)
-            <meta name="twitter:image" content="{{ \App\Helpers\ImageManager::url($seoImage, 'seo') }}">
-        @endif
+        <meta name="twitter:image" content="{{ $shareImageUrl }}">
 
         @if($favIconUrl)
             {{-- Uploaded favicon wins; a single icon link so Chrome cannot pick the static one. --}}

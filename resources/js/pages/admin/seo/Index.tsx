@@ -50,7 +50,7 @@ export default function SeoIndex({ settings, seoImage, siteName, defaultRobots }
     const currentImage = seoImage && !data.remove_seo_image ? getImageUrl(seoImage, 'seo') : null;
     const fileUrl = useMemo(() => (data.seo_image ? URL.createObjectURL(data.seo_image) : null), [data.seo_image]);
     useEffect(() => () => void (fileUrl && URL.revokeObjectURL(fileUrl)), [fileUrl]);
-    const previewImage = fileUrl ?? currentImage;
+    const previewImage = fileUrl ?? currentImage ?? '/images/share-card.jpg';
     const title = data.type.meta_title || siteName;
     const description = data.type.meta_description || t('st_seo_default_description');
     const host = typeof window !== 'undefined' ? window.location.host : 'example.com';
@@ -202,11 +202,7 @@ export default function SeoIndex({ settings, seoImage, siteName, defaultRobots }
                         <Panel icon={ImageIcon} title={t('st_share_preview')}>
                             <div className="overflow-hidden rounded-xl border border-border">
                                 <div className="flex aspect-[1200/630] items-center justify-center bg-muted">
-                                    {previewImage ? (
-                                        <img src={previewImage} alt="" className="size-full object-cover" />
-                                    ) : (
-                                        <ImageIcon className="size-8 text-muted-foreground" />
-                                    )}
+                                    <img src={previewImage} alt="" className="size-full object-cover" />
                                 </div>
                                 <div className="space-y-0.5 bg-muted/60 px-3 py-2.5">
                                     <p className="truncate text-[11px] text-muted-foreground uppercase">{host}</p>

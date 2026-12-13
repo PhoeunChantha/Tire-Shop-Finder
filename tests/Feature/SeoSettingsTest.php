@@ -58,4 +58,13 @@ class SeoSettingsTest extends TestCase
             ->post('/admin/seo', $this->payload(['google_analytics_id' => 'bad id', 'facebook_pixel_id' => 'abc']))
             ->assertSessionHasErrors(['type.google_analytics_id', 'type.facebook_pixel_id']);
     }
+
+    public function test_shared_links_always_carry_a_picture(): void
+    {
+        $this->assertSame([1200, 630], array_slice(getimagesize(public_path('images/share-card.jpg')), 0, 2));
+        $this->get('/')->assertSee('<meta property="og:image" content="'.asset('images/share-card.jpg').'">', false);
+
+        \App\Models\BusinessSetting::updateOrCreate(['type' => 'seo_image'], ['value' => 'mine.png']);
+        $this->get('/')->assertSee('seo/mine.png', false)->assertDontSee('og:image:width', false);
+    }
 }
