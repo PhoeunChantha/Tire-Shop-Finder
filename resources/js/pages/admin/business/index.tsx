@@ -8,9 +8,10 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { type BreadcrumbItem, type Business, type BusinessIndexProps } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { Check, Eye, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Check, Eye, EyeOff, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -115,9 +116,12 @@ function BulkBar({ shops, onClear }: { shops: Business[]; onClear: () => void })
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [busy, setBusy] = useState(false);
     const pending = shops.filter((s) => !s.is_vierify);
+    const verified = shops.filter((s) => s.is_vierify);
+    // Three buttons do not fit one phone row: count and close go on their own row there.
+    const mixed = pending.length > 0 && verified.length > 0;
     const names = shops.slice(0, 3).map((s) => s.name);
 
-    const run = (action: 'verify' | 'delete', targets: Business[]) =>
+    const run = (action: 'verify' | 'reject' | 'delete', targets: Business[]) =>
         router.post(
             route('businesses.bulk'),
             { action, ids: targets.map((s) => s.id) },
@@ -139,19 +143,34 @@ function BulkBar({ shops, onClear }: { shops: Business[]; onClear: () => void })
             <div
                 role="toolbar"
                 aria-label={t('as_n_selected', { n: shops.length })}
-                className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-2xl bg-ink p-2 pl-4 text-white shadow-lift ring-1 ring-white/15"
+                className={cn(
+                    'fixed inset-x-0 bottom-4 z-40 mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] flex-wrap items-center gap-2 rounded-2xl bg-ink p-2 text-white shadow-lift ring-1 ring-white/15',
+                    mixed ? 'max-sm:px-3 sm:pl-4' : 'pl-4',
+                )}
             >
-                <span aria-live="polite" className="mr-1 text-sm font-semibold whitespace-nowrap tabular-nums sm:mr-3">
+                <span
+                    aria-live="polite"
+                    className={cn(
+                        'mr-1 text-sm font-semibold whitespace-nowrap tabular-nums sm:mr-3',
+                        mixed && 'max-sm:order-first max-sm:basis-[calc(100%-3rem)]',
+                    )}
+                >
                     {t('as_n_selected', { n: shops.length })}
                 </span>
                 {pending.length > 0 && (
                     <Button size="sm" disabled={busy} className="bg-brand text-ink hover:bg-brand-strong" onClick={() => run('verify', pending)}>
-                        <Check className="size-4" />
+                        <Check className="hidden size-4 sm:block" />
                         {t('as_verify_n', { n: pending.length })}
                     </Button>
                 )}
+                {verified.length > 0 && (
+                    <Button size="sm" disabled={busy} className="bg-white text-ink hover:bg-white/85" onClick={() => run('reject', verified)}>
+                        <EyeOff className="hidden size-4 sm:block" />
+                        {t('as_unverify_n', { n: verified.length })}
+                    </Button>
+                )}
                 <Button size="sm" variant="destructive" disabled={busy} onClick={() => setConfirmDelete(true)}>
-                    <Trash2 className="size-4" />
+                    <Trash2 className="hidden size-4 sm:block" />
                     {t('as_delete_n', { n: shops.length })}
                 </Button>
                 <button
@@ -159,7 +178,10 @@ function BulkBar({ shops, onClear }: { shops: Business[]; onClear: () => void })
                     title={t('as_clear_selection')}
                     aria-label={t('as_clear_selection')}
                     onClick={onClear}
-                    className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+                    className={cn(
+                        'inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-white/70 transition-colors hover:bg-white/10 hover:text-white',
+                        mixed && 'max-sm:order-first',
+                    )}
                 >
                     <X className="size-4" />
                 </button>

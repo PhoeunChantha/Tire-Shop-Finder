@@ -62,6 +62,12 @@ class BusinessService
     }
 
     /** @param  iterable<Business>  $businesses */
+    public function rejectMany(iterable $businesses): int
+    {
+        return collect($businesses)->filter->is_vierify->each(fn (Business $b) => $this->rejectBusiness($b))->count();
+    }
+
+    /** @param  iterable<Business>  $businesses */
     public function deleteMany(iterable $businesses): int
     {
         return collect($businesses)->each(fn (Business $b) => $b->delete())->count();

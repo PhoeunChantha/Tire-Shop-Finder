@@ -246,15 +246,15 @@ class BusinessController extends Controller
 
     public function bulk(BulkBusinessRequest $request): RedirectResponse
     {
-        if ($request->validated('action') === 'verify') {
-            $count = $this->businessService->verifyMany($request->shops());
+        $shops = $request->shops();
 
-            return back()->with('success', __(':count shops verified.', ['count' => $count]));
-        }
+        $message = match ($request->validated('action')) {
+            'verify' => __(':count shops verified.', ['count' => $this->businessService->verifyMany($shops)]),
+            'reject' => __(':count shops unverified and hidden from the site.', ['count' => $this->businessService->rejectMany($shops)]),
+            'delete' => __(':count shops moved to Trash. You can restore them for 30 days.', ['count' => $this->businessService->deleteMany($shops)]),
+        };
 
-        $count = $this->businessService->deleteMany($request->shops());
-
-        return back()->with('success', __(':count shops moved to Trash. You can restore them for 30 days.', ['count' => $count]));
+        return back()->with('success', $message);
     }
 
     private function getFilters(Request $request): array

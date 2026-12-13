@@ -126,6 +126,13 @@ class TrashActivityTest extends TestCase
         $this->assertFalse((bool) $untouched->fresh()->is_vierify);
         $this->assertSame(2, ActivityLog::where('action', 'shop.verified')->count());
 
+        // Unverify: only shops that are verified change, and they leave the public site.
+        $this->post('/admin/businesses/bulk', ['action' => 'reject', 'ids' => [$a->id, $b->id, $untouched->id]])->assertSessionHas('success', '2 shops unverified and hidden from the site.');
+        $this->assertFalse((bool) $a->fresh()->is_vierify || (bool) $a->fresh()->status);
+        $this->assertTrue((bool) $untouched->fresh()->status);
+        $this->get("/tire-shops/{$a->slug}")->assertNotFound();
+        $this->assertSame(2, ActivityLog::where('action', 'shop.rejected')->count());
+
         $this->post('/admin/businesses/bulk', ['action' => 'delete', 'ids' => [$a->id, $b->id]])->assertRedirect();
         $this->assertSoftDeleted($a);
         $this->assertSoftDeleted($b);
