@@ -1,13 +1,10 @@
 import { NotificationBell } from '@/components/notification-bell';
 import { LanguageSwitcher } from '@/components/ui/language-switcher';
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import UserProfileDropdown from '@/components/user-profile-dropdown';
-import UserProfileDropdownMobile from '@/components/user-profile-dropdown-mobile';
 import { cn } from '@/lib/utils';
 import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Menu, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NAV_LINKS, isActivePath } from './nav-links';
 import { SiteLogo } from './site-logo';
@@ -21,7 +18,6 @@ export function SiteHeader({ name, logo }: SiteHeaderProps) {
     const { t } = useTranslation();
     const { url, props } = usePage<SharedData>();
     const user = props.auth?.user;
-    const [open, setOpen] = useState(false);
 
     return (
         <header className="sticky top-0 z-40 border-b border-line/80 bg-paper/85 backdrop-blur-md supports-[backdrop-filter]:bg-paper/70">
@@ -70,67 +66,10 @@ export function SiteHeader({ name, logo }: SiteHeaderProps) {
                     )}
                 </div>
 
+                {/* Phones and tablets: the menu lives in MobileTabBar */}
                 <div className="flex items-center gap-2 lg:hidden">
                     <LanguageSwitcher />
                     {user && <NotificationBell tone="site" />}
-                    <Sheet open={open} onOpenChange={setOpen}>
-                        <SheetTrigger asChild>
-                            <button
-                                type="button"
-                                className="inline-flex size-10 items-center justify-center rounded-lg text-ink hover:bg-paper-deep"
-                                aria-label={t('open_menu')}
-                            >
-                                <Menu className="size-5" />
-                            </button>
-                        </SheetTrigger>
-                        <SheetContent side="right" className="site w-[85vw] max-w-sm bg-paper p-0">
-                            <SheetTitle className="sr-only">{t('menu')}</SheetTitle>
-                            <div className="border-b border-line px-5 py-4">
-                                <SiteLogo name={name} logo={logo} />
-                            </div>
-                            <nav aria-label={t('au_nav_mobile')} className="flex flex-col p-3">
-                                {NAV_LINKS.map((link) => {
-                                    const active = isActivePath(url, link.href);
-                                    return (
-                                        <Link
-                                            key={link.href}
-                                            href={link.href}
-                                            onClick={() => setOpen(false)}
-                                            aria-current={active ? 'page' : undefined}
-                                            className={cn(
-                                                'rounded-lg px-3 py-3 text-base font-medium',
-                                                active ? 'bg-brand-soft text-ink' : 'text-ink-soft hover:bg-paper-deep',
-                                            )}
-                                        >
-                                            {t(link.label)}
-                                        </Link>
-                                    );
-                                })}
-                            </nav>
-                            <div className="mt-auto border-t border-line p-4">
-                                {user ? (
-                                    <UserProfileDropdownMobile user={user} onLinkClick={() => setOpen(false)} />
-                                ) : (
-                                    <div className="grid gap-2">
-                                        <Link
-                                            href="/register"
-                                            onClick={() => setOpen(false)}
-                                            className="inline-flex h-11 items-center justify-center rounded-lg bg-brand font-semibold text-ink"
-                                        >
-                                            {t('list_your_shop')}
-                                        </Link>
-                                        <Link
-                                            href="/login"
-                                            onClick={() => setOpen(false)}
-                                            className="inline-flex h-11 items-center justify-center rounded-lg border border-line font-medium text-ink"
-                                        >
-                                            {t('login')}
-                                        </Link>
-                                    </div>
-                                )}
-                            </div>
-                        </SheetContent>
-                    </Sheet>
                 </div>
             </div>
         </header>

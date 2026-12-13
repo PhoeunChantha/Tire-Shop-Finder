@@ -58,7 +58,7 @@ export default function ServiceEdit({ business, service }: Props) {
 
                 <ServiceCard value={data} lang={lang} errors={errors as Record<string, string | undefined>} onChange={(next) => setData(next)} />
 
-                <div className="sticky bottom-3 z-10 flex items-center justify-between gap-3 rounded-2xl border border-line bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
+                <div className="sticky bottom-18 z-10 lg:bottom-3 flex items-center justify-between gap-3 rounded-2xl border border-line bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
                     <Link href="/user-dashboard" className="text-sm font-semibold text-ink-soft hover:text-ink">
                         {t('sv_cancel')}
                     </Link>

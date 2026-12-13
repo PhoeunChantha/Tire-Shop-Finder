@@ -257,7 +257,7 @@ export default function ShopShow({ business: shop, nearbyBusinesses }: ShowProps
             </div>
 
             {/* Mobile sticky actions */}
-            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 p-3 backdrop-blur-md lg:hidden">
+            <div className="site-actions fixed inset-x-0 bottom-15 z-20 border-t border-line bg-white/95 px-3 pt-2 pb-5 backdrop-blur-md lg:hidden">
                 <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
                     <CallButton phone={shop.phone} />
                     <DirectionsButton shop={shop} disabled={!hasCoords} />

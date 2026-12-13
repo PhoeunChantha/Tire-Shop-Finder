@@ -1,6 +1,10 @@
 // Shared UI components: sidebar, data tables, dialogs, pickers, uploads.
 const dict = {
     en: {
+        tab_shops: 'Shops',
+        tab_add_shop: 'Add shop',
+        tab_my_shop: 'My shop',
+        tab_admin: 'Admin',
         listing_source: 'Listing information:',
         map_data_credit: 'Some shop data ©',
         as_import_source: 'Imported listing: open source',
@@ -99,6 +103,10 @@ const dict = {
         ui_custom_icon_hint: 'Copy icon name from lucide.dev (e.g., "battery-charging")',
     },
     km: {
+        tab_shops: 'ហាងកង់',
+        tab_add_shop: 'ដាក់ហាង',
+        tab_my_shop: 'ហាងខ្ញុំ',
+        tab_admin: 'គ្រប់គ្រង',
         listing_source: 'ព័ត៌មានហាង៖',
         map_data_credit: 'ទិន្នន័យហាងមួយចំនួន ©',
         as_import_source: 'ហាងនាំចូល៖ បើកប្រភព',

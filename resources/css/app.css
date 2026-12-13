@@ -205,6 +205,25 @@
     }
 }
 
+/* ---------- Phone/tablet bottom bar ---------- */
+@layer components {
+    @media (width < 64rem) {
+        /* Keep the end of the footer above the fixed bars (tab bar, plus call/directions on shop pages). */
+        .site-shell {
+            padding-bottom: 3.75rem;
+        }
+        .site-shell:has(.site-actions) {
+            padding-bottom: 8.5rem;
+        }
+    }
+    /* Android lifts fixed bars above the keyboard: free that space while typing. */
+    @media (pointer: coarse) {
+        .site-shell:has(:is(input:not([type='checkbox'], [type='radio'], [type='file']), textarea):focus) :is(.tab-bar, .site-actions) {
+            display: none;
+        }
+    }
+}
+
 /* ---------- Public site motion ---------- */
 @layer components {
     .road-dashes {

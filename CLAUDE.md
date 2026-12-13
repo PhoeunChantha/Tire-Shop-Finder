@@ -132,6 +132,7 @@ resources/js/
 - Admin panel uses the same brand through the shadcn tokens in `:root`/`.dark` (charcoal sidebar, amber `--sidebar-primary`/`--ring`, Barlow). Admin dashboard data: `Backends/DashboardController` (invokable).
 - Admin list pages use `components/admin/admin-page.tsx` (`AdminPage` header, `TablePanel` filters+table+pagination, `StatusPill`, `TableEmpty`). Responsive: hide secondary columns with `hidden {bp}:table-cell` and repeat key info under the first cell; check 390/820/1280 for table overflow.
 - Shared public components: `resources/js/components/site/` (header, footer, `ShopCard`, `PageHero`, `SectionHeading`, `Pagination`, `EmptyState`, `DirectoryFilters`). Reuse them instead of new one-off markup.
+- Below `lg` the public site navigates with `site/mobile-tab-bar.tsx` (fixed bottom bar, 3.75rem; holds the menu sheet). Other fixed/sticky bottom UI must sit above it (`bottom-15`+ until `lg`).
 - Motion theme is "on the road": `site/tire.tsx` (`Tire` turns with scroll, `spinning` while a nearby search runs; `RoadLine` dashed lane) and `site/reveal.tsx` (`Reveal` scroll entrance: up/draw/pop, `CountUp`). CSS lives under "Public site motion" in `app.css`. Animate only transform/opacity; everything must be visible with reduced motion. Use the `km:` variant for Khmer type size/leading.
 - Types for public payloads: `resources/js/types/site.ts`. Hooks: `use-geolocation.ts`, `use-location-cascade.ts`.
 - New UI strings go in `resources/js/lib/i18n.ts` for both `en` and `km`.
